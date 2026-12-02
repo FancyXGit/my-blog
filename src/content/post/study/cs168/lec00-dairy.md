@@ -35,3 +35,51 @@ orderInSeries: 99
 - 2026-11-22
   - LAB: Project 1B: Traceroute
   - BLOG: LEC05
+- 2026-11-30
+  - LEC: 09 Routing 5: BGP I
+  - BOOK: Chapter 2.5 - 2.9
+- 2026-12-01
+  - LEC: 10 BGP II
+  - LAB: Project 2: Routing: Stage 1-9
+- 2026-12-02
+  - BLOG: LEC06; LEC07; LEC08
+  - LAB: Project 2: Routing: Stage 10
+
+## LAB
+
+### Project 1: Traceroute
+
+- 用时：6小时
+- 难度：中等
+
+由于Traceroute这个项目需要在GradeScope上面才能评测，我没有相应账号所以最后让AI写测试帮我打分。这个LAB其实还挺简单的，主要是要熟悉python语法（尤其是一行的for语句，非常精妙），然后要看清楚IPv4, UDP, ICMP的头部的字段，还要注意网络字节是按照大端序存储的。还有一个问题就是如果你和我一样是通过云服务器（本实验要求非WINDOWS环境，因为实验依赖一些WINDOWS没有的特性）来做这个实验的话，会发现会周期性地收到来自机房的ping，这样就会盖掉traceroute的结果，导致需要很早就开始过滤响应，才能得到正确的结果
+
+### Project 2: Routing
+
+- 用时：4小时
+- 难度：中等
+- 得分：100/100
+
+```txt
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.028s
+
+OK
+
+Overall scores:
+        Stage 1 TestStaticRoutes                   :  1 / 1  passed
+        Stage 2 TestForwarding                     :  4 / 4  passed
+        Stage 3 TestAdvertise                      :  1 / 1  passed
+        Stage 4 TestHandleAdvertisement            :  8 / 8  passed
+        Stage 5 TestRemoveRoutes                   :  4 / 4  passed
+        Stage 6 TestSplitHorizon                   :  1 / 1  passed
+        Stage 7 TestPoisonReverse                  :  1 / 1  passed
+        Stage 8 TestInfiniteLoops                  :  3 / 3  passed
+        Stage 9 TestRoutePoisoning                 :  5 / 5  passed
+        Stage 10 TestTriggeredIncrementalUpdates    : 31 / 31 passed
+
+Total score: 100.00 / 100.00
+```
+
+这个实验我在本地WINDOWS环境下面做的。可能最大的困难就是环境的问题，在新版本的python中框架中的某些调用类已经不存在了，因此会报错`ModuleNotFoundError: No module named 'pkg_resources'`。我的解决办法是用了miniconda创建了python3.8.20的环境然后写的，每次写项目先打开`Anaconda Prompt`之后`conda activate <env>`执行指令。还有一个问题就是那个4444接口的路由图渲染不成功，是因为国内屏蔽掉了来自`jslibs`的资源，所以我让AI下好资源然后改了代码直接引用本地的，这样就没有网络问题了，之后才能开始正常写代码。这个项目其实比较简单，按照distance-vector的规则一步一步写，测试也不刁难，写对了都能通过的，参考文档非常详细，基本上等于把答案告诉你了。使用的python语法也很简单，主要是字典的使用。其实我吐槽一下，框架函数参数都没有类型注释，导致我写的时候很难自动补全。
