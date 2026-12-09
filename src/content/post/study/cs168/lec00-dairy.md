@@ -44,6 +44,14 @@ orderInSeries: 99
 - 2026-12-02
   - BLOG: LEC06; LEC07; LEC08
   - LAB: Project 2: Routing: Stage 10
+- 2026-12-03
+  - LEC: 11: Transport 1: TCP I
+- 2026-12-04
+  - LEC: 12: Transport 2: TCP II
+- 2026-12-08
+  - BLOG: LEC09
+- 2026-12-09
+  - BLOG: LEC10
 
 ## LAB
 
