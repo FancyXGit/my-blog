@@ -12,17 +12,18 @@ updateDate: "2026-08-09T14:00:00+08:00"
 >
 > <div align="right">—— Michael Jackson</div>
 
-### 未来计划
-
 #### 当前
 
 - [x] UCB CS61C: Great Ideas in Computer Architecture
 - [x] CMU CSAPP: Computer Systems: A Programmer's Perspective
-- [ ] MIT 6.S081: Operating System Engineering
-- [ ] CMU 15-445: Database Systems
-- [ ] Stanford CS144: Computer Network
+- [x] MIT 6.S081: Operating System Engineering
+- [x] GAMES101: Overview of Computer Graphics
+- [ ] UCB CS168: Introduction to the Internet (Working)
+- [ ] Coursera Algorithm I (Working)
+- [ ] Coursera Algorithm II
 
 #### 待定
 
 - MIT 6.824: Distributed System
+- CMU 15-445: Database System
 - UCB CS189: Introduction to Machine Learning

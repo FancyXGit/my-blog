@@ -3,7 +3,7 @@ id: games101
 title: "GAMES 101"
 description: "现代计算机图形学导论课程，加利福尼亚大学圣巴巴拉分校闫令琪老师讲授"
 featured: true
-status: OnGoing
+status: Completed
 ---
 
 ## 课程简介
