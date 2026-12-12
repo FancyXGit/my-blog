@@ -20,6 +20,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import rehypeKatex from "rehype-katex";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { rehypeImageAttrs } from "./src/plugins/rehype-image-attrs"; /* lazy body images */
+import { rehypeImageCaption } from "./src/plugins/rehype-image-caption"; /* alt as figure captions */
 
 import rehypePrettyCode from "rehype-pretty-code";
 import {
@@ -131,6 +132,7 @@ export default defineConfig({
         },
       ],
       rehypeUnwrapImages,
+      rehypeImageCaption,
       rehypeImageAttrs,
     ],
   },

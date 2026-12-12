@@ -352,6 +352,24 @@ pre code,
 	transition: filter 0.2s ease;
 }
 
+/* Body images are wrapped in a figure whose caption repeats the alt text */
+.prose.prose-citrus figure.body-figure {
+	margin: 2rem 0;
+}
+
+.prose.prose-citrus figure.body-figure img {
+	margin: 0;
+}
+
+.prose.prose-citrus figure.body-figure figcaption {
+	margin-top: 0.65rem;
+	color: var(--theme-lighter);
+	font-size: 0.85rem;
+	line-height: 1.6;
+	text-align: center;
+	text-wrap: pretty;
+}
+
 .prose.prose-citrus img:hover {
 	filter: brightness(1.02);
 }
