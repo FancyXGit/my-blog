@@ -59,6 +59,25 @@ server {
     index index.html;
     charset utf-8;
 
+    # Compress text responses on the fly (HTML / CSS / JS shrink by ~90%).
+    # text/html is always compressed when gzip is on.
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types
+        text/plain
+        text/css
+        text/xml
+        text/javascript
+        application/javascript
+        application/json
+        application/xml
+        application/rss+xml
+        application/manifest+json
+        image/svg+xml;
+
     # HTML revalidates on every visit so a deploy is visible immediately.
     add_header Cache-Control "no-cache" always;
 
@@ -80,13 +99,13 @@ server {
     # a second DNS + TLS handshake.
     location ^~ /image/ {
         alias /var/www/cdn-fancyflow.cn/image/;
-        add_header Cache-Control "public, max-age=604800" always;
+        add_header Cache-Control "public, max-age=2592000" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
 
     location ^~ /musics/ {
         alias /var/www/cdn-fancyflow.cn/musics/;
-        add_header Cache-Control "public, max-age=604800" always;
+        add_header Cache-Control "public, max-age=2592000" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
 
@@ -179,7 +198,7 @@ astro="$(find "$SITE_ROOT/_astro" -maxdepth 1 -type f | head -n 1 | xargs -r bas
 check() {
   local url="$1"
   printf '%-70s ' "$url"
-  curl -sSI --max-time 10 "$url" | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^HTTP\//{printf "%s ", $2} /^cache-control:/{printf "%s ", $0} END{print ""}'
+  curl -sSI --max-time 10 -H 'Accept-Encoding: gzip' "$url" | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^HTTP\//{printf "%s ", $2} /^cache-control:/{printf "%s ", $0} /^content-encoding:/{printf "%s ", $0} END{print ""}'
 }
 
 check "https://fancyflow.cn/"

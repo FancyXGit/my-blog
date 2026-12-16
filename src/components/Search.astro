@@ -77,11 +77,21 @@ import { Icon } from "astro-icon/components";
 		};
 
 		onWindowKeydown = (e: KeyboardEvent) => {
-			// Check if it's the / key
-			if (e.key === "/" && !this.dialog.open) {
-				this.openModal();
-				e.preventDefault();
+			if (e.key !== "/" || this.dialog.open) return;
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			// Don't hijack "/" while the user is typing in a form field.
+			const target = e.target;
+			if (
+				target instanceof HTMLElement &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.tagName === "SELECT" ||
+					target.isContentEditable)
+			) {
+				return;
 			}
+			this.openModal();
+			e.preventDefault();
 		};
 
 		openModal = (event?: MouseEvent) => {
