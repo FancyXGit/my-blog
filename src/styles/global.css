@@ -374,6 +374,24 @@ pre code,
 	filter: brightness(1.02);
 }
 
+/* Wide markdown tables scroll horizontally instead of being clipped */
+.prose.prose-citrus .table-scroll {
+	margin: 2em 0;
+	overflow-x: auto;
+	border-radius: 0.5rem;
+}
+
+.prose.prose-citrus .table-scroll > table {
+	margin: 0;
+}
+
+/* Long display equations scroll horizontally on narrow screens */
+.prose.prose-citrus .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding: 0.25em 0;
+}
+
 .image-zoom-overlay {
 	position: fixed;
 	inset: 0;
