@@ -20,8 +20,11 @@ a future real mainland CDN.
   backup is in `/var/www/.releases/assets-20261112-035013.tar.gz`.
 - `docs/nginx/fancyflow.cn.conf` is the live apex + www + HTTP vhost.
 - `docs/cdn-nginx.conf` is the live asset vhost.
-- Cache headers: HTML `no-cache`, `/_astro/` 1 year immutable, `/pagefind/` and
-  assets 7 days.
+- Cache headers: HTML `no-cache`, `/_astro/` 1 year immutable, `/pagefind/` 7
+  days, assets 30 days.
+- Gzip is enabled in the apex vhost (`gzip on`, level 5) for text responses.
+  The server's nginx has no brotli module; `gzip_static` is available if we
+  later add build-time `.gz` files.
 - HTTP/2 is enabled on both vhosts (nginx 1.24 → `listen ... ssl http2;`).
 - The local `.env.r2` uses `CN_ASSET_ROOT=/var/www/cdn-fancyflow.cn`.
 
@@ -60,7 +63,8 @@ curl -sI https://cdn.fancyflow.cn/image/<known-image>.webp | head -n 5
   from the server block (HSTS, security headers, …).
 - HTML: `Cache-Control: no-cache` so a deploy is visible immediately.
 - `/_astro/`: hashed filenames → `max-age=31536000, immutable`.
-- `/pagefind/` and assets: 7 days (paths can be overwritten by re-uploads).
+- `/pagefind/`: 7 days; `/image/` and `/musics/`: 30 days (paths can be
+  overwritten by re-uploads).
 - `docs/cdn-nginx.conf` uses 7 days plus `X-Content-Type-Options: nosniff`.
 - R2 uploads default to `Cache-Control: public, max-age=604800`; override with
   `R2_CACHE_CONTROL`.
