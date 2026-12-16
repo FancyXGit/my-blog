@@ -389,6 +389,7 @@ pre code,
 	max-width: 100%;
 	margin: 2em 0;
 	overflow-x: auto;
+	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	border-radius: 0.5rem;
 }
