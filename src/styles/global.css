@@ -90,6 +90,10 @@
 		--theme-special-lighter: hsl(var(--hue), var(--saturation), 98%);
 		--theme-special-light: hsl(var(--theme-bg));
 		--theme-special: var(--theme-color-75);
+
+		/* WCAG AA: raise secondary text opacity on the light background */
+		--theme-color-450: hsl(var(--theme-fg) / 0.68);
+		--theme-color-400: hsl(var(--theme-fg) / 0.62);
 		
 		/* Подсветка синтаксиса rehype-pretty-code */
 		pre code span {
@@ -152,6 +156,10 @@
 		--theme-special-lighter: var(--theme-color-200);
 		--theme-special-light: var(--theme-color-150);
 		--theme-special: hsl(var(--hue) var(--saturation) 0% / 0.150);
+
+		/* WCAG AA: nudge secondary text opacity up on the dark background too */
+		--theme-color-450: hsl(var(--theme-fg) / 0.55);
+		--theme-color-400: hsl(var(--theme-fg) / 0.52);
 
 		/* Подсветка синтаксиса */
 		pre code span {
@@ -425,4 +433,25 @@ pre code,
 
 .image-zoom-overlay.is-open img {
 	transform: scale(1);
+}
+
+/* Visible keyboard focus for interactive elements */
+:focus-visible {
+	outline: 2px solid hsl(var(--theme-accent-one));
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto !important;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

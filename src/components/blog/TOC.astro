@@ -87,12 +87,15 @@ const toc = generateToc(headings);
 			const linkRect = link.getBoundingClientRect();
 			if (linkRect.top >= boxRect.top && linkRect.bottom <= boxRect.bottom) return;
 			const gap = 8;
+			const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+				? "auto"
+				: "smooth";
 			scrollBox.scrollTo({
 				top:
 					linkRect.top < boxRect.top
 						? scrollBox.scrollTop + (linkRect.top - boxRect.top) - gap
 						: scrollBox.scrollTop + (linkRect.bottom - boxRect.bottom) + gap,
-				behavior: "smooth",
+				behavior,
 			});
 		};
 

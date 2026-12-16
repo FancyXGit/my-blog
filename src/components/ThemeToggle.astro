@@ -7,7 +7,7 @@ import { Icon } from "astro-icon/components";
 		class="sticky top-0 flex h-8 w-8 items-center justify-center rounded-lg drop-shadow-[0px_1.5px_1.5px_rgba(0,0,0,0.175)] hover:text-accent-two"
 		type="button"
 	>
-		<span class="sr-only">Dark Theme</span>
+		<span class="sr-only">Toggle theme</span>
 		<Icon
 			aria-hidden="true"
 			class="absolute start-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 scale-100 opacity-100 transition-all dark:scale-0 dark:opacity-0"
@@ -30,9 +30,16 @@ import { Icon } from "astro-icon/components";
 	class ThemeToggle extends HTMLElement {
 		connectedCallback() {
 			const button = this.querySelector<HTMLButtonElement>("button")!;
-			// Set aria role value
-			button.setAttribute("role", "switch");
-			button.setAttribute("aria-checked", String(rootInDarkMode()));
+			const label = this.querySelector<HTMLElement>(".sr-only");
+
+			const syncState = () => {
+				const isDark = rootInDarkMode();
+				button.setAttribute("role", "switch");
+				button.setAttribute("aria-checked", String(isDark));
+				if (label) label.textContent = isDark ? "Switch to light theme" : "Switch to dark theme";
+			};
+
+			syncState();
 
 			// Button event
 			button.addEventListener("click", () => {
@@ -45,8 +52,8 @@ import { Icon } from "astro-icon/components";
 				// Dispatch event -> ThemeProvider.astro
 				document.dispatchEvent(themeChangeEvent);
 
-				// Set the aria-checked attribute
-				button.setAttribute("aria-checked", String(rootInDarkMode()));
+				// Set the aria-checked attribute and label
+				syncState();
 			});
 		}
 	}
