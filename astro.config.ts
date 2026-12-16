@@ -21,6 +21,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 import { rehypeImageAttrs } from "./src/plugins/rehype-image-attrs"; /* lazy body images */
 import { rehypeImageCaption } from "./src/plugins/rehype-image-caption"; /* alt as figure captions */
+import { rehypeMathWrapper } from "./src/plugins/rehype-math-wrapper"; /* horizontal scroll for wide inline math */
 import { rehypeTableWrapper } from "./src/plugins/rehype-table-wrapper"; /* horizontal scroll for wide tables */
 
 import rehypePrettyCode from "rehype-pretty-code";
@@ -135,6 +136,7 @@ export default defineConfig({
       rehypeUnwrapImages,
       rehypeImageCaption,
       rehypeImageAttrs,
+      rehypeMathWrapper,
       rehypeTableWrapper,
     ],
   },

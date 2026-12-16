@@ -254,6 +254,7 @@
 	/* Стиль для блоков кода rehype-pretty-code */
 	figure[data-rehype-pretty-code-figure] {
 		@apply relative m-0 rounded-lg overflow-auto;
+		overscroll-behavior-x: contain;
 
 		figcaption {
 			@apply m-0;
@@ -384,20 +385,47 @@ pre code,
 
 /* Wide markdown tables scroll horizontally instead of being clipped */
 .prose.prose-citrus .table-scroll {
+	width: 100%;
+	max-width: 100%;
 	margin: 2em 0;
 	overflow-x: auto;
+	overscroll-behavior-x: contain;
 	border-radius: 0.5rem;
 }
 
 .prose.prose-citrus .table-scroll > table {
+	width: max-content;
+	min-width: 100%;
 	margin: 0;
 }
 
-/* Long display equations scroll horizontally on narrow screens */
-.prose.prose-citrus .katex-display {
+/* Only genuinely overflowing inline equations become scroll containers (class added by script) */
+.prose.prose-citrus .math-inline-scroll {
+	display: inline;
+}
+
+.prose.prose-citrus .math-inline-scroll.is-overflow {
+	display: inline-flex;
+	align-items: baseline;
+	vertical-align: baseline;
+	max-width: 100%;
 	overflow-x: auto;
 	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	padding-block: 0.15em;
+	margin-block: -0.15em;
+}
+
+/* Only genuinely overflowing display equations become scroll containers */
+.prose.prose-citrus .katex-display {
+	max-width: 100%;
 	padding: 0.25em 0;
+}
+
+.prose.prose-citrus .katex-display.is-overflow {
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
 }
 
 .image-zoom-overlay {

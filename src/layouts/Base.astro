@@ -108,8 +108,75 @@ const {
 					}
 				});
 
-				document.addEventListener("DOMContentLoaded", bindImageZoom);
-				document.addEventListener("astro:after-swap", bindImageZoom);
+				const fitMathOverflow = () => {
+					const wrappers = document.querySelectorAll(".prose .math-inline-scroll");
+					const displays = document.querySelectorAll(".prose .katex-display");
+					if (!wrappers.length && !displays.length) return;
+					const blockWidths = new Map();
+					const states = [];
+					const getAvailable = (block) => {
+						let available = blockWidths.get(block);
+						if (available === undefined) {
+							const style = getComputedStyle(block);
+							available =
+								block.clientWidth -
+								parseFloat(style.paddingLeft || "0") -
+								parseFloat(style.paddingRight || "0");
+							blockWidths.set(block, available);
+						}
+						return available;
+					};
+
+					wrappers.forEach((wrapper) => {
+						const katex = wrapper.querySelector(".katex");
+						const block =
+							wrapper.closest("p, li, blockquote, figcaption, h1, h2, h3, h4, h5, h6, dd, dt") ||
+							wrapper.parentElement;
+						if (!katex || !block) return;
+						const available = getAvailable(block);
+						states.push([wrapper, katex.getBoundingClientRect().width > available + 1]);
+					});
+
+					const range = document.createRange();
+					displays.forEach((display) => {
+						if (display.closest(".table-scroll")) return;
+						const html = display.querySelector(".katex-html");
+						if (!html) return;
+						range.selectNodeContents(html);
+						const width = range.getBoundingClientRect().width;
+						states.push([display, width > getAvailable(display) + 1]);
+					});
+
+					for (const [el, overflow] of states) {
+						el.classList.toggle("is-overflow", overflow);
+					}
+				};
+
+				let mathRaf = 0;
+				const scheduleFitMath = () => {
+					if (mathRaf) return;
+					mathRaf = requestAnimationFrame(() => {
+						mathRaf = 0;
+						fitMathOverflow();
+					});
+				};
+				const initMathOverflow = () => {
+					fitMathOverflow();
+					if (document.fonts?.ready) {
+						document.fonts.ready.then(scheduleFitMath);
+					}
+				};
+
+				window.addEventListener("resize", scheduleFitMath);
+
+				document.addEventListener("DOMContentLoaded", () => {
+					bindImageZoom();
+					initMathOverflow();
+				});
+				document.addEventListener("astro:after-swap", () => {
+					bindImageZoom();
+					initMathOverflow();
+				});
 			})();
 		</script>
 	</body>

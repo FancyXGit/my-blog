@@ -91,82 +91,17 @@ addi x15, x1, -50
 
 **所有I-format立即数指令**:
 
-<table>
-    <thead>
-        <tr>
-            <th>`imm[11:0]`</th>
-            <th>`funct3`</th>
-            <th>`rd`</th>
-            <th>`opcode`</th>
-            <th>指令</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`000`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`addi`</td>
-        </tr>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`010`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`slti`</td>
-        </tr>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`011`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`sltiu`</td>
-        </tr>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`100`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`xori`</td>
-        </tr>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`110`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`ori`</td>
-        </tr>
-        <tr>
-            <td>`imm[11:0]`</td>
-            <td>`111`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`andi`</td>
-        </tr>
-        <tr>
-            <td>`0000000` / `shamt`</td>
-            <td>`001`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`slli`</td>
-        </tr>
-        <tr>
-            <td>`0000000` / `shamt`</td>
-            <td>`101`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`srli`</td>
-        </tr>
-        <tr>
-            <td>`0100000` / `shamt`</td>
-            <td>`101`</td>
-            <td>`rd`</td>
-            <td>`0010011`</td>
-            <td>`srai`</td>
-        </tr>
-    </tbody>
-</table>
+| `imm[11:0]` | `funct3` | `rd` | `opcode` | 指令 |
+| :--- | :--- | :--- | :--- | :--- |
+| `imm[11:0]` | `000` | `rd` | `0010011` | `addi` |
+| `imm[11:0]` | `010` | `rd` | `0010011` | `slti` |
+| `imm[11:0]` | `011` | `rd` | `0010011` | `sltiu` |
+| `imm[11:0]` | `100` | `rd` | `0010011` | `xori` |
+| `imm[11:0]` | `110` | `rd` | `0010011` | `ori` |
+| `imm[11:0]` | `111` | `rd` | `0010011` | `andi` |
+| `0000000` / `shamt` | `001` | `rd` | `0010011` | `slli` |
+| `0000000` / `shamt` | `101` | `rd` | `0010011` | `srli` |
+| `0100000` / `shamt` | `101` | `rd` | `0010011` | `srai` |
 
 :::note
 立即数左移右移指令 `slli`、`srli` 和 `srai` 由于最多移动 31 位，因此立即数字段 `imm` 被重新拆分为 `shamt`（shift amount）和 `funct7` 两部分。
