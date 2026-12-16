@@ -7,6 +7,25 @@
 		return storedTheme || (lightModePref.matches ? "light" : "dark");
 	}
 
+	// Fallbacks matching --theme-bg in src/styles/global.css, used before the
+	// stylesheet has resolved (this script now runs from <head>).
+	const FALLBACK_THEME_COLORS = {
+		light: "hsl(210deg 4% 96%)",
+		dark: "hsl(200deg 53% 15%)",
+	};
+
+	function updateThemeColor(theme) {
+		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
+		if (!colorThemeMetaTag) return;
+		const bgColor = getComputedStyle(document.documentElement)
+			.getPropertyValue("--theme-bg")
+			.trim();
+		colorThemeMetaTag.setAttribute(
+			"content",
+			bgColor ? `hsl(${bgColor})` : FALLBACK_THEME_COLORS[theme],
+		);
+	}
+
 	function setTheme(newTheme) {
 		if (newTheme !== "light" && newTheme !== "dark") {
 			return console.warn(
@@ -18,14 +37,12 @@
 
 		// root already set to newTheme, exit early
 		if (newTheme === root.getAttribute("data-theme")) {
+			updateThemeColor(newTheme);
 			return;
 		}
 
 		root.setAttribute("data-theme", newTheme);
-
-		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
-		const bgColor = getComputedStyle(document.body).getPropertyValue("--theme-bg");
-		colorThemeMetaTag.setAttribute("content", `hsl(${bgColor})`);
+		updateThemeColor(newTheme);
 		if (typeof localStorage !== "undefined") {
 			localStorage.setItem("theme", newTheme);
 		}
@@ -33,6 +50,9 @@
 
 	// initial setup
 	setTheme(getUserPref());
+
+	// Re-read the CSS variable once the stylesheet is available.
+	document.addEventListener("DOMContentLoaded", () => updateThemeColor(getUserPref()));
 
 	// View Transitions hook to restore theme
 	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));

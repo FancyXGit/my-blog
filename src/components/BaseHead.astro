@@ -1,5 +1,6 @@
 ---
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
+import ThemeProvider from "@/components/ThemeProvider.astro";
 import { canonicalOrigin, siteConfig } from "@/site.config";
 import type { SiteMeta } from "@/types";
 import "@/styles/global.css";
@@ -42,8 +43,9 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png", Astro.url
 <meta content={description} name="description" />
 <meta content={siteConfig.author} name="author" />
 
-{/* Theme Colour */}
-<meta content="" name="theme-color" />
+{/* Theme Colour: static fallback, refined by ThemeProvider before first paint */}
+<meta content="hsl(210deg 4% 96%)" name="theme-color" />
+<ThemeProvider />
 
 {/* Open Graph / Facebook */}
 <meta content={articleDate ? "article" : "website"} property="og:type" />
