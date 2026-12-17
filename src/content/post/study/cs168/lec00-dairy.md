@@ -1,7 +1,7 @@
 ---
 title: "记录"
 publishDate: "2026-11-10"
-updatedDate: "2026-11-20"
+updatedDate: "2026-12-17"
 description: "学习UCB CS168的记录"
 tags: ["学习", "笔记", "CS168"]
 seriesId: cs168
@@ -52,6 +52,12 @@ orderInSeries: 99
   - BLOG: LEC09
 - 2026-12-09
   - BLOG: LEC10
+- 2026-12-10
+  - LEC: 13: Transport 3: Congestion Control I
+  - LEC: 14: Transport 4: Congestion Control II
+- 2026-12-15
+  - LEC: 15: Transport 4: Congestion Control II (continued)
+  - LEC: 16: Applications 1: DNS
 
 ## LAB
 
