@@ -58,6 +58,8 @@ orderInSeries: 99
 - 2026-12-15
   - LEC: 15: Transport 4: Congestion Control II (continued)
   - LEC: 16: Applications 1: DNS
+- 2026-12-17
+  - BLOG: LEC11
 
 ## LAB
 
