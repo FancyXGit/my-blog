@@ -1,7 +1,7 @@
 ---
 id: algorithm
 title: "Algorithm I&II"
-description: "普林斯顿大学 Robert Sedgewick 与 Kevin Wayne 在 Coursera 开设的经典算法课程，以 Java 实现、配套《Algorithms》第 4 版"
+description: "普林斯顿大学 Robert Sedgewick 与 Kevin Wayne 在 Coursera 开设的经典算法课程"
 featured: true
 status: OnGoing
 ---
