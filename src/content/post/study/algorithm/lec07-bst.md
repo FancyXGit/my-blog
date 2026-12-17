@@ -14,7 +14,7 @@ tags: ["学习", "笔记", "算法", "二叉搜索树", "BST"]
 
 BST 是一棵二叉树，每个节点保存一个键和对应的值，并且满足：任意节点的左子树中所有键都小于该节点的键，右子树中所有键都大于该节点的键。这条约束对树里的每个节点都成立，所以从根走到某个节点，向左转弯意味着键变小，向右转弯意味着键变大。下图是一棵 BST 的结构，E 的左链接指向比 E 小的键，右链接指向比 E 大的键，每个节点还带着自己的值。
 
-![BST 的结构：每个节点的左子树都比它小，右子树都比它大；节点中保存键和对应的值](/image/post/study/algorithm/lec07/bst-structure.png)
+![BST 的结构：每个节点的左子树都比它小，右子树都比它大；节点中保存键和对应的值](/image/post/study/algorithm/lec07/bst-structure.webp)
 
 每个节点还需要记录以自己为根的子树大小 `size`，也就是这棵子树里一共有多少个节点。空链接的大小记为 0，节点自己的大小等于左右子树大小之和再加一：
 
@@ -49,7 +49,7 @@ private Node getRecursive(Node node, Key key) {
 
 中间态 `[2]` 按比较结果处理。`key` 小于 `node.key` 时，`node` 本身比 `key` 大，右子树里的键又都比 `node.key` 大，目标只可能在左子树；递归调用 `getRecursive(node.left, key)` 在更小的子树上满足契约，它的返回值直接返回即可。`key` 大于 `node.key` 时情况对称。`key` 等于 `node.key` 时进入 `[3]`，当前节点就是目标；符号表不允许重复键，所以找到之后不用继续往两边找。
 
-![查找 R 命中，查找 T 未命中：每次比较都排除掉一侧子树，命中时停在对应节点，未命中时走到空链接](/image/post/study/algorithm/lec07/bst-search.png)
+![查找 R 命中，查找 T 未命中：每次比较都排除掉一侧子树，命中时停在对应节点，未命中时走到空链接](/image/post/study/algorithm/lec07/bst-search.webp)
 
 每次递归沿着一条边向下走一层，比较一次。查找的代价就是根到目标节点的路径长度，最坏等于树高 $h$，即 $O(h)$。树高目前还没有保证，第四节会看到它可以从 $\lg n$ 退化到 $n$。
 
@@ -81,7 +81,7 @@ private Node putRecursive(Node node, Key key, Value val) {
 
 插入结束后 BST 的有序性依然成立。小于当前键的进入左子树，大于的进入右子树，新节点挂在空链接上，它在整条路径上的祖先所在的那一侧也都符合大小关系。相等分支只改值，不改变结构，键也不会重复。
 
-![向树中插入 L：查找 L 最终停在一个空链接上，在那里创建新节点，再沿路径向上更新链接和子树大小](/image/post/study/algorithm/lec07/bst-insert.png)
+![向树中插入 L：查找 L 最终停在一个空链接上，在那里创建新节点，再沿路径向上更新链接和子树大小](/image/post/study/algorithm/lec07/bst-insert.webp)
 
 插入走的路径和一次失败的查找相同，代价同样是 $O(h)$。
 
@@ -89,11 +89,11 @@ private Node putRecursive(Node node, Key key, Value val) {
 
 BST 的形状由插入顺序决定。第一个插入的键成为根，以后不再移动；之后每个新键都从根开始比较，走到空链接后挂在那里。同一组键按不同顺序插入，得到的树可以完全不同，但节点之间的父子关系始终满足左小右大。下面的图展示了对示例键序列逐个插入的结果，每一步只改一条路径上的链接和子树大小。
 
-![按 S E A R C H E X A M P L E 的顺序插入：新节点总是挂在查找失败的空链接上，重复的键只更新值](/image/post/study/algorithm/lec07/bst-growth.png)
+![按 S E A R C H E X A M P L E 的顺序插入：新节点总是挂在查找失败的空链接上，重复的键只更新值](/image/post/study/algorithm/lec07/bst-growth.webp)
 
 查找和插入的代价取决于节点到根的距离。若根的高度记为 0，查找成本不超过树高 $h$ 加一。最好的情况是树接近满二叉树，高度为 $\Theta(\log n)$，所有操作都是对数级。最坏的情况是键已经按升序或降序插入：每个新键都比之前所有键大，于是每次都走到最右边的空链接，树退化成一条单链，高度为 $n - 1$，查找变成线性扫描。
 
-![最好、一般、最坏三种形状：平衡树的路径最短，随机插入得到的树高约为对数级，有序插入退化成链表](/image/post/study/algorithm/lec07/bst-analysis.png)
+![最好、一般、最坏三种形状：平衡树的路径最短，随机插入得到的树高约为对数级，有序插入退化成链表](/image/post/study/algorithm/lec07/bst-analysis.webp)
 
 随机插入顺序下，根是第一个插入的键，左右子树分别由比它小和比它大的键按各自到达的顺序构成，这个过程和快速排序选第一个元素作基准、再递归划分左右两段完全一致。因此随机 BST 的平均查找路径长度和随机快排的平均比较次数相同，成功查找平均约为 $2\ln n \approx 1.39\lg n$。这个结论依赖插入顺序随机，一旦输入有序或者接近有序，树就会变得很高。
 
@@ -122,7 +122,7 @@ private Node floorRecursive(Node node, Key key) {
 
 中间态 `[3]` 里 `key` 小于当前节点的键，当前节点和它的右子树全部大于 `key`，候选只能出现在左子树，递归调用的返回值直接满足契约。`[4]` 里 `key` 大于当前节点的键，当前节点是一个候选，而右子树中可能还有更大但仍然不超过 `key` 的键；左子树里的键都比当前节点小，不可能比当前节点更优，所以只需查右子树。右子树返回节点时它就是答案，返回 `null` 说明右子树里没有不超过 `key` 的键，只能退回当前节点。
 
-![对树查找 floor(G)：G 比 E 大，E 成为候选并进入右子树；右子树返回 null，于是结果退回 E](/image/post/study/algorithm/lec07/bst-floor.png)
+![对树查找 floor(G)：G 比 E 大，E 成为候选并进入右子树；右子树返回 null，于是结果退回 E](/image/post/study/algorithm/lec07/bst-floor.webp)
 
 `floor` 只沿一条路径向下走，每层做一次比较，时间 $O(h)$。
 
@@ -147,7 +147,7 @@ private Node selectRecursive(Node node, int k) {
 
 中间态 `[4]` 中 `leftSize > k`，排名 `0` 到 `leftSize - 1` 的节点全部在左子树里，目标一定在左子树，并且在左子树里的排名仍然是 `k`。`[5]` 中 `leftSize < k`，左子树的 `leftSize` 个节点和当前节点一共占了排名 `0` 到 `leftSize`，目标如果存在就在右子树；它在右子树里的排名要减去前面的 `leftSize + 1` 个节点，变成 `k - leftSize - 1`。两支都把问题交给更小的子树，递归调用的结果满足契约。
 
-![计算 select(3)：根 S 的左子树有 6 个节点，进入左子树 E；E 的左子树有 2 个节点，转入右子树 R 并把排名减去 3；在 R 处左子树有 2 个节点，进入左子树 H，最终返回排名为 0 的 H](/image/post/study/algorithm/lec07/bst-select.png)
+![计算 select(3)：根 S 的左子树有 6 个节点，进入左子树 E；E 的左子树有 2 个节点，转入右子树 R 并把排名减去 3；在 R 处左子树有 2 个节点，进入左子树 H，最终返回排名为 0 的 H](/image/post/study/algorithm/lec07/bst-select.webp)
 
 `rankRecursive` 是它的逆操作。契约是：返回以 `node` 为根的子树中键严格小于 `key` 的节点数。
 
@@ -186,7 +186,7 @@ private Node deleteMinRecursive(Node node) {
 
 中间态 `[2]` 里当前节点有左孩子，最小节点在左子树中，递归删除后把新的左子树根接回 `node.left`。`[3]` 重新计算当前节点的大小，因为左子树少了一个节点；`[4]` 当前节点本身没有被删，照常返回。每一层向上都做同样的事，删除路径上的链接和计数器一起更新。
 
-![deleteMin：从根一路向左找到没有左孩子的 A，返回它的右链接 C 接替 A，再沿着返回路径更新链接和子树大小](/image/post/study/algorithm/lec07/bst-delete-min.png)
+![deleteMin：从根一路向左找到没有左孩子的 A，返回它的右链接 C 接替 A，再沿着返回路径更新链接和子树大小](/image/post/study/algorithm/lec07/bst-delete-min.webp)
 
 ### delete
 
@@ -223,7 +223,7 @@ private Node deleteRecursive(Node node, Key key) {
 
 `[6]` 先取得后继节点的引用，`[7]` 再用 `deleteMinRecursive` 从右子树里把它删掉，返回删除后的右子树根。后继是右子树的最小节点，没有左孩子，`deleteMin` 正好通过返回它的右孩子把它摘掉，同时更新路径上的大小；它还解决了后继可能带着右孩子的问题。`[8]` 把原来的左子树挂到后继上，再把 `deleteMin` 得到的右子树挂到后继右边；`successor.right` 原来指向的节点已经被 `deleteMin` 接走，显式覆盖成 `newRight` 后不会留下重复引用。`[9]` 把当前节点换成后继，原来的待删节点不再被任何链接指向。`[10]` 为新的子树根重算大小，返回值交回父节点；沿路径向上，每个祖先也会执行 `[10]`。
 
-![删除键 E：E 有两个孩子，取右子树最小的 H 作为后继；先用 deleteMin(E.right) 把 H 从右子树摘掉并得到 R 为根的右子树，再把 E 的左子树 A 和右子树接到 H 上，由 H 顶替 E 的位置](/image/post/study/algorithm/lec07/bst-delete.png)
+![删除键 E：E 有两个孩子，取右子树最小的 H 作为后继；先用 deleteMin(E.right) 把 H 从右子树摘掉并得到 R 为根的右子树，再把 E 的左子树 A 和右子树接到 H 上，由 H 顶替 E 的位置](/image/post/study/algorithm/lec07/bst-delete.webp)
 
 `delete` 的代价由查找路径和 `deleteMin` 决定，两者都至多走 $O(h)$ 层，所以时间是 $O(h)$。这种删除方法叫 Hibbard 删除，它能保持有序性，但长期的大量插入和删除混合操作会让树变得不再平衡，树高的期望会增长到 $\Theta(\sqrt n)$ 量级，查找比随机插入时慢。彻底解决这个问题需要后面的平衡搜索树。
 

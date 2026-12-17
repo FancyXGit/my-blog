@@ -88,7 +88,7 @@ public int rank(Key key) {
 
 下图是同一个数组上命中和未命中的完整轨迹，黑色部分是当前区间 `[lo, hi]`，加粗的元素是中间键。上半部分查找 `P`，区间依次缩小，最后在下标 6 命中并返回 6；下半部分查找不存在的 `Q`，区间缩到 `[6, 6]` 后仍不相等，`lo` 变成 7、`hi` 变成 6，循环退出并返回 7。这个 7 既是 `Q` 的 `rank`，也是它应该插入的位置。
 
-![二分查找 rank 的轨迹：在 A C E H L M P R S X 中查找 P 时命中下标 6；查找不存在的 Q 时 lo 越过 hi，最终返回 7](/image/post/study/algorithm/lec06/binary-search-rank-trace.png)
+![二分查找 rank 的轨迹：在 A C E H L M P R S X 中查找 P 时命中下标 6；查找不存在的 Q 时 lo 越过 hi，最终返回 7](/image/post/study/algorithm/lec06/binary-search-rank-trace.webp)
 
 ## 递归二分查找
 
