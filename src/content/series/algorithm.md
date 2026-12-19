@@ -6,6 +6,10 @@ featured: true
 status: OnGoing
 ---
 
+:::warning
+本系列笔记由AI生成！我只负责给出大纲！请注意甄别错误！实在没有时间再去写算法笔记了
+:::
+
 ## 课程简介
 
 Princeton Algorithms, Part I & II 是普林斯顿大学 Robert Sedgewick 与 Kevin Wayne 在 Coursera 开设的经典算法课程，配套教材为 Sedgewick 所著的《Algorithms》（第 4 版）。课程以 Java 作为实现语言，从并查集（Union-Find）讲起：Part I 依次覆盖排序、优先队列、符号表、平衡树与散列表；Part II 进入图论（无向图、有向图、最小生成树、最短路、网络流）与字符串（基数排序、字典树、子串匹配、数据压缩），并以随机化算法与可归约性收尾。不同于按"问题—算法—复杂度"平铺的常规教材，本课程强调算法的工程实现与真实性能实测，全程围绕统一的代码库 algs4 展开。本系列为跟随课程 Lecture 顺序整理的学习笔记。
