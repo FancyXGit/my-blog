@@ -60,6 +60,9 @@ orderInSeries: 99
   - LEC: 16: Applications 1: DNS
 - 2026-12-17
   - BLOG: LEC11
+- 2026-12-18
+  - LEC: 17: Applications 2: HTTP
+  - BLOG: LEC12
 
 ## LAB
 
