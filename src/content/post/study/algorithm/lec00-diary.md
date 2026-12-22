@@ -38,3 +38,5 @@ orderInSeries: 99
   - IMPL: BinarySearch
 - 2026-12-17
   - IMPL: BST
+- 2026-12-19
+  - IMPL: RedBlackBST(except delete)

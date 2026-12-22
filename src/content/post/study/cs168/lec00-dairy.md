@@ -61,8 +61,9 @@ orderInSeries: 99
 - 2026-12-17
   - BLOG: LEC11
 - 2026-12-18
-  - LEC: 17: Applications 2: HTTP
   - BLOG: LEC12
+- 2026-12-19
+  - LEC: 17: Applications 2: HTTP
 
 ## LAB
 

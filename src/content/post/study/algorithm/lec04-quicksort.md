@@ -1,181 +1,151 @@
 ---
 title: "快速排序"
 publishDate: "2026-12-12"
-updatedDate: "2026-12-16"
+updatedDate: "2026-12-22"
 description: "正确性的归纳论证、双指针划分的不变式详解、重复元素处理与随机化、三路划分"
 seriesId: algorithm
 orderInSeries: 4
 tags: ["学习", "笔记", "算法", "排序"]
 ---
 
-## 简介
+## 核心思路与正确性
 
-快速排序要解决的问题和归并排序一样，都是把数组排成升序。它的做法是先在区间里选一个元素作为基准，通过一次划分把区间重新排列：不大于基准的元素放到基准左边，不小于基准的元素放到右边，基准自己落在最终应该在的位置。然后对基准左右两段分别递归执行同样的过程，直到每段只剩一个元素。
+快速排序和归并排序都是分治，但顺序相反：归并先递归排好两半再合并，快排先做一次**划分**把基准放到最终位置（左边都不大于它，右边都不小于它），再分别递归左右两段。全程原地交换，不需要辅助数组；代价是划分未必均衡，性能取决于输入。
 
-这个顺序和归并排序相反。归并排序先递归排好两半再合并成一个有序的整体，快速排序先划分再递归，递归返回之后不需要再做合并。主要工作变成了划分，好处是全程都在原数组上比较和交换，不需要辅助数组；代价是划分的位置由输入决定，未必每次都把区间分成相等两半，性能因此和输入有关。
-
-## 正确性
-
-`sortHelper(array, cmp, start, end)` 的契约是：调用返回时 `array[start..end]` 升序，区间外的元素不动。验证方法和上一讲的归并排序一样，分基态和归纳步两步。
-
-基态：`start >= end` 时区间长度为 0 或 1，天然有序，直接返回。
-
-归纳步：假设契约对任何比 `[start, end]` 短的区间都成立。`partition` 返回 `j`，划分之后满足 `array[start..j-1] <= array[j] <= array[j+1..end]`。两个子区间 `[start, j-1]` 和 `[j+1, end]` 都比原区间短，按归纳假设递归返回后左段有序、右段有序；基准 `array[j]` 不小于左段的每个元素、不大于右段的每个元素，所以左段、基准、右段拼起来整个区间已经升序，契约对 `[start, end]` 成立。
-
-:::note
-两次递归的边界要写成 `j - 1` 和 `j + 1`，把基准本身排除在外。基准在划分结束时已经落在最终位置，如果把它留在递归区间里，区间永远无法再缩小：`[start, end]` 只剩基准一个元素时，下一次划分返回的还是同一个位置，递归不会终止。
-:::
-
-递归部分的骨架如下。完整实现里还有长度较小时切换插入排序的优化，放到最后一节讲。
+入口方法负责启动（实际使用时应在入口先随机打乱数组），核心递归交给私有方法 `sortHelper`：
 
 ```java
-private static <T> void sortHelper(T[] array, Comparator<? super T> cmp, int start, int end){
-    if (start >= end) return;                     // 基态
-    int j = partition(array, cmp, start, end);    // 基准落定
-    sortHelper(array, cmp, start, j - 1);         // 排左段
-    sortHelper(array, cmp, j + 1, end);           // 排右段
+public static <T> void sort(T[] array, Comparator<? super T> cmp) {
+    // 建议在此先随机打乱 array，避免有序输入退化
+    sortHelper(array, cmp, 0, array.length - 1);
+}
+
+private static <T> void sortHelper(T[] array, Comparator<? super T> cmp, int start, int end) {
+    if (start >= end) return;
+    int j = partition(array, cmp, start, end);
+    sortHelper(array, cmp, start, j - 1);
+    sortHelper(array, cmp, j + 1, end);
 }
 ```
 
-执行轨迹如下图。表左侧的 lo、j、hi 三列记录每次划分的区间和基准位置，对应代码里的 `start`、`j`、`end`；加粗的 j 是那次划分后基准落定的位置。长度为 1 的子数组直接返回，不再划分。图中数组在入口处做过一次随机打乱，之后每次划分都取区间首元素为基准，随机化的作用在复杂度一节讲。
+`sortHelper(array, cmp, start, end)` 的**契约**是：返回时 `array[start..end]` 升序，区间外元素不变。
+
+- **基态**：`start >= end` 时区间长度为 0 或 1，天然有序，直接返回。
+- **归纳步**：假设契约对更短的区间成立。`partition` 返回 `j` 后满足 `array[start..j-1] <= array[j] <= array[j+1..end]`。递归排好 `[start, j - 1]` 和 `[j + 1, end]` 后，左右各自有序且基准恰好夹在中间，整个 `[start, end]` 升序。
+
+:::note
+递归边界必须是 `j - 1` 和 `j + 1`，把基准排除在外。否则区间无法严格缩小，只剩基准一个元素时会死循环。
+:::
 
 ![快速排序执行轨迹：每次划分的 lo、j、hi 与划分后的数组状态，加粗标记基准元素落定的位置](/image/post/study/algorithm/lec04/quicksort-trace.webp)
 
-## 划分
+## 二路划分
 
-快速排序的核心是划分。给定左闭右闭的区间 `[start, end]`，取第一个元素作为基准，一次扫描之后要让基准左边的元素都不大于它、右边的元素都不小于它，最后返回基准所在的位置。
+取区间首元素 `ref = array[start]` 作基准，用两个指针相向扫描。循环维持以下不变式：
 
-我的实现用两个指针从区间两头向中间走。循环的每一轮都维持同一个不变式：
-
-- `[start, i)` 里的元素都满足 `<= ref`
-- `(j, end]` 里的元素都满足 `>= ref`
-- `[i, j]` 里的元素还没有检查
+- `[start, i)` 中的元素都满足 `<= ref`
+- `(j, end]` 中的元素都满足 `>= ref`
+- `[i, j]` 中的元素尚未检查
 
 ```java
-private static <T> int partition(T[] array, Comparator<? super T> cmp, int start, int end){
-    T ref = array[start];                       // [1] 基准
-    int i = start + 1;                          // [2] 两个指针
+private static <T> int partition(T[] array, Comparator<? super T> cmp, int start, int end) {
+    T ref = array[start];
+    int i = start + 1;
     int j = end;
 
-    // 不变式：[start, i) <= ref；(j, end] >= ref；[i, j] 未检查
-    while (true){
-        while (i <= end && less(array[i], ref, cmp)){       // [3] 遇到 >= ref 才停下
-            i++;
-        }
-        while (j >= start && greater(array[j], ref, cmp)){  // [4] 遇到 <= ref 才停下
-            j--;
-        }
-        if (i >= j){                            // [5] 指针交错
-            break;
-        }
-        swap(array, i, j);                      // [6] 交换并吸收两侧
+    while (true) {
+        while (i <= end && less(array[i], ref, cmp)) i++;
+        while (j >= start && greater(array[j], ref, cmp)) j--;
+        if (i >= j) break;
+        swap(array, i, j);
         i++;
         j--;
     }
 
-    swap(array, start, j);                      // [7] 基准落位
+    swap(array, start, j);
     return j;
 }
 ```
 
-**[1]** 把区间第一个元素取出来存到 `ref` 里作为基准。`array[start]` 的原值保留不动，后面 `j` 向左扫描时会用到它。
+初始时 `[start, i)` 只有 `array[start]`，`(j, end]` 为空，不变式成立。内层两个 `while` 各自吸收符合条件的元素，停下时若未交错，有 `array[i] >= ref` 且 `array[j] <= ref`，交换并各推进一步后，左右两段继续满足约束、未检查区至少缩短 2，循环必然终止。
 
-**[2]** `i` 从基准右边一个位置开始向右走，`j` 从区间末尾开始向左走。初始时 `[start, i)` 里只有 `array[start]`，它等于 `ref`；`(j, end]` 是空区间，中间 `[start + 1, end]` 全部未检查，不变式成立。
+退出时 `i >= j`，未检查区为空。因为 `j` 停在 `<= ref` 的元素上（最远退到 `start`，基准本身充当哨兵），交换 `array[start]` 与 `array[j]` 后，`[start, j)` 仍不大于基准，`(j, end]` 仍不小于基准，划分完成。
 
-**[3]** 如果 `array[i] < ref`，那么 `array[i]` 符合 `<= ref` 的条件，可以归入左段，于是 `i++` 把它吸收进 `[start, i)`，不变式仍然成立。循环一直执行到遇到 `array[i] >= ref` 或者 `i > end` 为止。条件里的 `i <= end` 不能省，如果区间里的元素全都小于基准，没有这个判断 `i` 会越过右边界导致数组越界。停下来时如果 `i <= end`，有 `array[i] >= ref`。
+有三个容易踩坑的细节：
 
-**[4]** 如果 `array[j] > ref`，那么 `array[j]` 符合 `>= ref` 的条件，可以归入右段，于是 `j--` 把它吸收进 `(j, end]`，不变式仍然成立。循环一直执行到遇到 `array[j] <= ref` 为止。条件里的 `j >= start` 其实是多余的，因为 `array[start]` 就是基准，`j` 退到 `start` 时 `greater(array[start], ref)` 为假，正好停住，基准自己充当了哨兵。停下来时有 `array[j] <= ref`。
-
-**[5]** 两个扫描循环都停下之后，如果 `i >= j`，两个指针已经交叉或者重合，中间没有未检查的元素了，跳出循环。
-
-**[6]** 此时如果 `i < j`，那么 `array[i] >= ref`、`array[j] <= ref`，它们站在了错误的一侧。交换之后 `array[i]` 变成原本 `array[j]` 的 `<= ref` 元素，`i++` 把它吸收进左段；`array[j]` 变成原本 `array[i]` 的 `>= ref` 元素，`j--` 把它吸收进右段，左右两段的条件都保持，未检查区缩小了 2，不变式仍然成立。每交换一次未检查区至少缩短 2，所以循环一定会终止。
-
-**[7]** 退出时 `i >= j`。由不变式，`[start, i)` 全部不大于基准，而 `j <= i`，所以 `[start, j)` 也不大于基准；同时 `(j, end]` 全部不小于基准，而 `array[j] <= ref`。交换 `array[start]` 和 `array[j]` 之后，基准落到位置 `j`，`[start, j)` 的元素仍不大于基准，`(j, end]` 的元素仍不小于基准，划分完成，返回 `j`。
-
-最后交换的必须是 `j` 而不能是 `i`：`array[j]` 能保证不大于基准，换到 `start` 不会破坏左侧条件；`array[i]` 只能保证不小于基准，如果它严格大于基准，换到 `start` 之后左段就出现了比基准大的元素，划分失败。
+- **右边界 `i <= end` 不能省**：当所有元素都小于基准时，没有它 `i` 会越界；左侧 `j >= start` 则是冗余的，因为 `array[start] == ref` 会自动停住。
+- **最后换 `j` 不能换 `i`**：`array[j] <= ref` 可以安全换到左端；`array[i]` 只保证 `>= ref`，若严格大于基准，换到 `start` 会破坏左段条件。
+- **相等元素必须停下交换**：如果写成 `<=` / `>=` 放行，全相等数组每轮只能切出一个元素，退化成 $O(N^2)$。停下交换能让相等元素均匀分到两侧，维持对半分。
 
 ![划分示意图：切分前基准在 start；切分中左侧已确认 <= ref、右侧已确认 >= ref、中间灰色为未检查，i 与 j 相向移动；切分后基准落在 j](/image/post/study/algorithm/lec04/partition-phases.webp)
 
-:::tip
-两个扫描循环遇到等于基准的元素都停下来交换，这一点对性能很重要。如果写成相等也继续走，也就是 `i` 用小于等于放行、`j` 用大于等于放行，那么数组里全是相同元素时 `i` 会一路扫到区间末尾、`j` 一路退到 `start`，每轮划分只切出一个元素，递归退化成 $N$ 层，时间复杂度退化为 $O(N^2)$。遇到相等就交换，相等的元素会被均匀分到基准两侧，全相等的数组每轮仍然能对半分。
-:::
-
 ## 复杂度与随机化
 
-划分的均衡程度决定代价。每次划分都把区间对半分时，递归树有 $\lg N$ 层，每层合计做 $N$ 次比较，总比较次数 $C(N) \sim N\lg N$；每次划分只切出一个元素时，递归树有 $N$ 层，$C(N) \sim N^2/2$。随机输入下平均比较次数约为 $2N\ln N \approx 1.39N\lg N$，比归并排序的 $\sim N\lg N$ 多三成左右。不过快速排序不需要复制到辅助数组，内层循环只是指针自增和比较，常数小、对缓存友好，实际运行通常比归并排序快。
+划分越均衡越快：每次对半分时递归树有 $\lg N$ 层，总比较次数 $C(N) \sim N\lg N$；每次只切出一个元素时退化为 $C(N) \sim N^2/2$。
 
-最坏情况有明确的触发条件：固定取首元素为基准时，已经有序的输入会让每次划分都只切出最小的那个元素，比较次数落到 $\Theta(N^2)$。对策是随机化：进入递归前先把数组随机打乱，基准就相当于区间里的随机元素，连续拿到极端不均衡划分的概率非常小，比较次数和运行时间以高概率集中在 $N\lg N$ 附近。打乱本身只需要线性时间，相对排序可以忽略。
+随机输入下，快排平均比较次数约为 $2N\ln N \approx 1.39N\lg N$，比归并排序多约三成，但原地操作、内层循环常数小、缓存友好，实测通常更快。额外空间只有递归栈，平均 $\Theta(\log N)$，最坏 $\Theta(N)$。
 
 :::note
-教材的实现在入口先随机打乱输入。我的 `Quick` 没有这一步，直接取区间首元素作基准，遇到有序数组会退化到 $\Theta(N^2)$，实际使用时应该在入口补上打乱。
+固定取首元素作基准时，有序输入会稳定触发 $\Theta(N^2)$ 最坏情况。在入口处先做一次线性时间的随机打乱，就能让极端不均衡划分的概率降到极低。
 :::
 
-额外空间只有递归栈，平均 $\Theta(\log N)$，最坏 $\Theta(N)$。快速排序也不稳定：相向交换会让相等元素互相越过，例如 $[2a,\ 3,\ 2b]$ 以 $2a$ 为基准，`i` 和 `j` 一轮交换之后变成 $[2a,\ 2b,\ 3]$，最后把基准和 `array[j]` 交换得到 $[2b,\ 2a,\ 3]$，$2a$ 和 $2b$ 的先后顺序颠倒。
+快排**不稳定**：相向交换会让相等元素互相越过。例如 $[2a,\ 3,\ 2b]$ 以 $2a$ 为基准，一轮交换后为 $[2a,\ 2b,\ 3]$，最后基准与 `array[j]` 交换得到 $[2b,\ 2a,\ 3]$。
 
 ## 三路划分
 
-二路划分解决了相等元素堆积在一侧的问题，但等于基准的元素仍然会参与后续的划分和比较。不同取值很少的输入（比如整个数组只有三种值）里，这些相等元素本来可以一次放好、不再参与后续比较。三路划分把数组切成小于、等于、大于基准的三段，等于段直接退出递归。
+二路划分下，等于基准的元素仍会继续参与后续递归。重复键很多时，可以用三路划分（荷兰国旗问题）一次把区间切成 `< ref`、`= ref`、`> ref` 三段，等于段直接退出递归。
 
-思路来自 Dijkstra 的荷兰国旗问题：三个指针把数组维持在四个区域上，`i` 负责检查未探明的元素，按比较结果分三种情况处理。
+三个指针维持四个区域：
 
-不变式如下：
-
-- `[low, lt)` 里的元素都小于 `ref`
-- `[lt, i)` 里的元素都等于 `ref`
-- `[i, gt]` 里的元素还没有检查
-- `(gt, high]` 里的元素都大于 `ref`
+- `[low, lt)` 都 `< ref`
+- `[lt, i)` 都 `= ref`
+- `[i, gt]` 尚未检查
+- `(gt, high]` 都 `> ref`
 
 ```java
-private static <T> Range partition(T[] array, Comparator<? super T> cmp, int low, int high){
+private static <T> Range partition(T[] array, Comparator<? super T> cmp, int low, int high) {
     T ref = array[low];
     int lt = low;
     int i = low + 1;
     int gt = high;
 
-    // 不变式：[low, lt) < ref；[lt, i) = ref；[i, gt] 未检查；(gt, high] > ref
-    while (i <= gt){
-        if (less(array[i], ref, cmp)){      // [1] 小于基准，换到小于段
+    while (i <= gt) {
+        if (less(array[i], ref, cmp)) {
             swap(array, i, lt);
             lt++;
             i++;
-        }else if (greater(array[i], ref, cmp)){  // [2] 大于基准，换到大于段
+        } else if (greater(array[i], ref, cmp)) {
             swap(array, i, gt);
             gt--;
-        }else{                              // [3] 等于基准，并入等于段
+        } else {
             i++;
         }
     }
-    return new Range(lt, gt);               // [4] 等于段的范围
+    return new Range(lt, gt);
 }
 ```
 
-初始时 `lt = low`，`[low, lt)` 是空区间；`[lt, i)` 里只有 `array[low]` 即基准本身；`[low + 1, high]` 全部未检查；`(high, high]` 为空，不变式成立。
+`array[i] < ref` 时，与 `array[lt]` 交换；因为 `array[lt]` 属于等于段（`lt == i` 时是自己），换到 `i` 后已知等于 `ref`，所以 `lt` 和 `i` 可以同时前进。
 
-**[1]** `array[i] < ref`，把它和 `array[lt]` 交换。`array[lt]` 是等于段的第一个元素，一定等于 `ref`（`lt == i` 时就是基准自己，交换相当于空操作），换到位置 `i` 之后可以直接归入等于段。于是 `lt++` 让小于段多了一个元素，`i++` 让等于段也多了一个元素，不变式成立。
+:::tip
+`array[i] > ref` 分支中 `i` 不能自增：从 `gt` 换过来的元素来自未检查区，大小未知，下一轮必须重新检查位置 `i`。
+:::
 
-**[2]** `array[i] > ref`，把它和 `array[gt]` 交换，大于基准的元素进入大于段，`gt--` 把它吸收进 `(gt, high]`。换到位置 `i` 的元素来自未检查区，大小未知，所以 `i` 不能前进，下一轮还要重新判断位置 `i`。未检查区因为 `gt--` 缩小了 1，不变式成立。
-
-**[3]** `array[i] == ref`，`i++` 直接把它归入等于段，`[lt, i)` 仍然全部等于 `ref`，不变式成立。
-
-循环在 `i > gt` 时结束，此时未检查区为空，数组分成三段：`[low, lt)` 小于基准、`[lt, gt]` 等于基准、`(gt, high]` 大于基准。**[4]** 把等于段的左右边界 `lt`、`gt` 返回，递归时只处理两端：
+循环在 `i > gt` 时结束，未检查区消失，返回等于段边界 `[lt, gt]`，递归只处理两端：
 
 ```java
 Range r = partition(array, cmp, low, high);
-recursiveSort(array, cmp, low, r.x() - 1);    // 只递归小于段
-recursiveSort(array, cmp, r.y() + 1, high);   // 只递归大于段
+recursiveSort(array, cmp, low, r.x() - 1);
+recursiveSort(array, cmp, r.y() + 1, high);
 ```
-
-中间的等于段已经整体就位，之后不再参与比较。
 
 ![三路划分示意图：切分中数组分为 < ref、= ref、未检查、> ref 四段，lt、i、gt 三个指针；切分后未检查区消失，等于段整体就位](/image/post/study/algorithm/lec04/three-way-partition.webp)
 
-重复键很多时，三路划分的比较次数从线性对数降为线性：全相等的数组一遍扫描就全部进入等于段，两次递归都落在空区间。没有重复键时，三路划分的代价和二路划分基本相同。
+重复键占主导时，三路划分降为线性时间（全相等数组一趟扫描即结束）；无重复键时，代价与二路划分基本一致。
 
-## 小结
+## 对比
 
 | 算法 | 比较 | 时间（最坏） | 额外空间 | 稳定 |
 | :--- | :--- | :--- | :--- | :--- |
 | 归并排序 | $\frac{1}{2}N\lg N \sim N\lg N$ | $\Theta(N\log N)$ | $\Theta(N)$ | 稳定 |
 | 快速排序 | 平均 $\sim 1.39N\lg N$ | $\Theta(N^2)$，随机化后高概率 $\Theta(N\log N)$ | $\Theta(\log N)$ 栈 | 不稳定 |
-
-快速排序没有归并排序那样的最坏情况保证，优点是原地排序、常数较小、对缓存友好，是通用排序的默认选择。上一讲的优化在这里同样适用：区间长度较小时切换到插入排序，省掉递归树底部大量的小调用；随机打乱保证平均性能；三路划分保证重复键较多时有线性表现。
