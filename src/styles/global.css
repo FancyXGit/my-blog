@@ -102,8 +102,17 @@
 	pointer-events: none;
 	background-image: var(--aurora-page-image);
 	background-size: 100vw 100vh;
+	background-size: 100vw 100svh;
 	background-position: 0 0;
 	background-repeat: no-repeat;
+}
+
+/* Soften the top aurora edge on mobile so iOS Safari status bar & frosted header blend seamlessly */
+@media (max-width: 767px) {
+	.aurora-backdrop {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 56px, #000 140px);
+		mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 56px, #000 140px);
+	}
 }
 
 /* Sticky top mask that shares the exact viewport-aligned aurora pixels (zero white seam) */
@@ -111,6 +120,7 @@
 	background-color: hsl(var(--theme-bg));
 	background-image: var(--aurora-page-image);
 	background-size: 100vw 100vh;
+	background-size: 100vw 100svh;
 	background-position: 0 0;
 	background-repeat: no-repeat;
 	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);

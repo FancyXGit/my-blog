@@ -18,7 +18,7 @@ const isSeriesActive = isNavActive("/series/");
 
 <header
 	id="main-header"
-	class="aurora-mask fixed px-4 md:px-0 left-0 z-20 flex items-center md:relative top-0 h-16 w-full md:bg-transparent md:bg-none md:[mask-image:none] md:[-webkit-mask-image:none]"
+	class="fixed left-0 top-0 z-40 flex min-h-16 w-full items-center border-b border-color-150 bg-bgColor/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:relative md:h-16 md:border-b-0 md:bg-transparent md:px-0 md:pt-0 md:backdrop-blur-none"
 >
 	<div class="w-full justify-between sm:flex-col">
 		<div class="flex items-center gap-x-2">
@@ -179,14 +179,14 @@ const isSeriesActive = isNavActive("/series/");
 	</div>
 </header>
 
-<div id="drawer" class="fixed inset-0 z-10 hidden" aria-hidden="true">
+<div id="drawer" class="fixed inset-0 z-30 hidden md:hidden" aria-hidden="true">
 	<div
 		id="drawer-body"
-		class="absolute inset-0 -translate-y-full transform bg-bgColor/95 backdrop-blur-md transition-all duration-300 ease-in-out"
+		class="absolute inset-0 h-[100dvh] -translate-y-full transform bg-bgColor/95 opacity-0 backdrop-blur-xl transition-[transform,opacity] duration-300 ease-in-out"
 	>
 		<nav
 			aria-label="Mobile navigation menu"
-			class="text-lg absolute inset-0 flex flex-col items-center justify-center gap-y-4 text-center font-medium text-accent-two"
+			class="absolute inset-0 flex flex-col items-center justify-center gap-y-4 overflow-y-auto pt-16 text-center text-lg font-medium text-accent-two"
 			id="nav-menu-mobile"
 		>
 			<!-- Ссылки меню -->
@@ -197,9 +197,9 @@ const isSeriesActive = isNavActive("/series/");
 						<a
 							aria-current={active ? "page" : undefined}
 							class:list={[
-								"rounded-md px-3 py-1 transition-colors underline-offset-4 hover:underline",
+								"rounded-md px-4 py-1.5 transition-colors underline-offset-4 hover:underline",
 								active
-									? "bg-accent-base/10 text-accent-base font-semibold"
+									? "bg-accent-base/10 text-accent-base"
 									: "hover:text-accent-base",
 							]}
 							data-astro-prefetch
@@ -213,10 +213,10 @@ const isSeriesActive = isNavActive("/series/");
 			<a
 				aria-current={isSeriesActive ? "page" : undefined}
 				class:list={[
-					"flex h-9 items-center rounded-lg px-4 text-accent-base transition-colors underline-offset-2",
+					"rounded-md px-4 py-1.5 transition-colors underline-offset-4 hover:underline",
 					isSeriesActive
-						? "bg-accent-base/15 font-semibold ring-1 ring-accent-base/30"
-						: "bg-accent-base/5 hover:bg-accent-base/10",
+						? "bg-accent-base/10 text-accent-base"
+						: "hover:text-accent-base",
 				]}
 				data-astro-prefetch
 				href="/series/"
@@ -233,51 +233,74 @@ const isSeriesActive = isNavActive("/series/");
 		const openMenuIcon = document.getElementById("open-nav-menu-icon");
 		const closeMenuIcon = document.getElementById("close-nav-menu-icon");
 		const drawer = document.getElementById("drawer");
-
-		// Проверяем существование элементов
-		if (!toggleNavMenuMobileButton || !openMenuIcon || !closeMenuIcon || !drawer) {
-			console.error("One or more required elements are missing in the DOM.");
-			return;
-		}
-
 		const drawerBody = document.getElementById("drawer-body");
-		if (!drawerBody) {
-			console.error("Drawer body element is missing in the DOM.");
+
+		if (!toggleNavMenuMobileButton || !openMenuIcon || !closeMenuIcon || !drawer || !drawerBody) {
 			return;
 		}
+
+		let closeTimer: number | undefined;
+
+		const isDrawerOpen = () => toggleNavMenuMobileButton.getAttribute("aria-expanded") === "true";
+
+		const closeDrawer = () => {
+			if (!isDrawerOpen()) return;
+			window.clearTimeout(closeTimer);
+
+			drawerBody.classList.add("opacity-0", "-translate-y-full");
+			drawerBody.classList.remove("translate-y-0", "opacity-100");
+			drawer.setAttribute("aria-hidden", "true");
+			toggleNavMenuMobileButton.setAttribute("aria-expanded", "false");
+			document.body.classList.remove("overflow-hidden");
+
+			openMenuIcon.classList.add("scale-100", "opacity-100");
+			openMenuIcon.classList.remove("scale-0", "opacity-0");
+			closeMenuIcon.classList.add("scale-0", "opacity-0");
+			closeMenuIcon.classList.remove("scale-100", "opacity-100");
+
+			closeTimer = window.setTimeout(() => {
+				drawer.classList.add("hidden");
+			}, 300);
+		};
+
+		const openDrawer = () => {
+			if (isDrawerOpen()) return;
+			window.clearTimeout(closeTimer);
+			document.dispatchEvent(new CustomEvent("mobile-drawer-open"));
+
+			drawer.classList.remove("hidden");
+			drawer.setAttribute("aria-hidden", "false");
+			toggleNavMenuMobileButton.setAttribute("aria-expanded", "true");
+			document.body.classList.add("overflow-hidden");
+
+			requestAnimationFrame(() => {
+				drawerBody.classList.remove("opacity-0", "-translate-y-full");
+				drawerBody.classList.add("translate-y-0", "opacity-100");
+			});
+
+			openMenuIcon.classList.add("scale-0", "opacity-0");
+			openMenuIcon.classList.remove("scale-100", "opacity-100");
+			closeMenuIcon.classList.add("scale-100", "opacity-100");
+			closeMenuIcon.classList.remove("scale-0", "opacity-0");
+		};
 
 		toggleNavMenuMobileButton.addEventListener("click", () => {
-			const isOpen = toggleNavMenuMobileButton.getAttribute("aria-expanded") === "true";
-
-			if (isOpen) {
-				// Закрываем меню
-				drawerBody.classList.add("opacity-0", "-translate-y-full");
-				drawerBody.classList.remove("translate-y-0");
-
-				// Убираем после анимации
-				setTimeout(() => {
-					drawer.classList.add("hidden");
-				}, 300);
-
-				// Меняем иконки
-				openMenuIcon.classList.add("scale-100", "opacity-100");
-				closeMenuIcon.classList.add("scale-0", "opacity-0");
-				closeMenuIcon.classList.remove("scale-100", "opacity-100");
+			if (isDrawerOpen()) {
+				closeDrawer();
 			} else {
-				// Показываем меню
-				drawer.classList.remove("hidden");
-				drawerBody.classList.add("translate-y-0");
-				drawerBody.classList.remove("opacity-0", "-translate-y-full");
-
-				// Меняем иконки
-				openMenuIcon.classList.add("scale-0", "opacity-0");
-				closeMenuIcon.classList.add("scale-100", "opacity-100");
-				openMenuIcon.classList.remove("scale-100", "opacity-100");
+				openDrawer();
 			}
-
-			// Обновляем состояние кнопки
-			toggleNavMenuMobileButton.setAttribute("aria-expanded", (!isOpen).toString());
 		});
+
+		drawer.querySelectorAll("a").forEach((link) => {
+			link.addEventListener("click", closeDrawer);
+		});
+
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") closeDrawer();
+		});
+
+		document.addEventListener("series-panel-open", closeDrawer);
 	});
 </script>
 

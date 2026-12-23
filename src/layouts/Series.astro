@@ -17,7 +17,7 @@ const { headings } = await render(series);
 ---
 
 <BaseLayout meta={{ description, title }} stickyControls>
-	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 flex h-20 md:h-24 w-full"></div>
+	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<!-- SeriesPanel вставляется в именованный слот "sidebar" -->
 	{series.id && (<SeriesPanel slot="sidebar" seriesId={series.id} />)}
@@ -94,11 +94,11 @@ const { headings } = await render(series);
 	<!-- Кнопка серий для мобильных экранов -->
 	<mobile-button
 		id="toggle-panel-mobile"
-		class="size-12 flex items-center justify-center block sm:hidden fixed bottom-4 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-accent-base/90"
+		class="fixed bottom-4 right-4 z-40 flex size-12 items-center justify-center rounded-lg border border-special-lighter bg-bgColor text-accent-base shadow-[0px_10px_25px_rgba(0,0,0,0.15)] transition-colors hover:text-accent-base/90 md:hidden"
 		aria-label="Toggle Series Panel"
 	>
-		<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-light hover:text-accent-base/90">
-			<Icon class="size-8" name="solar:notes-bold"/>
+		<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-lighter hover:text-accent-base/90">
+			<Icon class="size-7" name="solar:notes-bold"/>
 		</span>
 	</mobile-button>
 
@@ -123,29 +123,53 @@ const { headings } = await render(series);
 		const togglePanelBtn = document.getElementById("toggle-panel");
 		const closePanelBtn = document.getElementById("close-panel");
 		const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
+		const seriesBackdrop = document.getElementById("series-backdrop");
+		const lgQuery = window.matchMedia("(min-width: 1024px)");
+		let hideTimer: number | undefined;
 
 		const isPanelVisible = () => {
-			const isScreenLg = window.matchMedia("(min-width: 1024px)").matches;
 			return (
-				(isScreenLg && seriesPanel.classList.contains("lg:block")) ||
-				(!isScreenLg && !seriesPanel.classList.contains("hidden"))
+				(lgQuery.matches && seriesPanel.classList.contains("lg:block")) ||
+				(!lgQuery.matches && !seriesPanel.classList.contains("hidden"))
 			);
 		};
 
 		const hidePanel = () => {
+			if (!isPanelVisible()) return;
+			window.clearTimeout(hideTimer);
+
+			seriesPanel.classList.remove("lg:translate-x-0", "lg:opacity-100");
 			seriesPanel.classList.add("opacity-0", "-translate-x-full");
-			setTimeout(() => {
+			seriesBackdrop?.classList.remove("opacity-100");
+			seriesBackdrop?.classList.add("opacity-0");
+			document.body.classList.remove("overflow-hidden");
+
+			hideTimer = window.setTimeout(() => {
 				seriesPanel.classList.remove("block", "lg:block");
 				seriesPanel.classList.add("hidden");
+				seriesBackdrop?.classList.add("hidden");
 			}, ANIMATION_DURATION);
 		};
 
 		const showPanel = () => {
+			if (isPanelVisible()) return;
+			window.clearTimeout(hideTimer);
+			if (!lgQuery.matches) {
+				document.dispatchEvent(new CustomEvent("series-panel-open"));
+				document.body.classList.add("overflow-hidden");
+				seriesBackdrop?.classList.remove("hidden");
+			}
+
 			seriesPanel.classList.remove("hidden");
-			seriesPanel.classList.add("block", "lg:block");
-			setTimeout(() => {
+			seriesPanel.classList.add("block", "lg:block", "opacity-0", "-translate-x-full");
+			requestAnimationFrame(() => {
 				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-			}, 10);
+				seriesPanel.classList.add("lg:translate-x-0", "lg:opacity-100");
+				if (!lgQuery.matches) {
+					seriesBackdrop?.classList.remove("opacity-0");
+					seriesBackdrop?.classList.add("opacity-100");
+				}
+			});
 		};
 
 		const togglePanel = () => {
@@ -159,6 +183,13 @@ const { headings } = await render(series);
 		togglePanelBtn?.addEventListener("click", togglePanel);
 		togglePanelMobileBtn?.addEventListener("click", togglePanel);
 		closePanelBtn?.addEventListener("click", hidePanel);
+		seriesBackdrop?.addEventListener("click", hidePanel);
+		document.addEventListener("mobile-drawer-open", () => {
+			if (!lgQuery.matches) hidePanel();
+		});
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && !lgQuery.matches) hidePanel();
+		});
 	}
 </script>
 
