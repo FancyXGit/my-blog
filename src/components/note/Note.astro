@@ -13,7 +13,7 @@ const { Content } = await render(note);
 ---
 
 <article
-	class:list={[isPreview && "inline-grid w-full rounded-lg bg-color-75 px-4 md:px-8 py-2 md:py-4"]}
+	class:list={[isPreview && "inline-grid w-full rounded-xl border border-color-150 bg-color-75 px-4 py-3 md:px-6 md:py-5"]}
 	data-pagefind-body={isPreview ? false : true}
 >
 	<Tag class="flex items-end title md:sticky md:top-8 md:z-10" class:list={{ "text-base": isPreview }}>

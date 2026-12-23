@@ -21,12 +21,26 @@ const audioList = musicTracks.map((track) => {
 <script src="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.js" defer></script>
 
 <style is:inline>
+	.aplayer {
+		border-radius: 0.75rem;
+		overflow: hidden;
+		border: 1px solid var(--theme-color-150);
+		background: var(--theme-special-lighter);
+		color: var(--theme-text);
+		box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+	}
+
+	.aplayer .aplayer-lrc p.aplayer-lrc-current {
+		color: var(--theme-accent);
+	}
+
 	:root[data-theme="dark"] .aplayer {
-		--aplayer-card-bg: hsl(var(--bg-hue) var(--bg-saturation) calc(var(--bg-brightness) + 3%));
-		--aplayer-border: var(--theme-color-250);
+		--aplayer-card-bg: var(--theme-special-lighter);
+		--aplayer-border: var(--theme-color-150);
 		background: var(--aplayer-card-bg);
-		color: var(--theme-color-800);
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+		border-color: var(--aplayer-border);
+		color: var(--theme-text);
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
 	}
 
 	:root[data-theme="dark"] .aplayer.aplayer-withlist .aplayer-info,
@@ -49,7 +63,11 @@ const audioList = musicTracks.map((track) => {
 	:root[data-theme="dark"] .aplayer .aplayer-list ol li .aplayer-list-index,
 	:root[data-theme="dark"] .aplayer .aplayer-list ol li .aplayer-list-author,
 	:root[data-theme="dark"] .aplayer .aplayer-lrc p {
-		color: var(--theme-color-500);
+		color: var(--theme-light);
+	}
+
+	:root[data-theme="dark"] .aplayer .aplayer-lrc p.aplayer-lrc-current {
+		color: var(--theme-accent);
 	}
 
 	:root[data-theme="dark"] .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar {
@@ -217,10 +235,12 @@ const audioList = musicTracks.map((track) => {
 			if (!Array.isArray(list) || list.length === 0) return;
 
 			loadLyrics(list).then((audioWithLyrics) => {
-				const accentChannels = getComputedStyle(document.documentElement)
-					.getPropertyValue("--theme-accent-base")
-					.trim();
-				const accentTheme = accentChannels ? `hsl(${accentChannels})` : "hsl(206deg 45% 42%)";
+				const getAccentTheme = () => {
+					const accentChannels = getComputedStyle(document.documentElement)
+						.getPropertyValue("--theme-accent-base")
+						.trim();
+					return accentChannels ? `hsl(${accentChannels})` : "hsl(206deg 45% 42%)";
+				};
 
 				const player = new window.APlayer({
 					container,
@@ -234,7 +254,16 @@ const audioList = musicTracks.map((track) => {
 					preload: "auto",
 					volume: 0.65,
 					mutex: true,
-					theme: accentTheme,
+					theme: getAccentTheme(),
+				});
+
+				document.addEventListener("theme-change", () => {
+					requestAnimationFrame(() => {
+						const nextTheme = getAccentTheme();
+						if (typeof player.theme === "function") {
+							player.theme(nextTheme, player.list?.index ?? 0);
+						}
+					});
 				});
 
 				bindPreciseSeek(player, container);

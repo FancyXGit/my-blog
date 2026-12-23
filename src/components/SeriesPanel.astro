@@ -22,36 +22,43 @@ if (seriesId) {
 }
 ---
 
+<div
+	id="series-backdrop"
+	aria-hidden="true"
+	class="fixed inset-0 z-40 hidden bg-black/30 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden"
+>
+</div>
+
 <aside
 	id="series-panel"
-	class="hidden grid lg:block z-40 min-h-screen fixed lg:relative shadow-[5px_0px_10px_rgba(0,0,0,0.05)] transition-all duration-300 ease-in-out bg-bgColor"
+	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-screen -translate-x-full bg-bgColor opacity-0 shadow-[5px_0px_10px_rgba(0,0,0,0.05)] transition-[transform,opacity] duration-300 ease-in-out md:w-72 lg:relative lg:inset-auto lg:z-40 lg:block lg:h-auto lg:min-h-screen lg:transform-none lg:opacity-100"
 >
 	<div
 		aria-hidden="true"
-		class="fixed -z-10 top-0 w-screen md:w-72 md:min-w-72 md:max-w-72 h-screen opacity-55 dark:opacity-0"
+		class="pointer-events-none absolute inset-0 -z-10 opacity-55 dark:opacity-0 lg:fixed lg:bottom-auto lg:left-auto lg:right-auto lg:top-0 lg:h-screen lg:w-72"
 		style="background: linear-gradient(180deg, var(--aurora-1) 0%, var(--aurora-2) 55%, var(--aurora-3) 100%);"
 	>
 	</div>
 
-	<div class="flex h-full flex-col px-8 pt-4 md:pt-8 w-screen md:w-72 md:min-w-72 md:max-w-72 bg-accent-base/5 border-r border-special-light">
+	<div class="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain border-r border-special-light bg-accent-base/5 px-8 pb-8 pt-[calc(1rem+env(safe-area-inset-top))] md:w-72 md:min-w-72 md:max-w-72 md:pt-8 lg:overflow-visible">
 		<div class="flex gap-x-1">
-			<h4 class="flex items-center title mb-[4.5rem]">
+			<h4 class="flex items-center title mb-10 md:mb-[4.5rem]">
 				Series Panel
 			</h4>
 		</div>
 		<button
 			id="close-panel"
-			class="absolute top-4 right-4 md:top-8 md:right-8 h-8 w-8 flex items-center justify-center rounded-lg bg-accent-base/5 text-accent-base hover:bg-accent-base/10"
+			class="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] flex h-8 w-8 items-center justify-center rounded-lg bg-accent-base/5 text-accent-base transition-colors hover:bg-accent-base/10 md:right-8 md:top-8"
 			aria-label="Close Series Panel"
 		>
 			<Icon class="h-6 w-6" name="hugeicons:cancel-01" />
 		</button>
-		<div class="sticky top-8">
+		<div class="lg:sticky lg:top-8">
 			{postsSeries.id ? (
 				<a
 					href={`/series/${postsSeries.id}`}
 					aria-label={`About ${postsSeries.data.title} series`}
-					class="sticky top-4 flex h-8 w-full items-center justify-center gap-x-1 rounded-lg shadow-lg bg-accent-base font-medium text-bgColor hover:brightness-110 transition-all duration-300"
+					class="flex h-8 w-full items-center justify-center gap-x-1 rounded-lg bg-accent-base font-medium text-bgColor shadow-lg transition-all duration-300 hover:brightness-110 lg:sticky lg:top-4"
 				>
 					<Icon class="inline-block h-6 w-6 text-bgColor" name="solar:notes-bold" />
 					{postsSeries.data.title}

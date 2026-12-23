@@ -26,8 +26,10 @@
 		const container = document.getElementById("giscus");
 		if (!container) return;
 
+		const toGiscusTheme = (theme) => (theme === "dark" ? "transparent_dark" : "light");
+
 		const currentTheme = () =>
-			document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+			toGiscusTheme(document.documentElement.getAttribute("data-theme"));
 
 		const setGiscusTheme = (theme) => {
 			const frame = container.querySelector("iframe.giscus-frame");
@@ -61,7 +63,9 @@
 
 		// Listen for the site-wide theme switch (fired in ThemeToggle.astro).
 		document.addEventListener("theme-change", (event) => {
-			setGiscusTheme(event.detail?.theme ?? currentTheme());
+			setGiscusTheme(
+				event.detail?.theme ? toGiscusTheme(event.detail.theme) : currentTheme(),
+			);
 		});
 
 		// Lazy load only when the comments section scrolls into view.

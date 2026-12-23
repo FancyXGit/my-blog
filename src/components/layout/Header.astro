@@ -4,6 +4,12 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
 import { siteConfig, menuLinks } from "@/site.config";
 import { Icon } from "astro-icon/components";
 
+interface Props {
+	stickyControls?: boolean;
+}
+
+const { stickyControls = false } = Astro.props;
+
 const pathname = Astro.url.pathname;
 const isNavActive = (path: string) =>
 	path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path);
@@ -12,14 +18,15 @@ const isSeriesActive = isNavActive("/series/");
 
 <header
 	id="main-header"
-	class="aurora-mask fixed px-4 md:px-0 left-0 z-20 flex items-center md:relative top-0 h-16 w-full md:bg-transparent md:bg-none md:[mask-image:none] md:[-webkit-mask-image:none]"
+	data-scrolled="false"
+	class="fixed left-0 top-0 z-40 flex min-h-16 w-full items-center border-b border-transparent bg-transparent px-4 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-200 data-[scrolled=true]:border-color-150 data-[scrolled=true]:bg-bgColor/85 data-[scrolled=true]:backdrop-blur-md md:relative md:h-16 md:border-b-0 md:bg-transparent md:px-0 md:pt-0 md:backdrop-blur-none md:data-[scrolled=true]:border-transparent md:data-[scrolled=true]:bg-transparent md:data-[scrolled=true]:backdrop-blur-none"
 >
 	<div class="w-full justify-between sm:flex-col">
 		<div class="flex items-center gap-x-2">
 			<a
 				aria-label={siteConfig.title}
 				aria-current={pathname === "/" ? "page" : undefined}
-				class="group flex h-8 items-center hover:filter-none sm:relative"
+				class="group flex h-8 shrink-0 items-center hover:filter-none sm:relative"
 				href="/"
 			>	
 				<strong class="bg-clip-text text-transparent bg-gradient-to-r from-accent-one to-accent-two hidden xs:block z-10 mb-0.5 ms-2 text-2xl group-hover:text-accent-one">
@@ -28,34 +35,9 @@ const isSeriesActive = isNavActive("/series/");
 			</a>
 			<nav
 				aria-label="Main menu"
-				class="top-20 text-sm mx-auto ml-4 ml-auto hidden flex-col items-end justify-center gap-x-2 rounded-md bg-bgColor font-medium text-accent-two shadow backdrop-blur group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:flex-row sm:items-center sm:rounded-none sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:flex"
+				class="mx-auto hidden items-center justify-center gap-x-1.5 text-sm font-medium text-accent-two md:flex"
 				id="main-navigation-menu"
 			>	
-				<!--				
-				<a
-					aria-current={Astro.url.pathname === "/" ? "page" : false}
-					class="flex gap-x-1 h-8 items-center justify-center rounded-lg underline-offset-2 hover:underline"
-					href="/"
-				>	
-					<Icon
-						class="size-4 drop-shadow-[0px_1.5px_1.5px_rgba(0,0,0,0.175)]"
-						name="solar:home-2-bold"
-					/>
-					Home
-				</a>
-				<a
-					aria-current={Astro.url.pathname === "/" ? "page" : false}
-					class="flex gap-x-1 h-8 items-center justify-center rounded-lg underline-offset-2 hover:underline"
-					href="/"
-				>	
-					<Icon
-						class="size-4 drop-shadow-[0px_1.5px_1.5px_rgba(0,0,0,0.175)]"
-						name="solar:archive-bold"
-					/>
-					Blog
-				</a>
-				-->
-
 				<!-- Ссылки меню -->
 				{
 					menuLinks.map((link) => {
@@ -64,9 +46,9 @@ const isSeriesActive = isNavActive("/series/");
 							<a
 								aria-current={active ? "page" : undefined}
 								class:list={[
-									"rounded-md px-2 py-1 transition-colors underline-offset-4 hover:underline",
+									"inline-flex h-8 items-center rounded-md px-2.5 transition-colors underline-offset-4 hover:underline",
 									active
-										? "bg-accent-base/10 text-accent-base font-semibold"
+										? "bg-accent-base/10 text-accent-base"
 										: "hover:text-accent-base",
 								]}
 								data-astro-prefetch
@@ -81,30 +63,16 @@ const isSeriesActive = isNavActive("/series/");
 				<a
 					aria-current={isSeriesActive ? "page" : undefined}
 					class:list={[
-						"ms-1 flex h-8 items-center rounded-lg px-4 text-accent-base transition-colors underline-offset-2",
+						"inline-flex h-8 items-center rounded-md px-2.5 transition-colors underline-offset-4 hover:underline",
 						isSeriesActive
-							? "bg-accent-base/15 font-semibold ring-1 ring-accent-base/30"
-							: "bg-accent-base/5 hover:bg-accent-base/10",
+							? "bg-accent-base/10 text-accent-base"
+							: "hover:text-accent-base",
 					]}
 					data-astro-prefetch
 					href="/series/"
 				>
 					Series
 				</a>
-				
-				<!-- Dropdown menu button for large screens. Needs improvement. -->
-				<!--
-				<button
-					aria-expanded="false"
-					aria-haspopup="menu"
-					aria-label="Open main menu"
-					class="hidden md:flex group text-sm relative h-8 w-16 font-medium items-center justify-center px-4 rounded-lg bg-accent-base/5 text-accent-base hover:bg-accent-base/10"
-					id="toggle-navigation-menu"
-					type="button"
-				>
-					Menu
-				</button>
-				-->
 			</nav>
 			
 			<!-- Dropdown menu for large screens. Needs improvement. -->
@@ -143,11 +111,17 @@ const isSeriesActive = isNavActive("/series/");
 			</div>
 			-->
 
-			<div class="ml-auto w-fit">
-				<div id="buttons-panel" class="top-4 md:top-8 -ml-[4.5rem] flex space-x-2">
+			<div class="ml-auto flex shrink-0 items-center justify-end md:ml-0 md:w-[7rem] md:justify-start">
+				<div
+					id="buttons-panel"
+					class:list={[
+						"flex items-center space-x-2",
+						stickyControls && "md:fixed md:top-8 md:z-30",
+					]}
+				>
 					<a
 						aria-label="开往 - Travelling"
-						class="hidden h-8 w-8 items-center justify-center rounded-lg drop-shadow-[0px_1.5px_1.5px_rgba(0,0,0,0.175)] hover:text-accent-two md:flex"
+						class="hidden h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-accent-two md:flex"
 						href="https://www.travellings.cn/go.html"
 						rel="noopener"
 						target="_blank"
@@ -206,14 +180,14 @@ const isSeriesActive = isNavActive("/series/");
 	</div>
 </header>
 
-<div id="drawer" class="fixed inset-0 z-10 hidden" aria-hidden="true">
+<div id="drawer" class="fixed inset-0 z-30 hidden md:hidden" aria-hidden="true">
 	<div
 		id="drawer-body"
-		class="absolute inset-0 -translate-y-full transform bg-bgColor/95 backdrop-blur-md transition-all duration-300 ease-in-out"
+		class="absolute inset-0 h-[100dvh] -translate-y-full transform bg-bgColor/95 opacity-0 backdrop-blur-xl transition-[transform,opacity] duration-300 ease-in-out"
 	>
 		<nav
 			aria-label="Mobile navigation menu"
-			class="text-lg absolute inset-0 flex flex-col items-center justify-center gap-y-4 text-center font-medium text-accent-two"
+			class="absolute inset-0 flex flex-col items-center justify-center gap-y-4 overflow-y-auto pt-16 text-center text-lg font-medium text-accent-two"
 			id="nav-menu-mobile"
 		>
 			<!-- Ссылки меню -->
@@ -224,9 +198,9 @@ const isSeriesActive = isNavActive("/series/");
 						<a
 							aria-current={active ? "page" : undefined}
 							class:list={[
-								"rounded-md px-3 py-1 transition-colors underline-offset-4 hover:underline",
+								"rounded-md px-4 py-1.5 transition-colors underline-offset-4 hover:underline",
 								active
-									? "bg-accent-base/10 text-accent-base font-semibold"
+									? "bg-accent-base/10 text-accent-base"
 									: "hover:text-accent-base",
 							]}
 							data-astro-prefetch
@@ -240,10 +214,10 @@ const isSeriesActive = isNavActive("/series/");
 			<a
 				aria-current={isSeriesActive ? "page" : undefined}
 				class:list={[
-					"flex h-9 items-center rounded-lg px-4 text-accent-base transition-colors underline-offset-2",
+					"rounded-md px-4 py-1.5 transition-colors underline-offset-4 hover:underline",
 					isSeriesActive
-						? "bg-accent-base/15 font-semibold ring-1 ring-accent-base/30"
-						: "bg-accent-base/5 hover:bg-accent-base/10",
+						? "bg-accent-base/10 text-accent-base"
+						: "hover:text-accent-base",
 				]}
 				data-astro-prefetch
 				href="/series/"
@@ -260,51 +234,83 @@ const isSeriesActive = isNavActive("/series/");
 		const openMenuIcon = document.getElementById("open-nav-menu-icon");
 		const closeMenuIcon = document.getElementById("close-nav-menu-icon");
 		const drawer = document.getElementById("drawer");
-
-		// Проверяем существование элементов
-		if (!toggleNavMenuMobileButton || !openMenuIcon || !closeMenuIcon || !drawer) {
-			console.error("One or more required elements are missing in the DOM.");
-			return;
-		}
-
 		const drawerBody = document.getElementById("drawer-body");
-		if (!drawerBody) {
-			console.error("Drawer body element is missing in the DOM.");
+
+		const header = document.getElementById("main-header");
+		if (header) {
+			const syncHeaderScroll = () => {
+				header.dataset.scrolled = String(window.scrollY > 8);
+			};
+			syncHeaderScroll();
+			window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+		}
+
+		if (!toggleNavMenuMobileButton || !openMenuIcon || !closeMenuIcon || !drawer || !drawerBody) {
 			return;
 		}
+
+		let closeTimer: number | undefined;
+
+		const isDrawerOpen = () => toggleNavMenuMobileButton.getAttribute("aria-expanded") === "true";
+
+		const closeDrawer = () => {
+			if (!isDrawerOpen()) return;
+			window.clearTimeout(closeTimer);
+
+			drawerBody.classList.add("opacity-0", "-translate-y-full");
+			drawerBody.classList.remove("translate-y-0", "opacity-100");
+			drawer.setAttribute("aria-hidden", "true");
+			toggleNavMenuMobileButton.setAttribute("aria-expanded", "false");
+			document.body.classList.remove("overflow-hidden");
+
+			openMenuIcon.classList.add("scale-100", "opacity-100");
+			openMenuIcon.classList.remove("scale-0", "opacity-0");
+			closeMenuIcon.classList.add("scale-0", "opacity-0");
+			closeMenuIcon.classList.remove("scale-100", "opacity-100");
+
+			closeTimer = window.setTimeout(() => {
+				drawer.classList.add("hidden");
+			}, 300);
+		};
+
+		const openDrawer = () => {
+			if (isDrawerOpen()) return;
+			window.clearTimeout(closeTimer);
+			document.dispatchEvent(new CustomEvent("mobile-drawer-open"));
+
+			drawer.classList.remove("hidden");
+			drawer.setAttribute("aria-hidden", "false");
+			toggleNavMenuMobileButton.setAttribute("aria-expanded", "true");
+			document.body.classList.add("overflow-hidden");
+
+			requestAnimationFrame(() => {
+				drawerBody.classList.remove("opacity-0", "-translate-y-full");
+				drawerBody.classList.add("translate-y-0", "opacity-100");
+			});
+
+			openMenuIcon.classList.add("scale-0", "opacity-0");
+			openMenuIcon.classList.remove("scale-100", "opacity-100");
+			closeMenuIcon.classList.add("scale-100", "opacity-100");
+			closeMenuIcon.classList.remove("scale-0", "opacity-0");
+		};
 
 		toggleNavMenuMobileButton.addEventListener("click", () => {
-			const isOpen = toggleNavMenuMobileButton.getAttribute("aria-expanded") === "true";
-
-			if (isOpen) {
-				// Закрываем меню
-				drawerBody.classList.add("opacity-0", "-translate-y-full");
-				drawerBody.classList.remove("translate-y-0");
-
-				// Убираем после анимации
-				setTimeout(() => {
-					drawer.classList.add("hidden");
-				}, 300);
-
-				// Меняем иконки
-				openMenuIcon.classList.add("scale-100", "opacity-100");
-				closeMenuIcon.classList.add("scale-0", "opacity-0");
-				closeMenuIcon.classList.remove("scale-100", "opacity-100");
+			if (isDrawerOpen()) {
+				closeDrawer();
 			} else {
-				// Показываем меню
-				drawer.classList.remove("hidden");
-				drawerBody.classList.add("translate-y-0");
-				drawerBody.classList.remove("opacity-0", "-translate-y-full");
-
-				// Меняем иконки
-				openMenuIcon.classList.add("scale-0", "opacity-0");
-				closeMenuIcon.classList.add("scale-100", "opacity-100");
-				openMenuIcon.classList.remove("scale-100", "opacity-100");
+				openDrawer();
 			}
-
-			// Обновляем состояние кнопки
-			toggleNavMenuMobileButton.setAttribute("aria-expanded", (!isOpen).toString());
 		});
+
+		drawer.querySelectorAll("a").forEach((link) => {
+			link.addEventListener("click", closeDrawer);
+		});
+
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") closeDrawer();
+		});
+
+		document.addEventListener("series-panel-open", closeDrawer);
 	});
 </script>
 

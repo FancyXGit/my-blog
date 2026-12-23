@@ -8,15 +8,17 @@ import type { SiteMeta } from "@/types";
 
 interface Props {
 	meta: SiteMeta;
+	stickyControls?: boolean;
 }
 
 const {
 	meta: { articleDate, description = siteConfig.description, ogImage, title },
+	stickyControls = false,
 } = Astro.props;
 ---
 
 <html
-	class="overflow-x-hidden grid scroll-pt-20 scroll-smooth font-sans text-textColor text-xl md:text-base antialiased"
+	class="overflow-x-hidden grid scroll-pt-20 scroll-smooth bg-bgColor font-sans text-base text-textColor antialiased"
 	lang={siteConfig.lang}
 >
 	<head>
@@ -33,8 +35,8 @@ const {
 			<!-- Main container for the page content -->
 			<div id="container" class="min-w-0 relative m-auto max-w-4xl grow">
 				<div class="m-auto grid min-h-screen md:grid-rows-[auto_auto_1fr] px-4 md:px-8 md:pt-4">
-					<Header />
-					<main id="main" class="relative min-w-0 flex-grow mt-32 md:mt-[3.5rem]">
+					<Header stickyControls={stickyControls} />
+					<main id="main" class="relative min-w-0 flex-grow mt-20 md:mt-[3.5rem]">
 						<slot />
 					</main>
 					<Footer />

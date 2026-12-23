@@ -27,13 +27,19 @@ const paletteFallbacks = Object.fromEntries(
 	function updateThemeColor(theme, palette) {
 		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
 		if (!colorThemeMetaTag) return;
+		const paletteColor =
+			(paletteFallbacks[palette] && paletteFallbacks[palette][theme]) ||
+			paletteFallbacks[defaultPalette][theme];
+		if (paletteColor) {
+			colorThemeMetaTag.setAttribute("content", paletteColor);
+			return;
+		}
 		const bgColor = getComputedStyle(document.documentElement)
 			.getPropertyValue("--theme-bg")
 			.trim();
-		const fallback =
-			(paletteFallbacks[palette] && paletteFallbacks[palette][theme]) ||
-			paletteFallbacks[defaultPalette][theme];
-		colorThemeMetaTag.setAttribute("content", bgColor ? `hsl(${bgColor})` : fallback);
+		if (bgColor) {
+			colorThemeMetaTag.setAttribute("content", `hsl(${bgColor})`);
+		}
 	}
 
 	function setPalette(newPalette, persist = true) {

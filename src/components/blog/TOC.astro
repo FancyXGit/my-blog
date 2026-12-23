@@ -15,7 +15,7 @@ const toc = generateToc(headings);
 
 <div class="rounded-t-lg">
 	<div class="bg-bgColor rounded-t-lg">
-		<div class="relative flex pt-4 ps-8 pb-2 items-end title rounded-t-lg bg-color-75 pe-4 gap-x-1 border-t border-l border-r border-special-light">
+		<div class="relative flex pt-4 ps-8 pb-2 items-end title rounded-t-lg bg-color-75 pe-4 gap-x-1 border-t border-l border-r border-color-150">
 			<!--
 			<Icon aria-hidden="true" class="flex-shrink-0 h-8 w-6 py-1" focusable="false" name="solar:clipboard-list-line-duotone" />
 			-->
@@ -31,11 +31,11 @@ const toc = generateToc(headings);
 		</div>
 	</div>
 	<div class="bg-bgColor rounded-b-lg">
-		<div class="relative rounded-b-lg pb-6 bg-color-75 border-b border-l border-r border-special-light">
+		<div class="relative rounded-b-lg pb-6 bg-color-75 border-b border-l border-r border-color-150">
 			<div
 				id="toc-progress-track"
 				aria-hidden="true"
-				class="absolute inset-y-4 left-4 w-[2px] rounded-full bg-special-light"
+				class="absolute inset-y-4 left-4 w-[2px] rounded-full bg-color-200"
 			>
 				<div
 					id="toc-progress-fill"
@@ -111,8 +111,9 @@ const toc = generateToc(headings);
 			for (let i = 0; i < items.length; i++) {
 				const item = items[i];
 				if (!item) continue;
-				const top = item.target.getBoundingClientRect().top + scrollY;
-				const bottom = item.target.getBoundingClientRect().bottom + scrollY;
+				const rect = item.target.getBoundingClientRect();
+				const top = rect.top + scrollY;
+				const bottom = rect.bottom + scrollY;
 				if (top < firstTop) firstTop = top;
 				if (bottom > lastBottom) lastBottom = bottom;
 				if (top <= readingLine) activeIndex = i;
