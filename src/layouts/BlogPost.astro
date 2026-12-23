@@ -79,14 +79,14 @@ const { headings } = await render(post);
 		)}
 	</div>
 
-	<div class="left-0 right-12 z-50 ml-auto w-fit md:absolute">
+	<div class="pointer-events-none fixed bottom-8 right-5 z-40 hidden flex-col items-center gap-3 md:flex xl:right-[max(1.5rem,calc(50%-42.5rem))]">
 		{!isCN && <LikeButton />}
 		<button
 			id="to-top-button"
-			class="fixed bottom-14 hidden h-12 w-12 translate-y-28 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100 md:flex"
+			class="relative flex h-12 w-12 translate-y-6 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
 			aria-label="Back to Top"
 			data-show="false"
-		>	
+		>
 			<span class="absolute inset-0 rounded-full bg-special-lighter flex items-center justify-center" aria-hidden="true">
 				<svg
 					class="h-6 w-6"
