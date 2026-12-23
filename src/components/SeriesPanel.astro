@@ -26,6 +26,10 @@ const activeIndex = seriesPosts.findIndex((p) => normalizedPath === `/posts/${p.
 const isSeriesOverview = normalizedPath === `/series/${postsSeries.id}`;
 const countLabel =
 	activeIndex >= 0 ? `${activeIndex + 1} / ${seriesPosts.length}` : `${seriesPosts.length} 篇`;
+const progressPct =
+	activeIndex >= 0 && seriesPosts.length > 0
+		? Math.round(((activeIndex + 1) / seriesPosts.length) * 100)
+		: 0;
 ---
 
 <div
@@ -38,22 +42,28 @@ const countLabel =
 <aside
 	id="series-panel"
 	aria-label="Series navigation"
-	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-[min(85vw,20rem)] -translate-x-full border-r border-color-150 bg-bgColor/95 opacity-0 shadow-2xl backdrop-blur-xl transition-[transform,opacity] duration-300 ease-in-out xl:sticky xl:top-24 xl:inset-auto xl:z-10 xl:block xl:h-auto xl:w-full xl:translate-x-0 xl:border-0 xl:bg-transparent xl:opacity-100 xl:shadow-none xl:backdrop-blur-none"
+	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-[min(85vw,20rem)] -translate-x-full border-r border-color-150 bg-bgColor/95 opacity-0 shadow-2xl backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out xl:sticky xl:top-24 xl:inset-auto xl:z-10 xl:block xl:h-auto xl:w-full xl:translate-x-0 xl:border-0 xl:bg-transparent xl:opacity-100 xl:shadow-none xl:backdrop-blur-none xl:data-[collapsed=true]:pointer-events-none xl:data-[collapsed=true]:-translate-x-3 xl:data-[collapsed=true]:opacity-0"
 >
-	<div class="flex h-full flex-col px-5 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))] xl:h-auto xl:p-0">
-		<div class="mb-3 border-b border-color-150/80 pb-2.5">
+	<div class="flex h-full flex-col px-5 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))] xl:ml-auto xl:h-auto xl:w-fit xl:min-w-[184px] xl:max-w-full xl:p-0">
+		<div class="mb-3 shrink-0 pb-0.5 xl:pr-3.5">
 			<div class="flex items-center justify-between gap-2">
-				<div class="flex items-center gap-2 xl:flex-1 xl:justify-between">
-					<span class="text-xs font-semibold uppercase tracking-wider text-lighter">
-						Series
+				<div class="flex items-center gap-2">
+					<span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-lighter">
+						<Icon
+							aria-hidden="true"
+							class="size-3.5 shrink-0 text-accent-base"
+							focusable="false"
+							name="solar:notes-bold"
+						/>
+						<span>Series</span>
 					</span>
-					<span class="text-xs font-medium text-lighter/80 [font-variant-numeric:tabular-nums]">
+					<span class="inline-flex shrink-0 items-center rounded-md bg-accent-base/10 px-1.5 py-0.5 text-[0.6875rem] font-medium leading-none text-accent-base [font-variant-numeric:tabular-nums]">
 						{countLabel}
 					</span>
 				</div>
 				<button
 					id="close-panel"
-					class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-base/5 text-accent-base transition-colors hover:bg-accent-base/10 xl:hidden"
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 xl:hidden"
 					aria-label="Close Series Panel"
 					type="button"
 				>
@@ -65,44 +75,67 @@ const countLabel =
 				href={`/series/${postsSeries.id}/`}
 				aria-label={`About ${postsSeries.data.title} series`}
 				aria-current={isSeriesOverview ? "page" : undefined}
+				title={postsSeries.data.title}
 				class:list={[
-					"mt-1.5 flex items-center gap-1.5 text-sm font-semibold leading-snug transition-colors",
-					isSeriesOverview ? "text-accent-base" : "text-textColor hover:text-accent-base",
+					"mt-1.5 block text-[1.0625rem] font-semibold leading-snug tracking-tight line-clamp-2 transition-colors",
+					isSeriesOverview
+						? "text-accent-base"
+						: "text-accent-base hover:text-accent-one",
 				]}
 			>
-				<Icon aria-hidden="true" class="h-4 w-4 shrink-0 text-accent-base" focusable="false" name="solar:notes-bold" />
-				<span class="line-clamp-2">{postsSeries.data.title}</span>
+				{postsSeries.data.title}
 			</a>
 		</div>
 
-		<nav
-			id="series-scroll"
-			aria-label={`${postsSeries.data.title} chapters`}
-			class="reading-rail-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 xl:flex-none xl:max-h-[calc(100dvh-13rem)]"
-		>
-			<ul class="space-y-0.5 border-l border-color-150/80">
-				{seriesPosts.map((p) => {
-					const isActive = normalizedPath === `/posts/${p.id}`;
-					return (
-						<li>
-							<a
-								href={`/posts/${p.id}/`}
-								aria-current={isActive ? "page" : undefined}
-								data-series-active={isActive ? "true" : undefined}
-								class:list={[
-									"-ml-px block rounded-r-md border-l-2 py-1.5 pl-3 pr-2 text-[0.8125rem] leading-snug line-clamp-2 transition-colors",
-									isActive
-										? "cursor-default pointer-events-none border-accent-base bg-accent-base/10 font-medium text-accent-base"
-										: "border-transparent text-light hover:border-color-300 hover:bg-color-100/60 hover:text-textColor",
-								]}
-							>
-								{p.data.title}
-							</a>
-						</li>
-					);
-				})}
-			</ul>
-		</nav>
+		<div class="relative flex min-h-0 flex-col pl-3.5 xl:block xl:flex-none xl:pl-0 xl:pr-3.5">
+			<div
+				aria-hidden="true"
+				class="absolute inset-y-1 left-0 w-[2px] rounded-full bg-color-200 xl:left-auto xl:right-0"
+			>
+				<div
+					class="absolute inset-x-0 top-0 min-h-[6px] rounded-full bg-gradient-to-b from-accent-one to-accent-two"
+					style={`height: ${progressPct}%;`}
+				></div>
+			</div>
+			<nav
+				id="series-scroll"
+				aria-label={`${postsSeries.data.title} chapters`}
+				class="reading-rail-scroll min-h-0 overflow-y-auto overscroll-contain pr-1 xl:max-h-[calc(100dvh-10.5rem)]"
+			>
+				<ul class="space-y-1 text-textColor">
+					{seriesPosts.map((p, index) => {
+						const isActive = normalizedPath === `/posts/${p.id}`;
+						const chapterNum = String(index + 1).padStart(2, "0");
+						return (
+							<li>
+								<a
+									href={`/posts/${p.id}/`}
+									aria-current={isActive ? "page" : undefined}
+									data-series-active={isActive ? "true" : undefined}
+									class:list={[
+										"group flex items-baseline gap-2 rounded-lg px-2.5 py-1.5 text-sm leading-snug transition-colors",
+										isActive
+											? "cursor-default pointer-events-none bg-accent-base/10 font-medium text-accent-base"
+											: "text-color-600 hover:bg-color-100 hover:text-accent",
+									]}
+								>
+									<span
+										aria-hidden="true"
+										class:list={[
+											"shrink-0 font-mono text-[0.72rem] [font-variant-numeric:tabular-nums]",
+											isActive ? "text-accent-base/75" : "text-lightest group-hover:text-lighter",
+										]}
+									>
+										{chapterNum}
+									</span>
+									<span class="min-w-0 line-clamp-2 break-words">{p.data.title}</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</nav>
+		</div>
 	</div>
 </aside>
 

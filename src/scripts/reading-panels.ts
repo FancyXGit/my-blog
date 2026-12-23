@@ -1,7 +1,7 @@
 const DRAWER_ANIMATION_MS = 300;
 const SHOW_SCROLL_BTN_AFTER = 240;
 
-interface DrawerOptions {
+interface PanelOptions {
 	panelId: string;
 	backdropId: string;
 	triggerIds: string[];
@@ -13,7 +13,7 @@ interface DrawerOptions {
 	closeOnLinkClick?: boolean;
 }
 
-function setupResponsiveDrawer(options: DrawerOptions) {
+function setupReadingPanel(options: PanelOptions) {
 	const panel = document.getElementById(options.panelId);
 	if (!panel) return;
 
@@ -24,7 +24,8 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 		.filter((el): el is HTMLElement => el !== null);
 	const desktopQuery = window.matchMedia(`(min-width: ${options.desktopMinWidth}px)`);
 
-	let isOpen = false;
+	let isDrawerOpen = false;
+	let isDesktopCollapsed = false;
 	let hideTimer: number | undefined;
 
 	const setExpanded = (expanded: boolean) => {
@@ -33,10 +34,14 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 		}
 	};
 
-	const resetImmediate = () => {
+	const applyDesktopState = () => {
+		panel.dataset.collapsed = String(isDesktopCollapsed);
+		setExpanded(!isDesktopCollapsed);
+	};
+
+	const resetDrawerImmediate = () => {
 		window.clearTimeout(hideTimer);
-		isOpen = false;
-		setExpanded(false);
+		isDrawerOpen = false;
 		panel.classList.remove("block", "translate-x-0", "opacity-100");
 		panel.classList.add("hidden", options.offscreenClass, "opacity-0");
 		backdrop?.classList.remove("opacity-100");
@@ -44,10 +49,10 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 		document.body.classList.remove("overflow-hidden");
 	};
 
-	const close = () => {
-		if (!isOpen) return;
+	const closeDrawer = () => {
+		if (!isDrawerOpen) return;
 		window.clearTimeout(hideTimer);
-		isOpen = false;
+		isDrawerOpen = false;
 		setExpanded(false);
 
 		panel.classList.remove("translate-x-0", "opacity-100");
@@ -57,17 +62,17 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 		document.body.classList.remove("overflow-hidden");
 
 		hideTimer = window.setTimeout(() => {
-			if (isOpen) return;
+			if (isDrawerOpen) return;
 			panel.classList.remove("block");
 			panel.classList.add("hidden");
 			backdrop?.classList.add("hidden");
 		}, DRAWER_ANIMATION_MS);
 	};
 
-	const open = () => {
-		if (desktopQuery.matches || isOpen) return;
+	const openDrawer = () => {
+		if (desktopQuery.matches || isDrawerOpen) return;
 		window.clearTimeout(hideTimer);
-		isOpen = true;
+		isDrawerOpen = true;
 		setExpanded(true);
 
 		document.dispatchEvent(new CustomEvent(options.openEventName));
@@ -78,7 +83,7 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 		panel.classList.add("block", options.offscreenClass, "opacity-0");
 
 		requestAnimationFrame(() => {
-			if (!isOpen) return;
+			if (!isDrawerOpen) return;
 			panel.classList.remove(options.offscreenClass, "opacity-0");
 			panel.classList.add("translate-x-0", "opacity-100");
 			backdrop?.classList.remove("opacity-0");
@@ -87,38 +92,63 @@ function setupResponsiveDrawer(options: DrawerOptions) {
 	};
 
 	const toggle = () => {
-		if (isOpen) {
-			close();
+		if (desktopQuery.matches) {
+			isDesktopCollapsed = !isDesktopCollapsed;
+			applyDesktopState();
+			return;
+		}
+		if (isDrawerOpen) {
+			closeDrawer();
 		} else {
-			open();
+			openDrawer();
 		}
 	};
 
 	for (const trigger of triggers) {
 		trigger.addEventListener("click", toggle);
 	}
-	closeBtn?.addEventListener("click", close);
-	backdrop?.addEventListener("click", close);
+	closeBtn?.addEventListener("click", () => {
+		if (desktopQuery.matches) {
+			isDesktopCollapsed = true;
+			applyDesktopState();
+		} else {
+			closeDrawer();
+		}
+	});
+	backdrop?.addEventListener("click", closeDrawer);
 
 	if (options.closeOnLinkClick) {
 		for (const link of panel.querySelectorAll('a[href^="#"]')) {
 			link.addEventListener("click", () => {
-				if (!desktopQuery.matches) close();
+				if (!desktopQuery.matches) closeDrawer();
 			});
 		}
 	}
 
 	for (const eventName of options.closeOnEvents) {
-		document.addEventListener(eventName, close);
+		document.addEventListener(eventName, closeDrawer);
 	}
 
 	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && isOpen) close();
+		if (event.key === "Escape" && isDrawerOpen) closeDrawer();
 	});
 
 	desktopQuery.addEventListener("change", (event) => {
-		if (event.matches && isOpen) resetImmediate();
+		if (event.matches) {
+			if (isDrawerOpen) resetDrawerImmediate();
+			applyDesktopState();
+		} else {
+			delete panel.dataset.collapsed;
+			setExpanded(isDrawerOpen);
+		}
 	});
+
+	// Initialize button state on load
+	if (desktopQuery.matches) {
+		applyDesktopState();
+	} else {
+		setExpanded(false);
+	}
 }
 
 function setupScrollButtons() {
@@ -147,7 +177,7 @@ function setupScrollButtons() {
 }
 
 export function initReadingPanels() {
-	setupResponsiveDrawer({
+	setupReadingPanel({
 		panelId: "series-panel",
 		backdropId: "series-backdrop",
 		triggerIds: ["toggle-panel", "toggle-panel-mobile"],
@@ -158,7 +188,7 @@ export function initReadingPanels() {
 		closeOnEvents: ["mobile-drawer-open", "toc-panel-open"],
 	});
 
-	setupResponsiveDrawer({
+	setupReadingPanel({
 		panelId: "toc-panel",
 		backdropId: "toc-backdrop",
 		triggerIds: ["toggle-toc", "toggle-toc-mobile"],

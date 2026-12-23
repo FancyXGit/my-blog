@@ -24,20 +24,26 @@ const hasToc = headings.length > 0;
 		class:list={[
 			"block",
 			hasToc
-				? "lg:grid lg:grid-cols-[minmax(0,740px)_216px] lg:items-start lg:justify-center lg:gap-x-8 xl:grid-cols-[216px_minmax(0,760px)_216px] 2xl:grid-cols-[224px_minmax(0,760px)_224px] 2xl:gap-x-10"
-				: "xl:grid xl:grid-cols-[216px_minmax(0,760px)_216px] xl:items-start xl:justify-center xl:gap-x-8 2xl:grid-cols-[224px_minmax(0,760px)_224px] 2xl:gap-x-10",
+				? "lg:grid lg:grid-cols-[minmax(0,740px)_216px] lg:items-start lg:justify-center lg:gap-x-8 xl:grid-cols-[220px_minmax(0,740px)_220px] xl:gap-x-6 min-[1440px]:grid-cols-[236px_minmax(0,760px)_236px] min-[1440px]:gap-x-8 2xl:grid-cols-[248px_minmax(0,760px)_248px] 2xl:gap-x-10"
+				: "xl:grid xl:grid-cols-[220px_minmax(0,740px)_220px] xl:items-start xl:justify-center xl:gap-x-6 min-[1440px]:grid-cols-[236px_minmax(0,760px)_236px] min-[1440px]:gap-x-8 2xl:grid-cols-[248px_minmax(0,760px)_248px] 2xl:gap-x-10",
 		]}
 	>
 		{series.id ? <SeriesPanel seriesId={series.id} /> : <div class="hidden xl:block" aria-hidden="true" />}
 
 		<div class="mx-auto w-full min-w-0 max-w-[740px] lg:mx-0 lg:max-w-none">
-			<div class="flex items-center gap-2 md:sticky md:top-8 md:z-20 md:pr-28 lg:pr-0 xl:pr-28">
+			<div
+				class:list={[
+					"flex items-center gap-2 md:sticky md:top-8 md:z-20",
+					hasToc ? "md:pr-28 lg:pr-0 xl:pr-28" : "md:pr-28",
+				]}
+			>
 				<button
 					id="toggle-panel"
-					class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 md:flex xl:hidden"
+					class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
 					aria-label="Toggle Series Panel"
 					aria-controls="series-panel"
 					aria-expanded="false"
+					title="展开 / 收起系列目录"
 					type="button"
 				>
 					<Icon aria-hidden="true" class="h-5 w-5 flex-shrink-0" focusable="false" name="solar:notes-bold" />
@@ -45,10 +51,11 @@ const hasToc = headings.length > 0;
 				{hasToc && (
 					<button
 						id="toggle-toc"
-						class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 md:flex lg:hidden"
+						class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
 						aria-label="Table of Contents"
 						aria-controls="toc-panel"
 						aria-expanded="false"
+						title="展开 / 收起文章目录"
 						type="button"
 					>
 						<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="solar:clipboard-list-bold" />
