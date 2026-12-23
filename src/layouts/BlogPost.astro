@@ -79,212 +79,38 @@ const hasToc = headings.length > 0;
 		</button>
 	</div>
 
-	<!-- Series button for mobile screens -->
-	{seriesId && (
-		<mobile-button
-			id="toggle-panel-mobile"
-			class="fixed bottom-4 right-4 z-40 flex size-12 items-center justify-center rounded-lg border border-special-lighter bg-bgColor text-accent-base shadow-[0px_10px_25px_rgba(0,0,0,0.15)] transition-colors hover:text-accent-base/90 md:hidden"
-			aria-label="Toggle Series Panel"
-		>
-			<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-lighter hover:text-accent-base/90">
-				<Icon class="size-7" name="solar:notes-bold"/>
-			</span>
-		</mobile-button>
+	{(seriesId || hasToc) && (
+		<div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5 md:hidden">
+			{hasToc && (
+				<button
+					id="toggle-toc-mobile"
+					type="button"
+					aria-label="Toggle Table of Contents"
+					aria-controls="toc-panel"
+					aria-expanded="false"
+					class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+				>
+					<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
+				</button>
+			)}
+			{seriesId && (
+				<button
+					id="toggle-panel-mobile"
+					type="button"
+					aria-label="Toggle Series Panel"
+					aria-controls="series-panel"
+					aria-expanded="false"
+					class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+				>
+					<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
+				</button>
+			)}
+		</div>
 	)}
-
-	<!-- NEEDS IMPROVEMENT!!! -->
-	<!-- Table of Contents button for mobile screens -->
-	<!--
-	{!!headings.length && (
-		<mobile-button
-			id="toggle-toc-mobile"
-			class="size-12 flex items-center justify-center block sm:hidden fixed bottom-20 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-accent-base/90"
-			aria-label="Toggle TOC Panel"
-		>
-			<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-light hover:text-accent-base/90">
-				<Icon class="size-8" name="solar:clipboard-list-bold"/>
-			</span>
-		</mobile-button>
-	)}
-	-->
 </BaseLayout>
 
 <script>
-	// Series panel only exists on posts that belong to a series.
-	const seriesPanel = document.getElementById("series-panel");
-	if (seriesPanel) {
-		const ANIMATION_DURATION = 300;
-		const togglePanelBtn = document.getElementById("toggle-panel");
-		const closePanelBtn = document.getElementById("close-panel");
-		const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
-		const seriesBackdrop = document.getElementById("series-backdrop");
-		const lgQuery = window.matchMedia("(min-width: 1024px)");
-		let hideTimer: number | undefined;
+	import { initReadingPanels } from "@/scripts/reading-panels";
 
-		const isPanelVisible = () => {
-			return (
-				(lgQuery.matches && seriesPanel.classList.contains("lg:block")) ||
-				(!lgQuery.matches && !seriesPanel.classList.contains("hidden"))
-			);
-		};
-
-		const hidePanel = () => {
-			if (!isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-
-			seriesPanel.classList.remove("lg:transform-none", "lg:opacity-100");
-			seriesPanel.classList.add("opacity-0", "-translate-x-full");
-			seriesBackdrop?.classList.remove("opacity-100");
-			seriesBackdrop?.classList.add("opacity-0");
-			document.body.classList.remove("overflow-hidden");
-
-			hideTimer = window.setTimeout(() => {
-				seriesPanel.classList.remove("block", "lg:block");
-				seriesPanel.classList.add("hidden");
-				seriesBackdrop?.classList.add("hidden");
-			}, ANIMATION_DURATION);
-		};
-
-		const showPanel = () => {
-			if (isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-			if (!lgQuery.matches) {
-				document.dispatchEvent(new CustomEvent("series-panel-open"));
-				document.body.classList.add("overflow-hidden");
-				seriesBackdrop?.classList.remove("hidden");
-			}
-
-			seriesPanel.classList.remove("hidden");
-			seriesPanel.classList.add("block", "lg:block", "opacity-0", "-translate-x-full");
-			requestAnimationFrame(() => {
-				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-				seriesPanel.classList.add("lg:transform-none", "lg:opacity-100");
-				if (!lgQuery.matches) {
-					seriesBackdrop?.classList.remove("opacity-0");
-					seriesBackdrop?.classList.add("opacity-100");
-				}
-			});
-		};
-
-		const togglePanel = () => {
-			if (isPanelVisible()) {
-				hidePanel();
-			} else {
-				showPanel();
-			}
-		};
-
-		togglePanelBtn?.addEventListener("click", togglePanel);
-		togglePanelMobileBtn?.addEventListener("click", togglePanel);
-		closePanelBtn?.addEventListener("click", hidePanel);
-		seriesBackdrop?.addEventListener("click", hidePanel);
-		document.addEventListener("mobile-drawer-open", () => {
-			if (!lgQuery.matches) hidePanel();
-		});
-		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && !lgQuery.matches) hidePanel();
-		});
-	}
+	initReadingPanels();
 </script>
-
-<script>
-	// TOC panel only exists on posts that have headings.
-	const tocPanel = document.getElementById("toc-panel");
-	if (tocPanel) {
-		const toggleTocBtn = document.getElementById("toggle-toc");
-		const closeTocBtn = document.getElementById("close-toc");
-		const toggleTocMobileBtn = document.getElementById("toggle-toc-mobile");
-
-		// Function to check if the table of contents is visible
-		const isTocVisible = () => {
-			const isScreenMd = window.matchMedia("(min-width: 768px)").matches;
-			return (
-				(isScreenMd && tocPanel.classList.contains("md:block")) ||
-				(!isScreenMd && !tocPanel.classList.contains("hidden"))
-			);
-		};
-
-		// Function to hide the panel
-		const hideToc = () => {
-			tocPanel.classList.add("hidden");
-			tocPanel.classList.remove("md:block");
-		};
-
-		// Function to show the panel
-		const showToc = () => {
-			tocPanel.classList.remove("hidden");
-			tocPanel.classList.add("md:block");
-		};
-
-		// Common event handler for both buttons
-		const toggleToc = () => {
-			if (isTocVisible()) {
-				hideToc(); // If visible, hide it
-			} else {
-				showToc(); // If hidden, show it
-			}
-		};
-
-		toggleTocBtn?.addEventListener("click", toggleToc);
-		toggleTocMobileBtn?.addEventListener("click", toggleToc);
-		closeTocBtn?.addEventListener("click", hideToc);
-	}
-</script>
-
-<!-- Scroll to top button -->
-<script>
-	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement;
-	const likeBtn = document.getElementById("like-button") as HTMLButtonElement | null;
-
-	// Show the buttons once the page has been scrolled past the header zone.
-	const SHOW_AFTER_SCROLL = 240;
-
-	function updateScrollButtons() {
-		const show = window.scrollY > SHOW_AFTER_SCROLL;
-		scrollBtn.dataset.show = String(show);
-		if (likeBtn) {
-			likeBtn.dataset.show = String(show);
-		}
-	}
-
-	scrollBtn.addEventListener("click", () => {
-		const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-			? "auto"
-			: "smooth";
-		document.documentElement.scrollTo({ behavior, top: 0 });
-	});
-
-	updateScrollButtons();
-	window.addEventListener("scroll", updateScrollButtons, { passive: true });
-</script>
-
-<!-- REQUIRES IMPROVEMENT!!! -->
-<!-- Menu button instead of the main menu -->
-<!--
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const menuButton = document.getElementById("toggle-navigation-menu");
-		const navigationMenu = document.getElementById("menu");
-
-		if (!menuButton || !navigationMenu) {
-			console.error("Menu button or navigation menu is missing in the DOM.");
-			return;
-		}
-
-		menuButton.addEventListener("click", () => {
-			const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-
-			if (isOpen) {
-				// Close the menu
-				navigationMenu.classList.add("hidden");
-			} else {
-				// Open the menu
-				navigationMenu.classList.remove("hidden");
-			}
-
-			// Update the button state
-			menuButton.setAttribute("aria-expanded", (!isOpen).toString());
-		});
-	});
-</script>
--->

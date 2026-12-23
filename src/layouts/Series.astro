@@ -96,164 +96,34 @@ const hasToc = headings.length > 0;
 		</button>
 	</div>
 
-	<!-- Кнопка серий для мобильных экранов -->
-	<mobile-button
-		id="toggle-panel-mobile"
-		class="fixed bottom-4 right-4 z-40 flex size-12 items-center justify-center rounded-lg border border-special-lighter bg-bgColor text-accent-base shadow-[0px_10px_25px_rgba(0,0,0,0.15)] transition-colors hover:text-accent-base/90 md:hidden"
-		aria-label="Toggle Series Panel"
-	>
-		<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-lighter hover:text-accent-base/90">
-			<Icon class="size-7" name="solar:notes-bold"/>
-		</span>
-	</mobile-button>
-
-	<!-- Кнопка таблицы контента для мобильных экранов -->
-	<!--
-	<mobile-button
-		id="toggle-toc-mobile"
-		class="size-12 flex items-center justify-center block sm:hidden fixed bottom-20 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-bg-accent-base/90"
-		aria-label="Toggle TOC Panel"
-	>
-		<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-light hover:text-accent-base/90">
-			<Icon class="size-8" name="solar:clipboard-list-bold"/>
-		</span>
-	</mobile-button>
-	-->
+	<div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5 md:hidden">
+		{hasToc && (
+			<button
+				id="toggle-toc-mobile"
+				type="button"
+				aria-label="Toggle Table of Contents"
+				aria-controls="toc-panel"
+				aria-expanded="false"
+				class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+			>
+				<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
+			</button>
+		)}
+		<button
+			id="toggle-panel-mobile"
+			type="button"
+			aria-label="Toggle Series Panel"
+			aria-controls="series-panel"
+			aria-expanded="false"
+			class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+		>
+			<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
+		</button>
+	</div>
 </BaseLayout>
 
 <script>
-	const seriesPanel = document.getElementById("series-panel");
-	if (seriesPanel) {
-		const ANIMATION_DURATION = 300;
-		const togglePanelBtn = document.getElementById("toggle-panel");
-		const closePanelBtn = document.getElementById("close-panel");
-		const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
-		const seriesBackdrop = document.getElementById("series-backdrop");
-		const lgQuery = window.matchMedia("(min-width: 1024px)");
-		let hideTimer: number | undefined;
+	import { initReadingPanels } from "@/scripts/reading-panels";
 
-		const isPanelVisible = () => {
-			return (
-				(lgQuery.matches && seriesPanel.classList.contains("lg:block")) ||
-				(!lgQuery.matches && !seriesPanel.classList.contains("hidden"))
-			);
-		};
-
-		const hidePanel = () => {
-			if (!isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-
-			seriesPanel.classList.remove("lg:transform-none", "lg:opacity-100");
-			seriesPanel.classList.add("opacity-0", "-translate-x-full");
-			seriesBackdrop?.classList.remove("opacity-100");
-			seriesBackdrop?.classList.add("opacity-0");
-			document.body.classList.remove("overflow-hidden");
-
-			hideTimer = window.setTimeout(() => {
-				seriesPanel.classList.remove("block", "lg:block");
-				seriesPanel.classList.add("hidden");
-				seriesBackdrop?.classList.add("hidden");
-			}, ANIMATION_DURATION);
-		};
-
-		const showPanel = () => {
-			if (isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-			if (!lgQuery.matches) {
-				document.dispatchEvent(new CustomEvent("series-panel-open"));
-				document.body.classList.add("overflow-hidden");
-				seriesBackdrop?.classList.remove("hidden");
-			}
-
-			seriesPanel.classList.remove("hidden");
-			seriesPanel.classList.add("block", "lg:block", "opacity-0", "-translate-x-full");
-			requestAnimationFrame(() => {
-				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-				seriesPanel.classList.add("lg:transform-none", "lg:opacity-100");
-				if (!lgQuery.matches) {
-					seriesBackdrop?.classList.remove("opacity-0");
-					seriesBackdrop?.classList.add("opacity-100");
-				}
-			});
-		};
-
-		const togglePanel = () => {
-			if (isPanelVisible()) {
-				hidePanel();
-			} else {
-				showPanel();
-			}
-		};
-
-		togglePanelBtn?.addEventListener("click", togglePanel);
-		togglePanelMobileBtn?.addEventListener("click", togglePanel);
-		closePanelBtn?.addEventListener("click", hidePanel);
-		seriesBackdrop?.addEventListener("click", hidePanel);
-		document.addEventListener("mobile-drawer-open", () => {
-			if (!lgQuery.matches) hidePanel();
-		});
-		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && !lgQuery.matches) hidePanel();
-		});
-	}
-</script>
-
-<script>
-	const tocPanel = document.getElementById("toc-panel");
-	if (tocPanel) {
-		const toggleTocBtn = document.getElementById("toggle-toc");
-		const closeTocBtn = document.getElementById("close-toc");
-		const toggleTocMobileBtn = document.getElementById("toggle-toc-mobile");
-
-		const isTocVisible = () => {
-			const isScreenMd = window.matchMedia("(min-width: 768px)").matches;
-			return (
-				(isScreenMd && tocPanel.classList.contains("md:block")) ||
-				(!isScreenMd && !tocPanel.classList.contains("hidden"))
-			);
-		};
-
-		const hideToc = () => {
-			tocPanel.classList.add("hidden");
-			tocPanel.classList.remove("md:block");
-		};
-
-		const showToc = () => {
-			tocPanel.classList.remove("hidden");
-			tocPanel.classList.add("md:block");
-		};
-
-		const toggleToc = () => {
-			if (isTocVisible()) {
-				hideToc();
-			} else {
-				showToc();
-			}
-		};
-
-		toggleTocBtn?.addEventListener("click", toggleToc);
-		toggleTocMobileBtn?.addEventListener("click", toggleToc);
-		closeTocBtn?.addEventListener("click", hideToc);
-	}
-</script>
-
-<script>
-	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement | null;
-	if (scrollBtn) {
-		const SHOW_AFTER_SCROLL = 240;
-
-		const updateScrollButton = () => {
-			scrollBtn.dataset.show = String(window.scrollY > SHOW_AFTER_SCROLL);
-		};
-
-		scrollBtn.addEventListener("click", () => {
-			const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-				? "auto"
-				: "smooth";
-			document.documentElement.scrollTo({ behavior, top: 0 });
-		});
-
-		updateScrollButton();
-		window.addEventListener("scroll", updateScrollButton, { passive: true });
-	}
+	initReadingPanels();
 </script>
