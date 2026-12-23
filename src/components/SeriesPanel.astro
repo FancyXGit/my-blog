@@ -1,25 +1,31 @@
 ---
 import { Icon } from "astro-icon/components";
 import { type CollectionEntry, getCollection } from "astro:content";
+import { getAllPosts } from "@/data/post";
+
+interface Props {
+	seriesId: string;
+}
 
 const { seriesId } = Astro.props;
-const currentPath = Astro.url.pathname;
+const normalizedPath = Astro.url.pathname.replace(/\/$/, "");
 
-const posts = await getCollection("post");
+const posts = await getAllPosts();
 const series = await getCollection("series");
 
-// Находим серию по переданному `seriesId` указанному в посте
 const postsSeries = series.find((s) => s.id === seriesId);
 if (!postsSeries) {
 	throw new Error(`Post(s) with Series ID '${seriesId}' not found.`);
 }
 
-let seriesPosts: CollectionEntry<"post">[] = [];
-if (seriesId) {
-	seriesPosts = posts
-		.filter((p) => p.data.seriesId === seriesId)
-		.sort((a, b) => (a.data.orderInSeries || 0) - (b.data.orderInSeries || 0));
-}
+const seriesPosts: CollectionEntry<"post">[] = posts
+	.filter((p) => p.data.seriesId === seriesId)
+	.sort((a, b) => (a.data.orderInSeries ?? 0) - (b.data.orderInSeries ?? 0));
+
+const activeIndex = seriesPosts.findIndex((p) => normalizedPath === `/posts/${p.id}`);
+const isSeriesOverview = normalizedPath === `/series/${postsSeries.id}`;
+const countLabel =
+	activeIndex >= 0 ? `${activeIndex + 1} / ${seriesPosts.length}` : `${seriesPosts.length} 篇`;
 ---
 
 <div
@@ -31,55 +37,84 @@ if (seriesId) {
 
 <aside
 	id="series-panel"
-	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-screen -translate-x-full bg-bgColor opacity-0 shadow-[5px_0px_10px_rgba(0,0,0,0.05)] transition-[transform,opacity] duration-300 ease-in-out md:w-72 xl:sticky xl:top-24 xl:inset-auto xl:z-10 xl:block xl:h-auto xl:w-full xl:transform-none xl:opacity-100"
+	aria-label="Series navigation"
+	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-[min(85vw,20rem)] -translate-x-full border-r border-color-150 bg-bgColor/95 opacity-0 shadow-2xl backdrop-blur-xl transition-[transform,opacity] duration-300 ease-in-out xl:sticky xl:top-24 xl:inset-auto xl:z-10 xl:block xl:h-auto xl:w-full xl:translate-x-0 xl:border-0 xl:bg-transparent xl:opacity-100 xl:shadow-none xl:backdrop-blur-none"
 >
-	<div
-		aria-hidden="true"
-		class="pointer-events-none absolute inset-0 -z-10 opacity-55 dark:opacity-0 lg:fixed lg:bottom-auto lg:left-auto lg:right-auto lg:top-0 lg:h-screen lg:w-72"
-		style="background: linear-gradient(180deg, var(--aurora-1) 0%, var(--aurora-2) 55%, var(--aurora-3) 100%);"
-	>
-	</div>
-
-	<div class="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain border-r border-special-light bg-accent-base/5 px-8 pb-8 pt-[calc(1rem+env(safe-area-inset-top))] md:w-72 md:min-w-72 md:max-w-72 md:pt-8 lg:overflow-visible">
-		<div class="flex gap-x-1">
-			<h4 class="flex items-center title mb-10 md:mb-[4.5rem]">
-				Series Panel
-			</h4>
-		</div>
-		<button
-			id="close-panel"
-			class="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] flex h-8 w-8 items-center justify-center rounded-lg bg-accent-base/5 text-accent-base transition-colors hover:bg-accent-base/10 md:right-8 md:top-8"
-			aria-label="Close Series Panel"
-		>
-			<Icon class="h-6 w-6" name="hugeicons:cancel-01" />
-		</button>
-		<div class="lg:sticky lg:top-8">
-			{postsSeries.id ? (
-				<a
-					href={`/series/${postsSeries.id}`}
-					aria-label={`About ${postsSeries.data.title} series`}
-					class="flex h-8 w-full items-center justify-center gap-x-1 rounded-lg bg-accent-base font-medium text-bgColor shadow-lg transition-all duration-300 hover:brightness-110 lg:sticky lg:top-4"
+	<div class="flex h-full flex-col px-5 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))] xl:h-auto xl:p-0">
+		<div class="mb-3 border-b border-color-150/80 pb-2.5">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2">
+					<span class="text-xs font-semibold uppercase tracking-wider text-lighter">
+						Series
+					</span>
+					<span class="text-xs font-medium text-lighter/80 [font-variant-numeric:tabular-nums]">
+						{countLabel}
+					</span>
+				</div>
+				<button
+					id="close-panel"
+					class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-base/5 text-accent-base transition-colors hover:bg-accent-base/10 xl:hidden"
+					aria-label="Close Series Panel"
+					type="button"
 				>
-					<Icon class="inline-block h-6 w-6 text-bgColor" name="solar:notes-bold" />
-					{postsSeries.data.title}
-				</a>
+					<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="hugeicons:cancel-01" />
+				</button>
+			</div>
 
-				<ul class="mt-[1.0625rem] text-sm font-medium text-light">
-					{seriesPosts.map((p) => {
-						const isActive = currentPath === `/posts/${p.id}/`;
-						return (
-							<li class={`px-4 flex items-center line-clamp-2 pt-1 pb-1 ${isActive ? "rounded-lg bg-color-100" : ""}`}>
-								<a
-									href={`/posts/${p.id}/`}
-									class={`hover:text-accent-two ${isActive ? "text-accent cursor-default pointer-events-none" : ""}`}
-								>
-									{p.data.title}
-								</a>
-							</li>
-						);
-					})}
-				</ul>
-			) : null}
+			<a
+				href={`/series/${postsSeries.id}/`}
+				aria-label={`About ${postsSeries.data.title} series`}
+				aria-current={isSeriesOverview ? "page" : undefined}
+				class:list={[
+					"mt-1.5 flex items-center gap-1.5 text-sm font-semibold leading-snug transition-colors",
+					isSeriesOverview ? "text-accent-base" : "text-textColor hover:text-accent-base",
+				]}
+			>
+				<Icon aria-hidden="true" class="h-4 w-4 shrink-0 text-accent-base" focusable="false" name="solar:notes-bold" />
+				<span class="line-clamp-2">{postsSeries.data.title}</span>
+			</a>
 		</div>
+
+		<nav
+			id="series-scroll"
+			aria-label={`${postsSeries.data.title} chapters`}
+			class="reading-rail-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 xl:flex-none xl:max-h-[calc(100dvh-13rem)]"
+		>
+			<ul class="space-y-0.5 border-l border-color-150/80">
+				{seriesPosts.map((p) => {
+					const isActive = normalizedPath === `/posts/${p.id}`;
+					return (
+						<li>
+							<a
+								href={`/posts/${p.id}/`}
+								aria-current={isActive ? "page" : undefined}
+								data-series-active={isActive ? "true" : undefined}
+								class:list={[
+									"-ml-px block rounded-r-md border-l-2 py-1.5 pl-3 pr-2 text-[0.8125rem] leading-snug line-clamp-2 transition-colors",
+									isActive
+										? "cursor-default pointer-events-none border-accent-base bg-accent-base/10 font-medium text-accent-base"
+										: "border-transparent text-light hover:border-color-300 hover:bg-color-100/60 hover:text-textColor",
+								]}
+							>
+								{p.data.title}
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+		</nav>
 	</div>
 </aside>
+
+<script>
+	const seriesScroll = document.getElementById("series-scroll");
+	const activeItem = seriesScroll?.querySelector<HTMLElement>('[data-series-active="true"]');
+	if (seriesScroll && activeItem) {
+		const containerRect = seriesScroll.getBoundingClientRect();
+		const itemRect = activeItem.getBoundingClientRect();
+		if (itemRect.top < containerRect.top || itemRect.bottom > containerRect.bottom) {
+			seriesScroll.scrollTop =
+				activeItem.offsetTop - seriesScroll.clientHeight / 2 + activeItem.clientHeight / 2;
+		}
+	}
+</script>

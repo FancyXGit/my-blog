@@ -9,6 +9,7 @@ import WebMentions from "@/components/blog/webmentions/index.astro";
 import Giscus from "@/components/blog/Giscus.astro";
 import BaseLayout from "./Base.astro";
 import SeriesPanel from "@/components/SeriesPanel.astro";
+import SeriesNav from "@/components/blog/SeriesNav.astro";
 import { Icon } from "astro-icon/components";
 import { isCN } from "@/utils/site";
 
@@ -44,6 +45,7 @@ const hasToc = headings.length > 0;
 				<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
 					<slot />
 				</div>
+				{seriesId && <SeriesNav seriesId={seriesId} currentPostId={post.id} />}
 				{!isCN && <MobilePostLike />}
 				<WebMentions />
 				{!isCN && <Giscus />}

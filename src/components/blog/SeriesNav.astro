@@ -1,0 +1,79 @@
+---
+import { getAllPosts } from "@/data/post";
+
+interface Props {
+	seriesId: string;
+	currentPostId: string;
+}
+
+const { seriesId, currentPostId } = Astro.props;
+
+const posts = await getAllPosts();
+const seriesPosts = posts
+	.filter((p) => p.data.seriesId === seriesId)
+	.sort((a, b) => (a.data.orderInSeries ?? 0) - (b.data.orderInSeries ?? 0));
+
+const currentIndex = seriesPosts.findIndex((p) => p.id === currentPostId);
+const prevPost = currentIndex > 0 ? seriesPosts[currentIndex - 1] : null;
+const nextPost =
+	currentIndex >= 0 && currentIndex < seriesPosts.length - 1 ? seriesPosts[currentIndex + 1] : null;
+---
+
+{
+	(prevPost || nextPost) && (
+		<nav
+			aria-label="Series pagination"
+			class="mt-12 grid grid-cols-1 gap-3 border-t border-color-150/80 pt-6 sm:grid-cols-2"
+		>
+			{prevPost ? (
+				<a
+					href={`/posts/${prevPost.id}/`}
+					class="group flex flex-col gap-1 rounded-xl border border-color-150/80 bg-color-75/60 px-4 py-3.5 transition-colors hover:border-accent-base/40 hover:bg-color-100/70"
+				>
+					<span class="flex items-center gap-1 text-xs font-medium text-lighter transition-colors group-hover:text-accent-base">
+						<svg
+							aria-hidden="true"
+							class="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							viewBox="0 0 24 24"
+						>
+							<path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+						上一篇
+					</span>
+					<span class="line-clamp-1 text-sm font-medium text-textColor transition-colors group-hover:text-accent-base">
+						{prevPost.data.title}
+					</span>
+				</a>
+			) : (
+				<div class="hidden sm:block" aria-hidden="true" />
+			)}
+
+			{nextPost ? (
+				<a
+					href={`/posts/${nextPost.id}/`}
+					class="group flex flex-col items-end gap-1 rounded-xl border border-color-150/80 bg-color-75/60 px-4 py-3.5 text-right transition-colors hover:border-accent-base/40 hover:bg-color-100/70"
+				>
+					<span class="flex items-center gap-1 text-xs font-medium text-lighter transition-colors group-hover:text-accent-base">
+						下一篇
+						<svg
+							aria-hidden="true"
+							class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							viewBox="0 0 24 24"
+						>
+							<path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+					</span>
+					<span class="line-clamp-1 text-sm font-medium text-textColor transition-colors group-hover:text-accent-base">
+						{nextPost.data.title}
+					</span>
+				</a>
+			) : null}
+		</nav>
+	)
+}
