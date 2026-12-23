@@ -217,6 +217,11 @@ const audioList = musicTracks.map((track) => {
 			if (!Array.isArray(list) || list.length === 0) return;
 
 			loadLyrics(list).then((audioWithLyrics) => {
+				const accentChannels = getComputedStyle(document.documentElement)
+					.getPropertyValue("--theme-accent-base")
+					.trim();
+				const accentTheme = accentChannels ? `hsl(${accentChannels})` : "hsl(206deg 45% 42%)";
+
 				const player = new window.APlayer({
 					container,
 					audio: audioWithLyrics,
@@ -229,7 +234,7 @@ const audioList = musicTracks.map((track) => {
 					preload: "auto",
 					volume: 0.65,
 					mutex: true,
-					theme: "#2bbc8a",
+					theme: accentTheme,
 				});
 
 				bindPreciseSeek(player, container);

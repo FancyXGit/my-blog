@@ -87,7 +87,7 @@ export default {
         "accent-chip": "hsl(var(--theme-accent-chip) / <alpha-value>)",
         link: "hsl(var(--theme-link) / <alpha-value>)",
         accent: "var(--theme-accent)",
-        quote: "hsl(var(--theme-quote) / <alpha-value>)",
+        quote: "var(--theme-quote)",
         lightest: "var(--theme-lightest)",
         lighter: "var(--theme-lighter)",
         light: "var(--theme-light)",
@@ -97,7 +97,15 @@ export default {
       },
       fontFamily: {
         // Add any custom fonts here
-        sans: ["SunghyunSans", "Microsoft YaHei", "微软雅黑", ...fontFamily.sans],
+        sans: [
+          "SunghyunSans",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Noto Sans SC",
+          "Microsoft YaHei",
+          "微软雅黑",
+          ...fontFamily.sans,
+        ],
         mono: ["Fira Code", ...fontFamily.mono],
       },
       transitionProperty: {

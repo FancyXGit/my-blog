@@ -25,21 +25,8 @@ const {
 	<body class="relative m-auto min-h-screen w-full max-w-6xl grow bg-bgColor">
 		<SkipLink />
 
-		<!-- Background 
-			TODO: This approach is not optimal and requires improvements. 
-  			- Too many absolutely positioned elements can affect performance. 
-  		-->	
-		<div class="fixed top-0 left-1/2 -ml-[50vw] min-h-screen w-screen pointer-events-none blur-2xl">
-			<div class="absolute top-[-90%] right-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-90%] left-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] right-[25%] w-[55%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] left-[25%] w-[55%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-75%] left-[-25%] w-[65%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-			<div class="absolute top-[-75%] right-[-25%] w-[65%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] left-[-30%] w-[85%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] right-[-30%] w-[85%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#87ADD1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-		</div>
-	
+		<div class="aurora-backdrop" aria-hidden="true"></div>
+
 		<div class="relative flex min-h-screen w-full">
 			<!-- Sidebar for Docs Series -->
 			<slot name="sidebar" />
@@ -59,12 +46,14 @@ const {
 			(() => {
 				const ZOOM_IMG_ATTR = "data-image-zoom-bound";
 				let activeOverlay = null;
+				let prevBodyOverflow = "";
 
 				const closeOverlay = () => {
 					if (!activeOverlay) return;
 					activeOverlay.classList.remove("is-open");
 					const node = activeOverlay;
 					activeOverlay = null;
+					document.body.style.overflow = prevBodyOverflow;
 					setTimeout(() => node.remove(), 180);
 				};
 
@@ -73,13 +62,33 @@ const {
 
 					const overlay = document.createElement("div");
 					overlay.className = "image-zoom-overlay";
+					overlay.setAttribute("role", "dialog");
+					overlay.setAttribute("aria-modal", "true");
+					overlay.setAttribute("aria-label", "Image preview");
+
+					const figure = document.createElement("figure");
+					figure.className = "image-zoom-figure";
 
 					const zoomed = document.createElement("img");
 					zoomed.src = img.currentSrc || img.src;
 					zoomed.alt = img.alt || "";
+					figure.appendChild(zoomed);
 
-					overlay.appendChild(zoomed);
+					const captionText =
+						img.closest("figure")?.querySelector("figcaption")?.textContent?.trim() ||
+						img.alt?.trim() ||
+						"";
+					if (captionText) {
+						const caption = document.createElement("figcaption");
+						caption.className = "image-zoom-caption";
+						caption.textContent = captionText;
+						figure.appendChild(caption);
+					}
+
+					overlay.appendChild(figure);
 					document.body.appendChild(overlay);
+					prevBodyOverflow = document.body.style.overflow;
+					document.body.style.overflow = "hidden";
 
 					overlay.addEventListener("click", (event) => {
 						if (event.target === overlay || event.target === zoomed) {
@@ -107,6 +116,121 @@ const {
 						closeOverlay();
 					}
 				});
+
+				const COPY_ICON =
+					'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+				const CHECK_ICON =
+					'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+				const copyText = async (text) => {
+					if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+						try {
+							await navigator.clipboard.writeText(text);
+							return true;
+						} catch {}
+					}
+					try {
+						const textarea = document.createElement("textarea");
+						textarea.value = text;
+						textarea.setAttribute("readonly", "");
+						textarea.style.position = "fixed";
+						textarea.style.opacity = "0";
+						document.body.appendChild(textarea);
+						textarea.select();
+						const ok = document.execCommand("copy");
+						textarea.remove();
+						return ok;
+					} catch {
+						return false;
+					}
+				};
+
+				const createCopyButton = (getCodeText) => {
+					const button = document.createElement("button");
+					button.type = "button";
+					button.className = "copy-code";
+					button.setAttribute("aria-label", "Copy code");
+					button.title = "Copy code";
+					button.innerHTML = COPY_ICON;
+
+					let resetTimer = 0;
+					button.addEventListener("click", async () => {
+						const text = getCodeText();
+						if (!text) return;
+						const copied = await copyText(text);
+						if (!copied) return;
+						window.clearTimeout(resetTimer);
+						button.dataset.copied = "true";
+						button.setAttribute("aria-label", "Copied");
+						button.title = "Copied";
+						button.innerHTML = CHECK_ICON;
+						resetTimer = window.setTimeout(() => {
+							delete button.dataset.copied;
+							button.setAttribute("aria-label", "Copy code");
+							button.title = "Copy code";
+							button.innerHTML = COPY_ICON;
+						}, 1500);
+					});
+					return button;
+				};
+
+				const enhanceCodeBlocks = () => {
+					document.querySelectorAll("figure[data-rehype-pretty-code-figure]").forEach((figure) => {
+						if (figure.querySelector(".copy-code")) return;
+						const pre = figure.querySelector("pre");
+						if (!pre) return;
+
+						const rawLang = (
+							pre.getAttribute("data-language") ||
+							pre.querySelector("code")?.getAttribute("data-language") ||
+							""
+						)
+							.trim()
+							.toLowerCase();
+						const showLang = rawLang && !/^(plaintext|text|txt)$/i.test(rawLang);
+						const copyButton = createCopyButton(() => pre.querySelector("code")?.textContent ?? "");
+						const titleBar = figure.querySelector("[data-rehype-pretty-code-title]");
+
+						if (titleBar) {
+							const toolbar = document.createElement("div");
+							toolbar.className = "code-toolbar";
+							if (showLang) {
+								const langBadge = document.createElement("span");
+								langBadge.className = "code-lang";
+								langBadge.textContent = rawLang;
+								toolbar.appendChild(langBadge);
+							}
+							toolbar.appendChild(copyButton);
+							titleBar.appendChild(toolbar);
+						} else {
+							const header = document.createElement("div");
+							header.className = "code-header";
+
+							if (showLang) {
+								const langBadge = document.createElement("span");
+								langBadge.className = "code-lang";
+								langBadge.textContent = rawLang;
+								header.appendChild(langBadge);
+							}
+
+							const toolbar = document.createElement("div");
+							toolbar.className = "code-toolbar";
+							toolbar.appendChild(copyButton);
+							header.appendChild(toolbar);
+
+							figure.insertBefore(header, pre);
+						}
+					});
+
+					// Fallback for any standalone <pre> outside rehype-pretty-code figures
+					document.querySelectorAll("pre").forEach((pre) => {
+						if (pre.closest("figure[data-rehype-pretty-code-figure]")) return;
+						if (pre.querySelector(".copy-code")) return;
+						pre.appendChild(
+							createCopyButton(() => pre.querySelector("code")?.textContent ?? pre.textContent ?? ""),
+						);
+					});
+				};
 
 				const fitMathOverflow = () => {
 					const wrappers = document.querySelectorAll(".prose .math-inline-scroll");
@@ -169,14 +293,14 @@ const {
 
 				window.addEventListener("resize", scheduleFitMath);
 
-				document.addEventListener("DOMContentLoaded", () => {
+				const initPageEnhancements = () => {
 					bindImageZoom();
+					enhanceCodeBlocks();
 					initMathOverflow();
-				});
-				document.addEventListener("astro:after-swap", () => {
-					bindImageZoom();
-					initMathOverflow();
-				});
+				};
+
+				document.addEventListener("DOMContentLoaded", initPageEnhancements);
+				document.addEventListener("astro:after-swap", initPageEnhancements);
 			})();
 		</script>
 	</body>

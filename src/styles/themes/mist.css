@@ -1,0 +1,107 @@
+/*
+ * Default palette: "mist" (Cool Paper + Mist Blue + Lavender; Deep Space Slate-Blue in dark mode)
+ * Future palettes can mirror this structure under :root[data-palette="<id>"] and
+ * :root[data-palette="<id>"][data-theme="dark"].
+ */
+
+:root,
+:root[data-palette="mist"][data-theme="light"] {
+	color-scheme: light;
+
+	/* Base hue & background */
+	--hue: 210deg;
+	--saturation: 12%;
+	--bg-hue: var(--hue);
+	--bg-saturation: 4%;
+	--bg-brightness: 96%;
+
+	/* Foreground base */
+	--fg-hue: var(--hue);
+	--fg-saturation: var(--saturation);
+	--fg-brightness: 9%;
+
+	/* Accents (bare HSL channels for Tailwind opacity modifiers) */
+	--theme-accent-base: 206deg 45% 42%;
+	--theme-accent-one: 206deg 50% 50%;
+	--theme-accent-two: 268deg 45% 49%;
+	--theme-accent-chip: 268deg 45% 49%;
+	--theme-link: 206deg 60% 38%;
+
+	/* Text hierarchy (WCAG AA/AAA monotonic scale on #f4f5f6) */
+	--theme-accent: hsl(var(--theme-fg) / 0.94);
+	--theme-text: hsl(var(--theme-fg) / 0.86);
+	--theme-quote: var(--theme-text);
+	--theme-light: hsl(var(--theme-fg) / 0.66);
+	--theme-lighter: hsl(var(--theme-fg) / 0.58);
+	--theme-lightest: hsl(var(--theme-fg) / 0.38);
+
+	/* Elevated surfaces */
+	--theme-special-lightest: hsl(var(--hue) var(--saturation) 100%);
+	--theme-special-lighter: hsl(var(--hue) var(--saturation) 98%);
+	--theme-special-light: hsl(var(--theme-bg));
+	--theme-special: var(--theme-color-75);
+
+	/* Ambient aurora glow (mist blue dominant + soft lavender bloom) */
+	--aurora-1: hsl(264deg 54% 75% / 0.4);
+	--aurora-2: hsl(206deg 54% 74% / 0.54);
+	--aurora-3: hsl(209deg 48% 66% / 0.52);
+	--aurora-hero-1: hsl(264deg 54% 74% / 0.5);
+	--aurora-hero-2: hsl(206deg 54% 73% / 0.58);
+	--aurora-hero-3: hsl(209deg 48% 65% / 0.64);
+
+	/* Code block chrome (pairs with rose-pine-dawn) */
+	--code-bg: hsl(210deg 16% 98.5%);
+	--code-title-bg: hsl(210deg 14% 95.5%);
+	--code-border: hsl(var(--theme-fg) / 0.09);
+}
+
+:root[data-theme="dark"],
+:root[data-palette="mist"][data-theme="dark"] {
+	color-scheme: dark;
+
+	/* Deep space slate-blue surface (unified with light mist + rose-pine) */
+	--hue: 218deg;
+	--saturation: 22%;
+	--bg-hue: var(--hue);
+	--bg-saturation: var(--saturation);
+	--bg-brightness: 12%;
+
+	/* Foreground base */
+	--fg-hue: 216deg;
+	--fg-saturation: 20%;
+	--fg-brightness: 95%;
+
+	/* Accents (soft mist blue + light lavender) */
+	--theme-accent-base: 206deg 65% 72%;
+	--theme-accent-one: 206deg 60% 66%;
+	--theme-accent-two: 268deg 65% 78%;
+	--theme-accent-chip: 268deg 55% 72%;
+	--theme-link: 206deg 72% 74%;
+
+	/* Text hierarchy (WCAG AA/AAA monotonic scale on #181d25) */
+	--theme-accent: hsl(var(--theme-fg) / 0.95);
+	--theme-text: hsl(var(--theme-fg) / 0.87);
+	--theme-quote: var(--theme-text);
+	--theme-light: hsl(var(--theme-fg) / 0.66);
+	--theme-lighter: hsl(var(--theme-fg) / 0.56);
+	--theme-lightest: hsl(var(--theme-fg) / 0.38);
+
+	/* Elevated surfaces */
+	--theme-special-lightest: hsl(218deg 22% 22%);
+	--theme-special-lighter: hsl(218deg 22% 18%);
+	--theme-special-light: hsl(218deg 22% 15%);
+	--theme-special: hsl(222deg 24% 9.5%);
+
+	/* Ambient aurora glow */
+	--aurora-1: hsl(268deg 55% 62% / 0.14);
+	--aurora-2: hsl(206deg 60% 58% / 0.15);
+	--aurora-3: hsl(212deg 55% 52% / 0.12);
+	--aurora-hero-1: hsl(268deg 55% 62% / 0.18);
+	--aurora-hero-2: hsl(206deg 60% 58% / 0.2);
+	--aurora-hero-3: hsl(212deg 55% 52% / 0.16);
+
+	/* Code block chrome (pairs with rose-pine) */
+	--code-bg: hsl(222deg 24% 9.5%);
+	--code-title-bg: hsl(220deg 22% 12.5%);
+	--code-border: hsl(var(--theme-fg) / 0.11);
+}

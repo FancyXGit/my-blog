@@ -6,6 +6,7 @@ import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { defineConfig, envField } from "astro/config";
 import { assetBases, canonicalOrigin, mirrorOrigin, siteConfig } from "./src/site.config";
+import { DEFAULT_PALETTE, THEME_PALETTES } from "./src/theme.config";
 
 // Remark plugins
 import remarkDirective from "remark-directive"; /* handle ::: directives as nodes */
@@ -39,6 +40,7 @@ const siteURL =
   `${deployTarget === "top" ? mirrorOrigin : canonicalOrigin}/`;
 // Asset origin for this build: override with ASSET_BASE (empty string = same origin).
 const assetBase = process.env.ASSET_BASE ?? assetBases[deployTarget];
+const defaultPalette = THEME_PALETTES[DEFAULT_PALETTE];
 
 export default defineConfig({
   image: {
@@ -84,8 +86,8 @@ export default defineConfig({
         },
       ],
       start_url: "/",
-      background_color: "#1d1f21",
-      theme_color: "#2bbc8a",
+      background_color: defaultPalette.manifest.backgroundColor,
+      theme_color: defaultPalette.manifest.themeColor,
       display: "standalone",
       config: {
         insertFaviconLinks: false,

@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 @font-face {
 	font-family: "SunghyunSans";
 	src: url("../assets/fonts/SunghyunSans-Regular.latin.woff2") format("woff2");
@@ -44,172 +43,9 @@
 }
 
 @layer base {
-	:root,
-	:root[data-theme="light"] {
-		color-scheme: light;
-
-		/* Для того чтобы текст имел оттенок фона --fg-hue: var(--hue) и --bg-hue: var(--hue) */
-		/* Для того чтобы текст имел оттенок фона --fg-saturation: var(--saturation) и --bg-saturation: var(--saturation) */
-		
-		/*** ОСНОВНЫЕ ЦВЕТА (Базовый, фон, акценты, текст) ***/
-		/* Базовый цвет-оттенок темы */
-		--hue: 210deg; /* Общий базовый цвет-оттенок элементов темы */
-		--saturation: 12%; /* Общая базовая насыщенность элементов темы, 0% - нет оттенка цвета */
-		
-		/* Фон (background) */
-		--bg-hue: var(--hue); /* Цвет-оттенок фона */
-		--bg-saturation: 4%; /* Насыщенность оттенка фона и некоторых др. элементов, 0% - нет оттенка */
-		--bg-brightness: 96%; /* Ярксть фона, 100% - абсолюнто белый */
-
-		/* Акценты */
-		--theme-accent-base: 206deg 45% 42%; /* Основной акцентный цвет */
-		--theme-accent-one: 206deg 50% 50%; /* Первый дополнительный акцентный цвет */
-		--theme-accent-two: 268deg 45% 56%; /* Второй дополнительный акцентный цвет */
-		--theme-accent-chip: 268deg 45% 52%; /* Цвет заливки бейджей/чипов (текст поверх = bgColor) */
-		
-		/* Вариант */ /* --theme-accent-two: 344deg 63% 45%; */
-		
-		/* Текст (foreground, цвет-яркость текста рассчитывается ниже на базе --theme-fg) */
-		--fg-hue: var(--hue); /* Общий цвет-оттенок для рассчета градаций цвета */
-		--fg-saturation: var(--saturation); /* Общая насыщенность для рассчета градаций цвета с оттенком, 0% - нет оттенка */
-		--fg-brightness: 9%; /* Яркость для рассчета градаций цвета с оттенком, 0% - начиная от абсолютно черного */
-		--theme-text: var(--theme-color-500); /* Цвет-яркость текста уже с адаптацией под цвет фона */ 
-
-		/*** ВТОРОСТЕПЕННЫЕ ЦВЕТА (Внешние ссылки, нейтральный акцент, цитаты) ***/
-		--theme-link: 206deg 60% 38%; /* Цвет внешних ссылок */
-		--theme-accent: var(--theme-color-600); /* Нейтральный акцент, рассчитывается ниже на базе --theme-fg */
-		--theme-quote: var(--theme-text); /* Цвет цитат */
-		
-		/*** ДОПОЛНИТЕЛЬНЫЕ ЦВЕТА ***/
-		--theme-lightest: var(--theme-color-350);
-		--theme-lighter: var(--theme-color-400);
-		--theme-light: var(--theme-color-450);
-		
-		/*** СПЕЦИАЛЬНЫЕ ДЛЯ КАЖДОЙ ТЕМЫ ЦВЕТА ***/
-		--theme-special-lightest: hsl(var(--hue), var(--saturation), 100%);
-		--theme-special-lighter: hsl(var(--hue), var(--saturation), 98%);
-		--theme-special-light: hsl(var(--theme-bg));
-		--theme-special: var(--theme-color-75);
-
-		/* WCAG AA: raise secondary text opacity on the light background */
-		--theme-color-450: hsl(var(--theme-fg) / 0.68);
-		--theme-color-400: hsl(var(--theme-fg) / 0.62);
-		
-		/* Подсветка синтаксиса rehype-pretty-code */
-		pre code span {
-			color: var(--shiki-light) !important;
-			font-style: var(--shiki-light-font-style) !important;
-			font-weight: var(--shiki-light-font-weight) !important;
-			text-decoration: var(--shiki-light-text-decoration) !important;
-		}
-	}
-
-	:root[data-theme="dark"] {
-		color-scheme: dark;
-
-		/* Для того чтобы текст имел оттенок фона --fg-hue: var(--hue) и --bg-hue: var(--hue) */
-		/* Для того чтобы текст имел оттенок фона --fg-saturation: var(--saturation) и --bg-saturation: var(--saturation) */
-		
-		/* --theme-bg: 200deg 93% 10%; /* DeepBlue */
-		/* --theme-bg: 190deg 86% 8%; /* DeepGreen */
-		/* --theme-bg: 237deg 22% 20%; */
-		/* --theme-accent-one: 355deg 61% 88%; /* LightRose */
-		/* --theme-accent-two: 200deg 61% 71%; /* LightBlue */
-
-		/*** ОСНОВНЫЕ ЦВЕТА (Базовый, фон, акценты, текст) ***/
-		/* Базовый цвет-оттенок темы */
-		--hue: 200deg; /* Общий базовый цвет-оттенок элементов темы */
-		--saturation: 53%; /* Общая базовая насыщенность элементов темы, 0% - нет оттенка цвета */
-
-		/* Фон (background) */
-		--bg-hue: var(--hue); /* Цвет-оттенок фона */
-		--bg-saturation: var(--saturation); /* Насыщенность оттенка фона и некоторых др. элементов, 0% - нет оттенка */
-		--bg-brightness: 15%; /* Ярксть фона, 0% - черный */
-		/* Вариант 204deg 51% 14% */
-		/* Вариант 210deg 25% 15% */
-
-		/* Акценты */
-		--theme-accent-base: var(--hue) 10% 85%; 
-		--theme-accent-one: 50deg 49% 80%; /* Первый дополнительный акцентный цвет */
-		--theme-accent-two: 50deg 72% 63%; /* 50deg 72% 63% */ /* Второй дополнительный акцентный цвет (был 45deg 80% 50%) */
-		/* --theme-accent-two: 0deg 75% 89%; */
-		/* --theme-accent-base: var(--hue) 97% 71%; */
-
-		/* Текст (foreground, цвет-яркость текста рассчитывается ниже на базе --theme-fg) */
-		--fg-hue: var(--hue); /* Общий цвет-оттенок для рассчета градаций цвета */
-		--fg-saturation: var(--saturation); /* Общая насыщенность для рассчета градаций цвета с оттенком, 0% - нет оттенка */
-		--fg-brightness: 98%; /* Яркость для рассчета градаций цвета с оттенком, 100% - начиная от абсолютно белого */
-		--theme-text: var(--theme-color-500); /* Цвет-яркость текста адаптированного под цвет фона */ 
-
-		/*** ВТОРОСТЕПЕННЫЕ ЦВЕТА (Внкшние ссылки, нейтральный акцент, цитаты) ***/
-		--theme-link: var(--hue) 61% 71%; /* Цвет внешних ссылок */
-		--theme-accent: var(--theme-color-600); /* Нейтральный акцент относительно текста */
-		--theme-quote: var(--theme-text); /* Цвет цитат */
-
-		/*** ДОПОЛНИТЕЛЬНЫЕ ЦВЕТА ***/
-		--theme-lightest: var(--theme-color-350);
-		--theme-lighter: var(--theme-color-400);
-		--theme-light: var(--theme-color-450);
-
-		/*** СПЕЦИАЛЬНЫЕ ДЛЯ КАЖДОЙ ТЕМЫ ЦВЕТА (!отличающиеся настройки для разных тем) ***/
-		--theme-special-lightest: var(--theme-color-250);
-		--theme-special-lighter: var(--theme-color-200);
-		--theme-special-light: var(--theme-color-150);
-		--theme-special: hsl(var(--hue) var(--saturation) 0% / 0.150);
-
-		/* WCAG AA: nudge secondary text opacity up on the dark background too */
-		--theme-color-450: hsl(var(--theme-fg) / 0.55);
-		--theme-color-400: hsl(var(--theme-fg) / 0.52);
-
-		/* Подсветка синтаксиса */
-		pre code span {
-			color: var(--shiki-dark) !important;
-			font-style: var(--shiki-dark-font-style) !important;
-			font-weight: var(--shiki-dark-font-weight) !important;
-			text-decoration: var(--shiki-dark-text-decoration) !important;
-		}
-	}
-
-	/* Общие переменные */
-	:root {
-		--theme-bg: var(--bg-hue) var(--bg-saturation) var(--bg-brightness); /* Цвет фона */
-		--theme-fg: var(--fg-hue) var(--fg-saturation) var(--fg-brightness); /* Базовый цвет для рассчета градации цветов */
-		--theme-accent-chip: var(--theme-accent-two); /* Заливка бейджей: по умолч. accent-two, светлая тема переопределяет */
-
-		/* Градации базового цвета для текста и элементов */
-		--theme-color-900: hsl(var(--theme-fg) / 1.0000);
-		--theme-color-850: hsl(var(--theme-fg) / 0.9675);
-		--theme-color-800: hsl(var(--theme-fg) / 0.935);
-		--theme-color-750: hsl(var(--theme-fg) / 0.880);
-		--theme-color-700: hsl(var(--theme-fg) / 0.825);
-		--theme-color-650: hsl(var(--theme-fg) / 0.785);
-		--theme-color-600: hsl(var(--theme-fg) / 0.745);
-		--theme-color-550: hsl(var(--theme-fg) / 0.675);
-		--theme-color-500: hsl(var(--theme-fg) / 0.605);
-		--theme-color-450: hsl(var(--theme-fg) / 0.500);
-		--theme-color-400: hsl(var(--theme-fg) / 0.395);
-		--theme-color-350: hsl(var(--theme-fg) / 0.290);
-		--theme-color-300: hsl(var(--theme-fg) / 0.185);
-		--theme-color-250: hsl(var(--theme-fg) / 0.150);
-		--theme-color-200: hsl(var(--theme-fg) / 0.115);
-		--theme-color-150: hsl(var(--theme-fg) / 0.080);
-		--theme-color-100: hsl(var(--theme-fg) / 0.045);
-		--theme-color-75: hsl(var(--theme-fg) / 0.03375);
-		--theme-color-50: hsl(var(--theme-fg) / 0.0225);
-
-		/* Переменные подсветки блоков кода rehype-pretty-code */
-		--code-inline-bg: var(--theme-color-150);
-		--code-bg: var(--theme-special);
-		--code-title-bg: var(--theme-color-200);
-		--code-line-highlight: var(--theme-color-150);
-		--code-line-diff-add: rgba(72, 191, 145, 0.15);
-		--code-line-diff-remove: rgba(248, 85, 82, 0.15);
-
-		/* 代码字重统一控制点：改成 300/400/500/600/700 即可整体调粗细 */
-		--code-font-weight: 500;
-
-		/* 行内 code 文字颜色（无底色，仅字体+颜色区分） */
-		--code-inline-color: var(--theme-accent-two);
+	::selection {
+		background-color: var(--selection-bg);
+		color: var(--selection-fg);
 	}
 
 	/* 界面英文保持轻微字距（仅英文为主的界面文字，不影响汉字段落） */
@@ -226,7 +62,7 @@
 		@apply text-xl md:pt-[0.215rem] !important;
 	}
 	h3 {
-		@apply text-lg md:pt-[0.250rem] !important; /* было 0.260 проверить!!! */
+		@apply text-lg md:pt-[0.250rem] !important;
 	}
 	h4 {
 		@apply text-base md:pt-[0.425rem] !important;
@@ -237,106 +73,215 @@
 	h6 {
 		@apply text-base md:pt-[0.425rem] !important;
 	}
-	
-	h1, h2, h3, h4, h5, h6 {
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
 		@apply min-h-8 h-auto !important;
+		text-wrap: balance;
 	}
 
-	/* Нужно для кнопки копирования кода при отключенном rehype-pretty-code */
-	/*
-	pre {
-		@apply relative;
+	.prose p,
+	.prose li {
+		text-wrap: pretty;
 	}
-	*/
 }
 
-:root {
-	/* Стиль для блоков кода rehype-pretty-code */
-	figure[data-rehype-pretty-code-figure] {
-		@apply relative m-0 rounded-lg overflow-auto;
+/* Single-layer ambient aurora backdrop (zero filter: blur, theme-aware via --aurora-*) */
+.aurora-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background-image: var(--aurora-page-image);
+	background-size: 100vw 100vh;
+	background-position: 0 0;
+	background-repeat: no-repeat;
+}
+
+/* Sticky top mask that shares the exact viewport-aligned aurora pixels (zero white seam) */
+.aurora-mask {
+	background-color: hsl(var(--theme-bg));
+	background-image: var(--aurora-page-image);
+	background-size: 100vw 100vh;
+	background-position: 0 0;
+	background-repeat: no-repeat;
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+}
+
+/* Home hero two-wing aurora (starts above <main> offset so y=0 has zero seam) */
+.aurora-hero {
+	position: absolute;
+	top: -10rem;
+	left: 50%;
+	z-index: 0;
+	width: 100vw;
+	height: calc(100svh + 10rem);
+	margin-left: -50vw;
+	pointer-events: none;
+	background-image: var(--aurora-hero-image);
+	background-repeat: no-repeat;
+}
+
+/* Code blocks (rehype-pretty-code): sleek 32px unified header bar + icon-only copy button */
+figure[data-rehype-pretty-code-figure] {
+	position: relative;
+	margin: 1.5rem 0;
+	border-radius: 0.625rem;
+	border: 1px solid var(--code-border);
+	background-color: var(--code-bg);
+	overflow: hidden;
+
+	figcaption {
+		margin: 0;
+	}
+
+	[data-rehype-pretty-code-title],
+	.code-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-height: 2rem;
+		padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+		background-color: var(--code-title-bg);
+		border-bottom: 1px solid var(--code-border);
+		color: var(--theme-text);
+		font-size: 0.8rem;
+		font-weight: 500;
+		word-break: break-word;
+
+		& + pre {
+			margin: 0;
+			border-top-left-radius: 0;
+			border-top-right-radius: 0;
+		}
+	}
+
+	pre {
+		margin: 0;
+		position: static;
+		padding: 0.7rem 0;
+		max-height: 612px;
+		overflow: auto;
 		overscroll-behavior-x: contain;
+		background: transparent;
+		border-radius: 0;
+		font-size: 0.875rem;
+		line-height: 1.7;
 
-		figcaption {
-			@apply m-0;
-		}
+		> code {
+			display: block;
+			min-width: max-content;
+			counter-reset: line;
 
-		/* Стиль для заголовков в блоках кода */
-		[data-rehype-pretty-code-title] {
-			@apply break-words bg-[var(--code-title-bg)] border-b border-bgColor text-textColor px-4 flex items-center text-sm h-10;
-
-			& + pre {
-				@apply m-0 rounded-t-none; /* Убираем верхний отступ, если есть заголовок */
+			&[data-line-numbers] {
+				> [data-line]::before {
+					counter-increment: line;
+					content: counter(line);
+					@apply mr-4 inline-block w-4 text-right text-lightest;
 				}
-		}
+			}
 
-		/* Стиль для блоков кода */
-		pre {
-			@apply m-0 static px-0 py-2 max-h-[612px] text-sm;
+			> [data-line] {
+				@apply px-4 min-h-6 bg-transparent flex items-center;
+			}
 
-			/* Стиль для содержимого кода */
-			> code {
-				counter-reset: line;
+			[data-highlighted-line] {
+				background-color: var(--code-line-highlight);
+			}
 
-				/* Для блоков с номерами строк */
-				&[data-line-numbers] {
-					> [data-line]::before {
-						counter-increment: line;
-						content: counter(line);
-						@apply mr-4 inline-block w-4 text-right text-lightest;
-					}
-				}
+			[data-highlighted-line-id="add"] {
+				background-color: var(--code-line-diff-add);
+			}
 
-				/* Для каждой строки в блоке кода */
-				> [data-line] {
-					@apply px-4 h-6 bg-transparent flex items-center;
-				}
+			[data-highlighted-line-id="remove"] {
+				background-color: var(--code-line-diff-remove);
+			}
 
-				/* Для выделенных строк */
-				[data-highlighted-line] {
-					background-color: var(--code-line-highlight);
-				}
-
-				[data-highlighted-line-id="add"] {
-					background-color: var(--code-line-diff-add);
-				}
-
-				[data-highlighted-line-id="remove"] {
-					background-color: var(--code-line-diff-remove);
-				}
-
-				/* Для выделенных символов */
-				[data-highlighted-chars] > span {
-					@apply py-[4px];
-				}
-
-				/* Для различий в строках (реализовано выше) */
-				/*
-				.diff {
-					&.add {
-						background-color: var(--code-line-diff-add);
-					}
-					&.remove {
-						background-color: var(--code-line-diff-remove);
-					}
-				}
-				*/
+			[data-highlighted-chars] > span {
+				@apply py-[4px];
 			}
 		}
 	}
-
-	/* Основной стиль для блока pre */
-	pre {
-		@apply bg-[var(--code-bg)] text-[var(--theme-text)] rounded-lg leading-loose m-0;
-		/* @apply bg-[var(--code-bg)] text-[var(--theme-accent)] rounded-lg leading-loose m-0; */
-	}
-
-	/* Стиль для инлайнового кода (rehype pretty code переопределяет стили в tailwind.config.css) */
-	:not(pre) > code {
-		color: var(--code-inline-color);
-	}
 }
 
-/* Fira Code: 连字 + 统一字重 (改 --code-font-weight 即可调粗细) */
+/* Header-bar code controls (left: title or lang, right: compact icon-only copy button) */
+.code-toolbar {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex-shrink: 0;
+	margin-left: auto;
+	font-family: theme("fontFamily.sans");
+}
+
+.code-lang {
+	font-family: theme("fontFamily.mono");
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	color: var(--theme-lighter);
+	user-select: none;
+	line-height: 1;
+}
+
+.copy-code {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.55rem;
+	height: 1.55rem;
+	padding: 0;
+	border-radius: 0.35rem;
+	border: none;
+	background: transparent;
+	color: var(--theme-lighter);
+	cursor: pointer;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.copy-code:hover {
+	color: hsl(var(--theme-accent-base));
+	background-color: var(--theme-color-100);
+}
+
+.copy-code[data-copied="true"] {
+	color: hsl(var(--theme-accent-two));
+}
+
+.copy-code svg {
+	width: 0.9rem;
+	height: 0.9rem;
+	flex-shrink: 0;
+}
+
+/* Fallback style for standalone <pre> outside rehype-pretty-code figures */
+pre:not(figure[data-rehype-pretty-code-figure] pre) {
+	@apply relative rounded-lg leading-loose m-0 overflow-x-auto p-4;
+	background-color: var(--code-bg);
+	border: 1px solid var(--code-border);
+	color: var(--theme-text);
+}
+
+pre:not(figure[data-rehype-pretty-code-figure] pre) .copy-code {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.45rem;
+}
+
+/* Inline code (no background, distinguished by font + accent color) */
+:not(pre) > code {
+	color: var(--code-inline-color);
+}
+
+/* Fira Code: ligatures + uniform weight */
 pre,
 pre code,
 :not(pre) > code {
@@ -345,15 +290,13 @@ pre code,
 	font-weight: var(--code-font-weight);
 }
 
-/* ПЕРЕПРОВЕРИТЬ !!! */
 @layer components {
-	/* Переопределение стилей для <mark> в статье */
 	article mark {
 		@apply bg-transparent;
 	}
 }
 
-/* Rounded images and double-click zoom support for markdown body content */
+/* Rounded images and click-to-zoom support for markdown body content */
 .prose.prose-citrus img {
 	border-radius: 0.85rem;
 	box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
@@ -429,6 +372,7 @@ pre code,
 	overscroll-behavior-x: contain;
 }
 
+/* Image zoom lightbox (theme-aware surface + caption) */
 .image-zoom-overlay {
 	position: fixed;
 	inset: 0;
@@ -437,8 +381,8 @@ pre code,
 	align-items: center;
 	justify-content: center;
 	padding: 1.5rem;
-	background: rgba(2, 6, 23, 0.78);
-	backdrop-filter: blur(4px);
+	background: rgba(2, 6, 23, 0.82);
+	backdrop-filter: blur(6px);
 	opacity: 0;
 	transition: opacity 0.18s ease;
 }
@@ -447,9 +391,18 @@ pre code,
 	opacity: 1;
 }
 
-.image-zoom-overlay img {
+.image-zoom-figure {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin: 0;
 	max-width: min(94vw, 1200px);
-	max-height: 90vh;
+	max-height: 92vh;
+}
+
+.image-zoom-overlay img {
+	max-width: 100%;
+	max-height: 82vh;
 	width: auto;
 	height: auto;
 	border-radius: 0.95rem;
@@ -457,11 +410,21 @@ pre code,
 	cursor: zoom-out;
 	transform: scale(0.98);
 	transition: transform 0.18s ease;
-	background: #fff;
+	background: hsl(var(--theme-bg));
 }
 
 .image-zoom-overlay.is-open img {
 	transform: scale(1);
+}
+
+.image-zoom-caption {
+	margin-top: 0.75rem;
+	max-width: min(90vw, 44rem);
+	color: rgba(241, 245, 249, 0.88);
+	font-size: 0.875rem;
+	line-height: 1.55;
+	text-align: center;
+	text-wrap: pretty;
 }
 
 /* Visible keyboard focus for interactive elements */

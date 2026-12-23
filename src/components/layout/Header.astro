@@ -3,42 +3,32 @@ import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import { siteConfig, menuLinks } from "@/site.config";
 import { Icon } from "astro-icon/components";
+
+const pathname = Astro.url.pathname;
+const isNavActive = (path: string) =>
+	path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path);
+const isSeriesActive = isNavActive("/series/");
 ---
 
 <header
 	id="main-header"
-	class="fixed px-4 md:px-0 left-0 z-20 flex items-center md:relative top-0 h-16 w-full bg-bgColor md:bg-transparent overflow-hidden"
->	
-	<!-- Background 
-			TODO: This approach is not optimal and requires improvements. 
-  			- Too many absolutely positioned elements can affect performance. 
-  		-->	
-	<div class="md:hidden absolute top-0 left-1/2 -ml-[50vw] w-screen min-h-screen pointer-events-none blur-2xl">
-		<div class="absolute top-[-90%] right-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-		<div class="absolute top-[-90%] left-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-		<div class="absolute top-[-85%] right-[25%] w-[55%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-		<div class="absolute top-[-85%] left-[25%] w-[55%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-		<div class="absolute top-[-75%] left-[-25%] w-[65%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-		<div class="absolute top-[-75%] right-[-25%] w-[65%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-		<div class="absolute top-[-85%] left-[-30%] w-[85%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-		<div class="absolute top-[-85%] right-[-30%] w-[85%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#87ADD1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-	</div>
-	
+	class="aurora-mask fixed px-4 md:px-0 left-0 z-20 flex items-center md:relative top-0 h-16 w-full md:bg-transparent md:bg-none md:[mask-image:none] md:[-webkit-mask-image:none]"
+>
 	<div class="w-full justify-between sm:flex-col">
 		<div class="flex items-center gap-x-2">
 			<a
 				aria-label={siteConfig.title}
-				aria-current={Astro.url.pathname === "/" ? "page" : false}
+				aria-current={pathname === "/" ? "page" : undefined}
 				class="group flex h-8 items-center hover:filter-none sm:relative"
 				href="/"
 			>	
-				<strong class="'max-[320px]:hidden' bg-clip-text text-transparent bg-gradient-to-r from-accent-one to-accent-two hidden xs:block z-10 mb-0.5 ms-2 text-2xl group-hover:text-accent-one">
+				<strong class="bg-clip-text text-transparent bg-gradient-to-r from-accent-one to-accent-two hidden xs:block z-10 mb-0.5 ms-2 text-2xl group-hover:text-accent-one">
 					{siteConfig.title}
 				</strong>
 			</a>
 			<nav
 				aria-label="Main menu"
-				class="top-20 text-sm mx-auto ml-4 ml-auto hidden flex-col items-end justify-center gap-x-4 rounded-md bg-bgColor font-medium text-accent-two shadow backdrop-blur group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:flex-row sm:items-center sm:rounded-none sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:flex"
+				class="top-20 text-sm mx-auto ml-4 ml-auto hidden flex-col items-end justify-center gap-x-2 rounded-md bg-bgColor font-medium text-accent-two shadow backdrop-blur group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:flex-row sm:items-center sm:rounded-none sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:flex"
 				id="main-navigation-menu"
 			>	
 				<!--				
@@ -68,20 +58,34 @@ import { Icon } from "astro-icon/components";
 
 				<!-- Ссылки меню -->
 				{
-					menuLinks.map((link) => (
-						<a
-							aria-current={Astro.url.pathname === link.path ? "page" : false}
-							class="underline-offset-2 hover:underline"
-							data-astro-prefetch
-							href={link.path}
-						>
-							{link.title}
-						</a>
-					))
+					menuLinks.map((link) => {
+						const active = isNavActive(link.path);
+						return (
+							<a
+								aria-current={active ? "page" : undefined}
+								class:list={[
+									"rounded-md px-2 py-1 transition-colors underline-offset-4 hover:underline",
+									active
+										? "bg-accent-base/10 text-accent-base font-semibold"
+										: "hover:text-accent-base",
+								]}
+								data-astro-prefetch
+								href={link.path}
+							>
+								{link.title}
+							</a>
+						);
+					})
 				}
 				
 				<a
-					class="flex h-8 items-center rounded-lg bg-accent-base/5 px-4 text-accent-base underline-offset-2 hover:bg-accent-base/10"
+					aria-current={isSeriesActive ? "page" : undefined}
+					class:list={[
+						"ms-1 flex h-8 items-center rounded-lg px-4 text-accent-base transition-colors underline-offset-2",
+						isSeriesActive
+							? "bg-accent-base/15 font-semibold ring-1 ring-accent-base/30"
+							: "bg-accent-base/5 hover:bg-accent-base/10",
+					]}
 					data-astro-prefetch
 					href="/series/"
 				>
@@ -205,27 +209,8 @@ import { Icon } from "astro-icon/components";
 <div id="drawer" class="fixed inset-0 z-10 hidden" aria-hidden="true">
 	<div
 		id="drawer-body"
-		class="absolute inset-0 -translate-y-full transform bg-bgColor transition-all duration-300 ease-in-out"
+		class="absolute inset-0 -translate-y-full transform bg-bgColor/95 backdrop-blur-md transition-all duration-300 ease-in-out"
 	>
-		<!-- Background 
-			TODO: This approach is not optimal and requires improvements. 
-  			- Too many absolutely positioned elements can affect performance. 
-  		-->		
-		<div class="fixed top-0 left-1/2 -ml-[50vw] w-screen pointer-events-none min-h-screen overflow-x-hidden overflow-y-visible blur-2xl">
-				<!--
-				<div class="fixed blur-xl top-0 left-0 w-full h-16 md:h-20 bg-gradient-to-b from-[#A3C6E1] via-[#87ADD1] to-transparent opacity-10 dark:opacity-5"></div>
-				-->
-				<div class="absolute top-[-90%] right-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-				<div class="absolute top-[-90%] left-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-				<div class="absolute top-[-85%] right-[25%] w-[55%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-				<div class="absolute top-[-85%] left-[25%] w-[55%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-				<div class="absolute top-[-75%] left-[-25%] w-[65%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-				<div class="absolute top-[-75%] right-[-25%] w-[65%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-				<div class="absolute top-[-85%] left-[-30%] w-[85%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-				<div class="absolute top-[-85%] right-[-30%] w-[85%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#87ADD1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-		
-		</div>	
-		
 		<nav
 			aria-label="Mobile navigation menu"
 			class="text-lg absolute inset-0 flex flex-col items-center justify-center gap-y-4 text-center font-medium text-accent-two"
@@ -233,19 +218,33 @@ import { Icon } from "astro-icon/components";
 		>
 			<!-- Ссылки меню -->
 			{
-				menuLinks.map((link) => (
-					<a
-						aria-current={Astro.url.pathname === link.path ? "page" : false}
-						class="underline-offset-2 hover:underline"
-						data-astro-prefetch
-						href={link.path}
-					>
-						{link.title}
-					</a>
-				))
+				menuLinks.map((link) => {
+					const active = isNavActive(link.path);
+					return (
+						<a
+							aria-current={active ? "page" : undefined}
+							class:list={[
+								"rounded-md px-3 py-1 transition-colors underline-offset-4 hover:underline",
+								active
+									? "bg-accent-base/10 text-accent-base font-semibold"
+									: "hover:text-accent-base",
+							]}
+							data-astro-prefetch
+							href={link.path}
+						>
+							{link.title}
+						</a>
+					);
+				})
 			}
 			<a
-				class="flex h-8 items-center rounded-lg bg-accent-base/5 px-4 text-accent-base underline-offset-2 hover:bg-accent-base/10"
+				aria-current={isSeriesActive ? "page" : undefined}
+				class:list={[
+					"flex h-9 items-center rounded-lg px-4 text-accent-base transition-colors underline-offset-2",
+					isSeriesActive
+						? "bg-accent-base/15 font-semibold ring-1 ring-accent-base/30"
+						: "bg-accent-base/5 hover:bg-accent-base/10",
+				]}
 				data-astro-prefetch
 				href="/series/"
 			>

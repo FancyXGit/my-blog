@@ -1,29 +1,54 @@
+---
+import { DEFAULT_PALETTE, THEME_PALETTES } from "@/theme.config";
+
+const paletteFallbacks = Object.fromEntries(
+	Object.entries(THEME_PALETTES).map(([id, palette]) => [id, palette.themeColor]),
+);
+---
+
 {/* Inlined to avoid FOUC. This is a parser blocking script. */}
-<script is:inline>
+<script is:inline define:vars={{ defaultPalette: DEFAULT_PALETTE, paletteFallbacks }}>
 	const lightModePref = window.matchMedia("(prefers-color-scheme: light)");
 
-	function getUserPref() {
+	function getUserThemePref() {
 		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("theme");
-		return storedTheme || (lightModePref.matches ? "light" : "dark");
+		return storedTheme === "light" || storedTheme === "dark"
+			? storedTheme
+			: lightModePref.matches
+				? "light"
+				: "dark";
 	}
 
-	// Fallbacks matching --theme-bg in src/styles/global.css, used before the
-	// stylesheet has resolved (this script now runs from <head>).
-	const FALLBACK_THEME_COLORS = {
-		light: "hsl(210deg 4% 96%)",
-		dark: "hsl(200deg 53% 15%)",
-	};
+	function getUserPalettePref() {
+		const storedPalette = typeof localStorage !== "undefined" && localStorage.getItem("palette");
+		return storedPalette && storedPalette in paletteFallbacks ? storedPalette : defaultPalette;
+	}
 
-	function updateThemeColor(theme) {
+	function updateThemeColor(theme, palette) {
 		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
 		if (!colorThemeMetaTag) return;
 		const bgColor = getComputedStyle(document.documentElement)
 			.getPropertyValue("--theme-bg")
 			.trim();
-		colorThemeMetaTag.setAttribute(
-			"content",
-			bgColor ? `hsl(${bgColor})` : FALLBACK_THEME_COLORS[theme],
-		);
+		const fallback =
+			(paletteFallbacks[palette] && paletteFallbacks[palette][theme]) ||
+			paletteFallbacks[defaultPalette][theme];
+		colorThemeMetaTag.setAttribute("content", bgColor ? `hsl(${bgColor})` : fallback);
+	}
+
+	function setPalette(newPalette, persist = true) {
+		if (!(newPalette in paletteFallbacks)) {
+			return console.warn(`Invalid palette value '${newPalette}' received.`);
+		}
+
+		const root = document.documentElement;
+		if (newPalette !== root.getAttribute("data-palette")) {
+			root.setAttribute("data-palette", newPalette);
+		}
+		if (persist && typeof localStorage !== "undefined") {
+			localStorage.setItem("palette", newPalette);
+		}
+		updateThemeColor(getUserThemePref(), newPalette);
 	}
 
 	function setTheme(newTheme) {
@@ -34,34 +59,43 @@
 		}
 
 		const root = document.documentElement;
+		const palette = root.getAttribute("data-palette") || getUserPalettePref();
 
-		// root already set to newTheme, exit early
 		if (newTheme === root.getAttribute("data-theme")) {
-			updateThemeColor(newTheme);
+			updateThemeColor(newTheme, palette);
 			return;
 		}
 
 		root.setAttribute("data-theme", newTheme);
-		updateThemeColor(newTheme);
+		updateThemeColor(newTheme, palette);
 		if (typeof localStorage !== "undefined") {
 			localStorage.setItem("theme", newTheme);
 		}
 	}
 
-	// initial setup
-	setTheme(getUserPref());
+	// Initial setup (before first paint)
+	setPalette(getUserPalettePref(), false);
+	setTheme(getUserThemePref());
 
 	// Re-read the CSS variable once the stylesheet is available.
-	document.addEventListener("DOMContentLoaded", () => updateThemeColor(getUserPref()));
+	document.addEventListener("DOMContentLoaded", () =>
+		updateThemeColor(getUserThemePref(), getUserPalettePref()),
+	);
 
-	// View Transitions hook to restore theme
-	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
+	// View Transitions hook to restore theme & palette
+	document.addEventListener("astro:after-swap", () => {
+		setPalette(getUserPalettePref(), false);
+		setTheme(getUserThemePref());
+	});
 
-	// listen for theme-change custom event, fired in src/components/ThemeToggle.astro
+	// Listen for theme-change / palette-change custom events
 	document.addEventListener("theme-change", (e) => {
 		setTheme(e.detail.theme);
 	});
+	document.addEventListener("palette-change", (e) => {
+		setPalette(e.detail.palette, true);
+	});
 
-	// listen for prefers-color-scheme change.
+	// Listen for prefers-color-scheme change.
 	lightModePref.addEventListener("change", (e) => setTheme(e.matches ? "light" : "dark"));
 </script>

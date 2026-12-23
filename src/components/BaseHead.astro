@@ -2,7 +2,10 @@
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
 import ThemeProvider from "@/components/ThemeProvider.astro";
 import { canonicalOrigin, siteConfig } from "@/site.config";
+import { DEFAULT_PALETTE, THEME_PALETTES } from "@/theme.config";
 import type { SiteMeta } from "@/types";
+import "@/styles/tokens.css";
+import "@/styles/themes/mist.css";
 import "@/styles/global.css";
 
 type Props = SiteMeta;
@@ -46,7 +49,7 @@ const socialImageAlt = ogImage ? title : `${siteConfig.title} — social card`;
 <meta content={siteConfig.author} name="author" />
 
 {/* Theme Colour: static fallback, refined by ThemeProvider before first paint */}
-<meta content="hsl(210deg 4% 96%)" name="theme-color" />
+<meta content={THEME_PALETTES[DEFAULT_PALETTE].themeColor.light} name="theme-color" />
 <ThemeProvider />
 
 {/* Open Graph / Facebook */}

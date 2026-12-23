@@ -17,22 +17,7 @@ const { headings } = await render(series);
 ---
 
 <BaseLayout meta={{ description, title }}>
-	<div class="fixed left-0 top-0 z-10 flex h-16 md:h-20 w-full bg-bgColor overflow-hidden">
-		<!-- Background 
-			TODO: This approach is not optimal and requires improvements. 
-  			- Too many absolutely positioned elements can affect performance. 
-  		-->	
-		<div class="absolute top-0 left-1/2 -ml-[50vw] w-screen min-h-screen pointer-events-none blur-2xl">
-			<div class="absolute top-[-90%] right-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-90%] left-[25%] w-[75%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] right-[25%] w-[55%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] left-[25%] w-[55%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-40 dark:opacity-5"></div>
-			<div class="absolute top-[-75%] left-[-25%] w-[65%] h-full bg-gradient-to-b from-[#B79CE0] via-[#A3C6E1] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-			<div class="absolute top-[-75%] right-[-25%] w-[65%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#B79CE0] to-transparent rounded-full opacity-30 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] left-[-30%] w-[85%] h-full bg-gradient-to-b from-[#87ADD1] via-[#A3C6E1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-			<div class="absolute top-[-85%] right-[-30%] w-[85%] h-full bg-gradient-to-b from-[#A3C6E1] via-[#87ADD1] to-transparent rounded-full opacity-60 dark:opacity-5"></div>
-		</div>
-	</div>
+	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 flex h-20 md:h-24 w-full"></div>
 
 	<!-- SeriesPanel вставляется в именованный слот "sidebar" -->
 	{series.id && (<SeriesPanel slot="sidebar" seriesId={series.id} />)}
@@ -67,7 +52,7 @@ const { headings } = await render(series);
 
 	<div class="mt-6 flex sm:grid-cols-[auto_1fr] md:items-start gap-x-8">
 		<article class="grid min-w-0 flex-grow grid-cols-1 break-words pt-4" data-pagefind-body>
-			<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none">
+			<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
 				<slot />
 			</div>
 		</article>
@@ -109,7 +94,7 @@ const { headings } = await render(series);
 	<!-- Кнопка серий для мобильных экранов -->
 	<mobile-button
 		id="toggle-panel-mobile"
-		class="size-12 flex items-center justify-center block sm:hidden fixed bottom-4 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-bg-accent-base/90"
+		class="size-12 flex items-center justify-center block sm:hidden fixed bottom-4 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-accent-base/90"
 		aria-label="Toggle Series Panel"
 	>
 		<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-light hover:text-accent-base/90">
@@ -132,152 +117,95 @@ const { headings } = await render(series);
 </BaseLayout>
 
 <script>
-	const ANIMATION_DURATION = 300;
-	// Получаем элементы кнопок и панели
-	const togglePanelBtn = document.getElementById("toggle-panel");
-	const closePanelBtn = document.getElementById("close-panel");
 	const seriesPanel = document.getElementById("series-panel");
-	const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
+	if (seriesPanel) {
+		const ANIMATION_DURATION = 300;
+		const togglePanelBtn = document.getElementById("toggle-panel");
+		const closePanelBtn = document.getElementById("close-panel");
+		const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
 
-	// Убедимся, что seriesPanel существует
-	if (!seriesPanel) {
-		console.error("Элемент series-panel не найден");
-		throw new Error("series-panel is required");
-	}
+		const isPanelVisible = () => {
+			const isScreenLg = window.matchMedia("(min-width: 1024px)").matches;
+			return (
+				(isScreenLg && seriesPanel.classList.contains("lg:block")) ||
+				(!isScreenLg && !seriesPanel.classList.contains("hidden"))
+			);
+		};
 
-	// Функция для проверки, видима ли панель
-	const isPanelVisible = () => {
-		const isScreenLg = window.matchMedia("(min-width: 1024px)").matches; // Большие экраны
-		return (
-			(isScreenLg && seriesPanel.classList.contains("lg:block")) ||
-			(!isScreenLg && !seriesPanel.classList.contains("hidden"))
-		);
-	};
+		const hidePanel = () => {
+			seriesPanel.classList.add("opacity-0", "-translate-x-full");
+			setTimeout(() => {
+				seriesPanel.classList.remove("block", "lg:block");
+				seriesPanel.classList.add("hidden");
+			}, ANIMATION_DURATION);
+		};
 
-	// Функция для скрытия панели
-	const hidePanel = () => {
-		seriesPanel.classList.add("opacity-0", "-translate-x-full");
-		setTimeout(() => {
-			seriesPanel.classList.remove("block", "lg:block");
-			seriesPanel.classList.add("hidden");
-		}, ANIMATION_DURATION);
-	};
+		const showPanel = () => {
+			seriesPanel.classList.remove("hidden");
+			seriesPanel.classList.add("block", "lg:block");
+			setTimeout(() => {
+				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
+			}, 10);
+		};
 
-	// Функция для показа панели
-	const showPanel = () => {
-		seriesPanel.classList.remove("hidden");
-		seriesPanel.classList.add("block", "lg:block");
-		setTimeout(() => {
-			seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-		}, 10);
-	};
+		const togglePanel = () => {
+			if (isPanelVisible()) {
+				hidePanel();
+			} else {
+				showPanel();
+			}
+		};
 
-	// Общий обработчик для обеих кнопок
-	const togglePanel = () => {
-		if (isPanelVisible()) {
-			hidePanel(); // Если видима, скрываем
-		} else {
-			showPanel(); // Если скрыта, показываем
-		}
-	};
-
-	// Обработчики событий для обеих кнопок
-	if (togglePanelBtn) {
-		togglePanelBtn.addEventListener("click", togglePanel);
-	} else {
-		console.error("Элемент toggle-panel не найден");
-	}
-
-	if (togglePanelMobileBtn) {
-		togglePanelMobileBtn.addEventListener("click", togglePanel);
-	} else {
-		console.error("Элемент toggle-panel-mobile не найден");
-	}
-
-	if (closePanelBtn) {
-		closePanelBtn.addEventListener("click", hidePanel);
-	} else {
-		console.error("Элемент close-panel не найден");
+		togglePanelBtn?.addEventListener("click", togglePanel);
+		togglePanelMobileBtn?.addEventListener("click", togglePanel);
+		closePanelBtn?.addEventListener("click", hidePanel);
 	}
 </script>
 
 <script>
-	// Получаем элементы кнопок и панели
-	const toggleTocBtn = document.getElementById('toggle-toc');
-	const closeTocBtn = document.getElementById('close-toc');
-	const tocPanel = document.getElementById('toc-panel');
-	const toggleTocMobileBtn = document.getElementById("toggle-toc-mobile");
+	const tocPanel = document.getElementById("toc-panel");
+	if (tocPanel) {
+		const toggleTocBtn = document.getElementById("toggle-toc");
+		const closeTocBtn = document.getElementById("close-toc");
+		const toggleTocMobileBtn = document.getElementById("toggle-toc-mobile");
 
-	// Проверяем наличие панели (обязательно для работы)
-	if (!tocPanel) {
-		console.error('Элемент toc-panel не найден');
-		throw new Error('toc-panel is required');
-	}
+		const isTocVisible = () => {
+			const isScreenMd = window.matchMedia("(min-width: 768px)").matches;
+			return (
+				(isScreenMd && tocPanel.classList.contains("md:block")) ||
+				(!isScreenMd && !tocPanel.classList.contains("hidden"))
+			);
+		};
 
-	// Функция для проверки, видима ли таблица контента
-	const isTocVisible = () => {
-		const isScreenMd = window.matchMedia("(min-width: 768px)").matches;
-		return (
-			(isScreenMd && tocPanel.classList.contains("md:block")) ||
-			(!isScreenMd && !tocPanel.classList.contains("hidden"))
-		);
-	};
+		const hideToc = () => {
+			tocPanel.classList.add("hidden");
+			tocPanel.classList.remove("md:block");
+		};
 
-	// Функция для скрытия панели
-	const hideToc = () => {
-		tocPanel.classList.add('hidden');
-		tocPanel.classList.remove('md:block');
-	};
+		const showToc = () => {
+			tocPanel.classList.remove("hidden");
+			tocPanel.classList.add("md:block");
+		};
 
-	// Функция для показа панели
-	const showToc = () => {
-		tocPanel.classList.remove('hidden');
-		tocPanel.classList.add('md:block');
-	};
+		const toggleToc = () => {
+			if (isTocVisible()) {
+				hideToc();
+			} else {
+				showToc();
+			}
+		};
 
-	// Общий обработчик для обеих кнопок
-	const toggleToc = () => {
-		if (isTocVisible()) {
-			hideToc(); // Если видима, скрываем
-		} else {
-			showToc(); // Если скрыта, показываем
-		}
-	};
-	
-	// Добавляем обработчик для кнопки переключения
-	if (toggleTocBtn) {
-		toggleTocBtn.addEventListener("click", toggleToc);
-	} else {
-		console.error('Элемент toggle-toc не найден');
-	}
-
-	// Добавляем обработчик для кнопки переключения
-	if (toggleTocMobileBtn) {
-		toggleTocMobileBtn.addEventListener("click", toggleToc);
-	} else {
-		console.error('Элемент toggle-toc-mobile не найден');
-	}
-
-	// Добавляем обработчик для кнопки закрытия
-	if (closeTocBtn) {
-		closeTocBtn.addEventListener('click', hideToc);
-	} else {
-		console.error('Элемент close-toc не найден');
+		toggleTocBtn?.addEventListener("click", toggleToc);
+		toggleTocMobileBtn?.addEventListener("click", toggleToc);
+		closeTocBtn?.addEventListener("click", hideToc);
 	}
 </script>
 
 <script>
-  // Ждем загрузки контента
-  document.addEventListener("DOMContentLoaded", () => {
-    const buttonsPanel = document.getElementById("buttons-panel");
-    
-    if (buttonsPanel) {
-      buttonsPanel.classList.add("fixed");
-      console.log("Класс 'fixed' добавлен к элементу buttons-panel.");
-    } else {
-      console.error("Элемент с ID 'buttons-panel' не найден.");
-    }
-  });
+	document.addEventListener("DOMContentLoaded", () => {
+		const buttonsPanel = document.getElementById("buttons-panel");
+		buttonsPanel?.classList.add("fixed");
+	});
 </script>
 
 <script>
