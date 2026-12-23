@@ -9,6 +9,7 @@ import WebMentions from "@/components/blog/webmentions/index.astro";
 import Giscus from "@/components/blog/Giscus.astro";
 import BaseLayout from "./Base.astro";
 import SeriesPanel from "@/components/SeriesPanel.astro";
+import SeriesNav from "@/components/blog/SeriesNav.astro";
 import { Icon } from "astro-icon/components";
 import { isCN } from "@/utils/site";
 
@@ -21,72 +22,47 @@ const { ogImage, title, description, updatedDate, publishDate, seriesId } = post
 
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
 const { headings } = await render(post);
+const hasToc = headings.length > 0;
 ---
 
-<BaseLayout meta={{ articleDate, description, ogImage, title }} stickyControls>
+<BaseLayout meta={{ articleDate, description, ogImage, title }} layout="reading" stickyControls>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
- 	
-	<!-- NEEDS IMPROVEMENT!!! -->
-	<!-- Menu button instead of the main menu -->
-	<!--
-	<div class="left-0 right-0 top-0 z-30 ml-auto h-0 w-fit px-2 md:absolute">
-		<div class="fixed top-0 -ml-[4rem] flex space-x-2 bg-bgColor pt-8">
-	-->
-			<!-- Button background -->
-			<!--
-			<div class="fixed top-0 h-20 right-[0%] w-[50%] bg-gradient-to-l from-[#A3C6E1] via-[#B79CE0] to-transparent  opacity-40 dark:opacity-10">
-			</div>
-			-->
 
-			<!--
-			 <button
-				aria-expanded="false"
-				aria-haspopup="menu"
-				aria-label="Open main menu"
-				class="hidden md:flex group text-sm relative h-8 w-16 font-medium items-center justify-center px-4 rounded-lg bg-accent-base/5 text-accent-base hover:bg-accent-base/10"
-				id="toggle-navigation-menu"
-				type="button"
-			>
-				Menu
-			</button>
-			-->
-	<!--	
+	<div
+		class:list={[
+			"block",
+			hasToc
+				? "lg:grid lg:grid-cols-[minmax(0,740px)_216px] lg:items-start lg:justify-center lg:gap-x-8 xl:grid-cols-[220px_minmax(0,740px)_220px] xl:gap-x-6 min-[1440px]:grid-cols-[236px_minmax(0,760px)_236px] min-[1440px]:gap-x-8 2xl:grid-cols-[248px_minmax(0,760px)_248px] 2xl:gap-x-10"
+				: "xl:grid xl:grid-cols-[220px_minmax(0,740px)_220px] xl:items-start xl:justify-center xl:gap-x-6 min-[1440px]:grid-cols-[236px_minmax(0,760px)_236px] min-[1440px]:gap-x-8 2xl:grid-cols-[248px_minmax(0,760px)_248px] 2xl:gap-x-10",
+		]}
+	>
+		{seriesId ? <SeriesPanel seriesId={seriesId} /> : <div class="hidden xl:block" aria-hidden="true" />}
+
+		<div class="mx-auto w-full min-w-0 max-w-[740px] lg:mx-0 lg:max-w-none">
+			<Masthead content={post} />
+
+			<article class="mt-6 grid min-w-0 grid-cols-1 break-words pt-2" data-pagefind-body>
+				<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
+					<slot />
+				</div>
+				{seriesId && <SeriesNav seriesId={seriesId} currentPostId={post.id} />}
+				{!isCN && <MobilePostLike />}
+				<WebMentions />
+				{!isCN && <Giscus />}
+			</article>
 		</div>
-	</div>
-	-->
 
-	<!-- SeriesPanel is inserted into the named slot "sidebar" -->
-	{seriesId && (<SeriesPanel slot="sidebar" seriesId={seriesId} />)}
-
-	<Masthead content={post} />
-	
-	<div class="mt-6 flex sm:grid-cols-[auto_1fr] md:items-start gap-x-8">
-		<article class="grid min-w-0 flex-grow grid-cols-1 break-words pt-4" data-pagefind-body>
-			<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
-				<slot />
-			</div>
-			{!isCN && <MobilePostLike />}
-			<WebMentions />
-			{!isCN && <Giscus />}
-		</article>
-		{!!headings.length && (
-			<aside 
-				id="toc-panel" 
-				class="md:sticky md:top-20 z-10 hidden md:w-[14rem] md:min-w-[14rem] md:rounded-lg md:block"
-			>
-				<TOC headings={headings} />
-			</aside>
-		)}
+		{hasToc ? <TOC headings={headings} /> : <div class="hidden xl:block" aria-hidden="true" />}
 	</div>
 
-	<div class="left-0 right-12 z-50 ml-auto w-fit md:absolute">
+	<div class="pointer-events-none fixed bottom-8 right-5 z-40 hidden flex-col items-center gap-3 md:flex xl:right-[max(1.5rem,calc(50%-42.5rem))]">
 		{!isCN && <LikeButton />}
 		<button
 			id="to-top-button"
-			class="fixed bottom-14 hidden h-12 w-12 translate-y-28 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100 md:flex"
+			class="relative flex h-12 w-12 translate-y-6 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
 			aria-label="Back to Top"
 			data-show="false"
-		>	
+		>
 			<span class="absolute inset-0 rounded-full bg-special-lighter flex items-center justify-center" aria-hidden="true">
 				<svg
 					class="h-6 w-6"
@@ -103,212 +79,38 @@ const { headings } = await render(post);
 		</button>
 	</div>
 
-	<!-- Series button for mobile screens -->
-	{seriesId && (
-		<mobile-button
-			id="toggle-panel-mobile"
-			class="fixed bottom-4 right-4 z-40 flex size-12 items-center justify-center rounded-lg border border-special-lighter bg-bgColor text-accent-base shadow-[0px_10px_25px_rgba(0,0,0,0.15)] transition-colors hover:text-accent-base/90 md:hidden"
-			aria-label="Toggle Series Panel"
-		>
-			<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-lighter hover:text-accent-base/90">
-				<Icon class="size-7" name="solar:notes-bold"/>
-			</span>
-		</mobile-button>
+	{(seriesId || hasToc) && (
+		<div class="fixed bottom-5 right-4 z-30 flex flex-col gap-2 md:hidden">
+			{hasToc && (
+				<button
+					id="toggle-toc-mobile"
+					type="button"
+					aria-label="Toggle Table of Contents"
+					aria-controls="toc-panel"
+					aria-expanded="false"
+					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
+				>
+					<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
+				</button>
+			)}
+			{seriesId && (
+				<button
+					id="toggle-panel-mobile"
+					type="button"
+					aria-label="Toggle Series Panel"
+					aria-controls="series-panel"
+					aria-expanded="false"
+					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
+				>
+					<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
+				</button>
+			)}
+		</div>
 	)}
-
-	<!-- NEEDS IMPROVEMENT!!! -->
-	<!-- Table of Contents button for mobile screens -->
-	<!--
-	{!!headings.length && (
-		<mobile-button
-			id="toggle-toc-mobile"
-			class="size-12 flex items-center justify-center block sm:hidden fixed bottom-20 shadow-[0px_10px_25px_rgba(0,0,0,0.15)] border border-special-lighter right-4 z-50 rounded-lg bg-bgColor text-accent-base hover:text-accent-base/90"
-			aria-label="Toggle TOC Panel"
-		>
-			<span class="absolute inset-0 rounded-lg flex items-center justify-center bg-special-light hover:text-accent-base/90">
-				<Icon class="size-8" name="solar:clipboard-list-bold"/>
-			</span>
-		</mobile-button>
-	)}
-	-->
 </BaseLayout>
 
 <script>
-	// Series panel only exists on posts that belong to a series.
-	const seriesPanel = document.getElementById("series-panel");
-	if (seriesPanel) {
-		const ANIMATION_DURATION = 300;
-		const togglePanelBtn = document.getElementById("toggle-panel");
-		const closePanelBtn = document.getElementById("close-panel");
-		const togglePanelMobileBtn = document.getElementById("toggle-panel-mobile");
-		const seriesBackdrop = document.getElementById("series-backdrop");
-		const lgQuery = window.matchMedia("(min-width: 1024px)");
-		let hideTimer: number | undefined;
+	import { initReadingPanels } from "@/scripts/reading-panels";
 
-		const isPanelVisible = () => {
-			return (
-				(lgQuery.matches && seriesPanel.classList.contains("lg:block")) ||
-				(!lgQuery.matches && !seriesPanel.classList.contains("hidden"))
-			);
-		};
-
-		const hidePanel = () => {
-			if (!isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-
-			seriesPanel.classList.remove("lg:transform-none", "lg:opacity-100");
-			seriesPanel.classList.add("opacity-0", "-translate-x-full");
-			seriesBackdrop?.classList.remove("opacity-100");
-			seriesBackdrop?.classList.add("opacity-0");
-			document.body.classList.remove("overflow-hidden");
-
-			hideTimer = window.setTimeout(() => {
-				seriesPanel.classList.remove("block", "lg:block");
-				seriesPanel.classList.add("hidden");
-				seriesBackdrop?.classList.add("hidden");
-			}, ANIMATION_DURATION);
-		};
-
-		const showPanel = () => {
-			if (isPanelVisible()) return;
-			window.clearTimeout(hideTimer);
-			if (!lgQuery.matches) {
-				document.dispatchEvent(new CustomEvent("series-panel-open"));
-				document.body.classList.add("overflow-hidden");
-				seriesBackdrop?.classList.remove("hidden");
-			}
-
-			seriesPanel.classList.remove("hidden");
-			seriesPanel.classList.add("block", "lg:block", "opacity-0", "-translate-x-full");
-			requestAnimationFrame(() => {
-				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-				seriesPanel.classList.add("lg:transform-none", "lg:opacity-100");
-				if (!lgQuery.matches) {
-					seriesBackdrop?.classList.remove("opacity-0");
-					seriesBackdrop?.classList.add("opacity-100");
-				}
-			});
-		};
-
-		const togglePanel = () => {
-			if (isPanelVisible()) {
-				hidePanel();
-			} else {
-				showPanel();
-			}
-		};
-
-		togglePanelBtn?.addEventListener("click", togglePanel);
-		togglePanelMobileBtn?.addEventListener("click", togglePanel);
-		closePanelBtn?.addEventListener("click", hidePanel);
-		seriesBackdrop?.addEventListener("click", hidePanel);
-		document.addEventListener("mobile-drawer-open", () => {
-			if (!lgQuery.matches) hidePanel();
-		});
-		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && !lgQuery.matches) hidePanel();
-		});
-	}
+	initReadingPanels();
 </script>
-
-<script>
-	// TOC panel only exists on posts that have headings.
-	const tocPanel = document.getElementById("toc-panel");
-	if (tocPanel) {
-		const toggleTocBtn = document.getElementById("toggle-toc");
-		const closeTocBtn = document.getElementById("close-toc");
-		const toggleTocMobileBtn = document.getElementById("toggle-toc-mobile");
-
-		// Function to check if the table of contents is visible
-		const isTocVisible = () => {
-			const isScreenMd = window.matchMedia("(min-width: 768px)").matches;
-			return (
-				(isScreenMd && tocPanel.classList.contains("md:block")) ||
-				(!isScreenMd && !tocPanel.classList.contains("hidden"))
-			);
-		};
-
-		// Function to hide the panel
-		const hideToc = () => {
-			tocPanel.classList.add("hidden");
-			tocPanel.classList.remove("md:block");
-		};
-
-		// Function to show the panel
-		const showToc = () => {
-			tocPanel.classList.remove("hidden");
-			tocPanel.classList.add("md:block");
-		};
-
-		// Common event handler for both buttons
-		const toggleToc = () => {
-			if (isTocVisible()) {
-				hideToc(); // If visible, hide it
-			} else {
-				showToc(); // If hidden, show it
-			}
-		};
-
-		toggleTocBtn?.addEventListener("click", toggleToc);
-		toggleTocMobileBtn?.addEventListener("click", toggleToc);
-		closeTocBtn?.addEventListener("click", hideToc);
-	}
-</script>
-
-<!-- Scroll to top button -->
-<script>
-	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement;
-	const likeBtn = document.getElementById("like-button") as HTMLButtonElement | null;
-
-	// Show the buttons once the page has been scrolled past the header zone.
-	const SHOW_AFTER_SCROLL = 240;
-
-	function updateScrollButtons() {
-		const show = window.scrollY > SHOW_AFTER_SCROLL;
-		scrollBtn.dataset.show = String(show);
-		if (likeBtn) {
-			likeBtn.dataset.show = String(show);
-		}
-	}
-
-	scrollBtn.addEventListener("click", () => {
-		const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-			? "auto"
-			: "smooth";
-		document.documentElement.scrollTo({ behavior, top: 0 });
-	});
-
-	updateScrollButtons();
-	window.addEventListener("scroll", updateScrollButtons, { passive: true });
-</script>
-
-<!-- REQUIRES IMPROVEMENT!!! -->
-<!-- Menu button instead of the main menu -->
-<!--
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const menuButton = document.getElementById("toggle-navigation-menu");
-		const navigationMenu = document.getElementById("menu");
-
-		if (!menuButton || !navigationMenu) {
-			console.error("Menu button or navigation menu is missing in the DOM.");
-			return;
-		}
-
-		menuButton.addEventListener("click", () => {
-			const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-
-			if (isOpen) {
-				// Close the menu
-				navigationMenu.classList.add("hidden");
-			} else {
-				// Open the menu
-				navigationMenu.classList.remove("hidden");
-			}
-
-			// Update the button state
-			menuButton.setAttribute("aria-expanded", (!isOpen).toString());
-		});
-	});
-</script>
--->

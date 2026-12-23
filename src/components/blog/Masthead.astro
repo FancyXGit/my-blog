@@ -2,7 +2,6 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { Icon } from "astro-icon/components";
-import Badge from '@/components/Badge.astro';
 import PostMetaStats from "@/components/blog/PostMetaStats.astro";
 import { assetUrl } from "@/utils/asset";
 import { isCN } from "@/utils/site";
@@ -33,39 +32,49 @@ const postSeries = content.data.seriesId
             return null;
           })
     : null;
+const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length;
 ---
 
-<div class="md:sticky md:top-8 md:z-10 flex items-end">
+<div
+	class:list={[
+		"flex items-center gap-2 md:sticky md:top-8 md:z-20",
+		hasToc ? "md:pr-28 lg:pr-0 xl:pr-28" : "md:pr-28",
+	]}
+>
 	{
 		postSeries ? (
 			<button
 				id="toggle-panel"
-				class="hidden md:flex mr-2 h-8 w-8 items-center bg-accent-base/10 flex-shrink-0 justify-center rounded-lg text-accent-base hover:brightness-110"
+				class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
 				aria-label="Toggle Series Panel"
 				aria-controls="series-panel"
+				aria-expanded="false"
+				title="展开 / 收起系列目录"
+				type="button"
 			>
-				{/*
-				<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="hugeicons:sidebar-left" />
-				*/}
-				<Icon aria-hidden="true" class="flex-shrink-0 h-6 w-6" focusable="false" name="solar:notes-bold" />
+				<Icon aria-hidden="true" class="h-5 w-5 flex-shrink-0" focusable="false" name="solar:notes-bold" />
 			</button>
 		) : null 
 	}
 
 	{
-		!!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length && (
+		hasToc && (
 			<button
 				id="toggle-toc"
-				class="hidden md:flex h-8 w-8 items-center flex-shrink-0 bg-accent-base/10 justify-center rounded-lg text-accent-base hover:brightness-110"
+				class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
 				aria-label="Table of Contents"
-			>	
-				<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="solar:clipboard-list-bold" />
+				aria-controls="toc-panel"
+				aria-expanded="false"
+				title="展开 / 收起文章目录"
+				type="button"
+			>
+				<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="solar:clipboard-list-bold" />
 			</button>
 		)
 	}
 
-	<h1 
-		class="title ml-2 md:sticky md:top-4 md:z-20 line-clamp-none md:line-clamp-1 md:max-w-[calc(100%-10rem)]"
+	<h1
+		class="title min-w-0 line-clamp-none md:line-clamp-1"
 		title={content.data.title}
 		data-pagefind-body
 	>
@@ -73,7 +82,7 @@ const postSeries = content.data.seriesId
 	</h1>
 </div>
 
-<div class="flex flex-wrap items-center gap-y-1 text-lighter text-sm mt-[1.0625rem] mx-2 mb-2">
+<div class="mb-3 mt-4 flex flex-wrap items-center gap-y-1 text-sm text-lighter">
 	<span class="flex items-center h-[1.75rem]">
 		<Icon aria-hidden="true" class="flex items-center h-4 w-4 me-1" focusable="false" name="hugeicons:calendar-03" />
 		<FormattedDate date={content.data.publishDate} dateTimeOptions={dateTimeOptions} class="flex flex-shrink-0" />
@@ -95,12 +104,12 @@ const postSeries = content.data.seriesId
 	{!isCN && <PostMetaStats />}
 </div>
 
-{content.data.draft ? <span class="text-base text-red-500 ml-2">(Draft)</span> : null}
+{content.data.draft ? <span class="text-base text-red-500">(Draft)</span> : null}
 
 {
 	content.data.coverImage && (
-		<div class="mb-4 mt-2 overflow-hidden rounded-lg">
-			<div class="aspect-[16/9] w-full">
+		<div class="mb-5 mt-2 overflow-hidden rounded-xl border border-color-150/60">
+			<div class="aspect-[16/9] max-h-[430px] w-full">
 				<img
 					alt={content.data.coverImage.alt}
 					class="h-full w-full object-cover"
@@ -113,22 +122,27 @@ const postSeries = content.data.seriesId
 	)
 }
 
-<p 
-	class="prose max-w-none text-textColor mx-2"
+<p
+	class="prose max-w-none text-textColor"
 	data-pagefind-body
 >
 	{content.data.description}
 </p>
 
-<div class="mt-4 flex flex-wrap items-center gap-2 mx-1">
+<div class="mt-4 flex flex-wrap items-center gap-2">
 	{/* Tags */}
 	{
 		content.data.tags?.length ? (
-			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />	
+			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />
 			<>
 				{content.data.tags.map((tag) => (
-					<a aria-label={`View all posts with the tag: ${tag}`} href={`/tags/${tag}`}>
-						<Badge variant="accent-two" title={tag} />
+					<a
+						aria-label={`View all posts with the tag: ${tag}`}
+						href={`/tags/${tag}`}
+						class="group inline-flex h-[1.625rem] items-center gap-0.5 rounded-full border border-color-200 px-2.5 text-[0.8125rem] font-medium text-color-650 transition-colors hover:border-accent-two/45 hover:bg-accent-two/5 hover:text-accent-two"
+					>
+						<span class="text-accent-two/80 transition-colors group-hover:text-accent-two">#</span>
+						<span>{tag}</span>
 					</a>
 				))}
 			</>
@@ -143,14 +157,14 @@ const postSeries = content.data.seriesId
 		postSeries ? (
 			<div class="flex items-center gap-2">
 				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:notes-line-duotone" />
-				<a 
-					aria-label={`About ${postSeries.data.title} series`} 
+				<a
+					aria-label={`About ${postSeries.data.title} series`}
 					href={`/series/${postSeries.id}`}
-					class="flex items-center gap-2 flex-wrap"
+					class="inline-flex h-[1.625rem] items-center rounded-full border border-accent-base/35 px-2.5 text-[0.8125rem] font-medium text-accent-base transition-colors hover:border-accent-base/60 hover:bg-accent-base/10"
 				>
-					<Badge variant="accent-base" showHash={false} title={postSeries.data.title} />
+					{postSeries.data.title}
 				</a>
-			</div>	
+			</div>
 		) : (
 			<div class="flex items-center gap-2">
 				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-lightest" focusable="false" name="solar:notes-line-duotone" />

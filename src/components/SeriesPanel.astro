@@ -1,85 +1,153 @@
 ---
 import { Icon } from "astro-icon/components";
 import { type CollectionEntry, getCollection } from "astro:content";
+import { getAllPosts } from "@/data/post";
+
+interface Props {
+	seriesId: string;
+}
 
 const { seriesId } = Astro.props;
-const currentPath = Astro.url.pathname;
+const normalizedPath = Astro.url.pathname.replace(/\/$/, "");
 
-const posts = await getCollection("post");
+const posts = await getAllPosts();
 const series = await getCollection("series");
 
-// Находим серию по переданному `seriesId` указанному в посте
 const postsSeries = series.find((s) => s.id === seriesId);
 if (!postsSeries) {
 	throw new Error(`Post(s) with Series ID '${seriesId}' not found.`);
 }
 
-let seriesPosts: CollectionEntry<"post">[] = [];
-if (seriesId) {
-	seriesPosts = posts
-		.filter((p) => p.data.seriesId === seriesId)
-		.sort((a, b) => (a.data.orderInSeries || 0) - (b.data.orderInSeries || 0));
-}
+const seriesPosts: CollectionEntry<"post">[] = posts
+	.filter((p) => p.data.seriesId === seriesId)
+	.sort((a, b) => (a.data.orderInSeries ?? 0) - (b.data.orderInSeries ?? 0));
+
+const activeIndex = seriesPosts.findIndex((p) => normalizedPath === `/posts/${p.id}`);
+const isSeriesOverview = normalizedPath === `/series/${postsSeries.id}`;
+const countLabel =
+	activeIndex >= 0 ? `${activeIndex + 1} / ${seriesPosts.length}` : `${seriesPosts.length} 篇`;
+const progressPct =
+	activeIndex >= 0 && seriesPosts.length > 0
+		? Math.round(((activeIndex + 1) / seriesPosts.length) * 100)
+		: 0;
 ---
 
 <div
 	id="series-backdrop"
 	aria-hidden="true"
-	class="fixed inset-0 z-40 hidden bg-black/30 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden"
+	class="fixed inset-0 z-40 hidden bg-black/30 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 xl:hidden"
 >
 </div>
 
 <aside
 	id="series-panel"
-	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-screen -translate-x-full bg-bgColor opacity-0 shadow-[5px_0px_10px_rgba(0,0,0,0.05)] transition-[transform,opacity] duration-300 ease-in-out md:w-72 lg:relative lg:inset-auto lg:z-40 lg:block lg:h-auto lg:min-h-screen lg:transform-none lg:opacity-100"
+	aria-label="Series navigation"
+	class="fixed inset-y-0 left-0 z-50 hidden h-[100dvh] w-[min(85vw,20rem)] -translate-x-full border-r border-color-150 bg-bgColor/95 opacity-0 shadow-2xl backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out xl:sticky xl:top-24 xl:inset-auto xl:z-10 xl:block xl:h-auto xl:w-full xl:translate-x-0 xl:border-0 xl:bg-transparent xl:opacity-100 xl:shadow-none xl:backdrop-blur-none xl:data-[collapsed=true]:pointer-events-none xl:data-[collapsed=true]:-translate-x-3 xl:data-[collapsed=true]:opacity-0"
 >
-	<div
-		aria-hidden="true"
-		class="pointer-events-none absolute inset-0 -z-10 opacity-55 dark:opacity-0 lg:fixed lg:bottom-auto lg:left-auto lg:right-auto lg:top-0 lg:h-screen lg:w-72"
-		style="background: linear-gradient(180deg, var(--aurora-1) 0%, var(--aurora-2) 55%, var(--aurora-3) 100%);"
-	>
-	</div>
-
-	<div class="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain border-r border-special-light bg-accent-base/5 px-8 pb-8 pt-[calc(1rem+env(safe-area-inset-top))] md:w-72 md:min-w-72 md:max-w-72 md:pt-8 lg:overflow-visible">
-		<div class="flex gap-x-1">
-			<h4 class="flex items-center title mb-10 md:mb-[4.5rem]">
-				Series Panel
-			</h4>
-		</div>
-		<button
-			id="close-panel"
-			class="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] flex h-8 w-8 items-center justify-center rounded-lg bg-accent-base/5 text-accent-base transition-colors hover:bg-accent-base/10 md:right-8 md:top-8"
-			aria-label="Close Series Panel"
-		>
-			<Icon class="h-6 w-6" name="hugeicons:cancel-01" />
-		</button>
-		<div class="lg:sticky lg:top-8">
-			{postsSeries.id ? (
-				<a
-					href={`/series/${postsSeries.id}`}
-					aria-label={`About ${postsSeries.data.title} series`}
-					class="flex h-8 w-full items-center justify-center gap-x-1 rounded-lg bg-accent-base font-medium text-bgColor shadow-lg transition-all duration-300 hover:brightness-110 lg:sticky lg:top-4"
+	<div class="flex h-full flex-col px-5 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))] xl:ml-auto xl:h-auto xl:w-fit xl:min-w-[184px] xl:max-w-full xl:p-0">
+		<div class="mb-3 shrink-0 pb-0.5 xl:pr-3.5">
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex items-center gap-2">
+					<span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-lighter">
+						<Icon
+							aria-hidden="true"
+							class="size-3.5 shrink-0 text-accent-base"
+							focusable="false"
+							name="solar:notes-bold"
+						/>
+						<span>Series</span>
+					</span>
+					<span class="inline-flex shrink-0 items-center rounded-md bg-accent-base/10 px-1.5 py-0.5 text-[0.6875rem] font-medium leading-none text-accent-base [font-variant-numeric:tabular-nums]">
+						{countLabel}
+					</span>
+				</div>
+				<button
+					id="close-panel"
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 xl:hidden"
+					aria-label="Close Series Panel"
+					type="button"
 				>
-					<Icon class="inline-block h-6 w-6 text-bgColor" name="solar:notes-bold" />
-					{postsSeries.data.title}
-				</a>
+					<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="hugeicons:cancel-01" />
+				</button>
+			</div>
 
-				<ul class="mt-[1.0625rem] text-sm font-medium text-light">
-					{seriesPosts.map((p) => {
-						const isActive = currentPath === `/posts/${p.id}/`;
+			<a
+				href={`/series/${postsSeries.id}/`}
+				aria-label={`About ${postsSeries.data.title} series`}
+				aria-current={isSeriesOverview ? "page" : undefined}
+				title={postsSeries.data.title}
+				class:list={[
+					"mt-1.5 block text-[1.0625rem] font-semibold leading-snug tracking-tight line-clamp-2 transition-colors",
+					isSeriesOverview
+						? "text-accent-base"
+						: "text-accent-base hover:text-accent-one",
+				]}
+			>
+				{postsSeries.data.title}
+			</a>
+		</div>
+
+		<div class="relative flex min-h-0 flex-col pl-3.5 xl:block xl:flex-none xl:pl-0 xl:pr-3.5">
+			<div
+				aria-hidden="true"
+				class="absolute inset-y-1 left-0 w-[2px] rounded-full bg-color-200 xl:left-auto xl:right-0"
+			>
+				<div
+					class="absolute inset-x-0 top-0 min-h-[6px] rounded-full bg-gradient-to-b from-accent-one to-accent-two"
+					style={`height: ${progressPct}%;`}
+				></div>
+			</div>
+			<nav
+				id="series-scroll"
+				aria-label={`${postsSeries.data.title} chapters`}
+				class="reading-rail-scroll min-h-0 overflow-y-auto overscroll-contain pr-1 xl:max-h-[calc(100dvh-10.5rem)]"
+			>
+				<ul class="space-y-1 text-textColor">
+					{seriesPosts.map((p, index) => {
+						const isActive = normalizedPath === `/posts/${p.id}`;
+						const chapterNum = String(index + 1).padStart(2, "0");
 						return (
-							<li class={`px-4 flex items-center line-clamp-2 pt-1 pb-1 ${isActive ? "rounded-lg bg-color-100" : ""}`}>
+							<li>
 								<a
 									href={`/posts/${p.id}/`}
-									class={`hover:text-accent-two ${isActive ? "text-accent cursor-default pointer-events-none" : ""}`}
+									aria-current={isActive ? "page" : undefined}
+									data-series-active={isActive ? "true" : undefined}
+									class:list={[
+										"group flex items-baseline gap-2 rounded-lg px-2.5 py-1.5 text-sm leading-snug transition-colors",
+										isActive
+											? "cursor-default pointer-events-none bg-accent-base/10 font-medium text-accent-base"
+											: "text-color-600 hover:bg-color-100 hover:text-accent",
+									]}
 								>
-									{p.data.title}
+									<span
+										aria-hidden="true"
+										class:list={[
+											"shrink-0 font-mono text-[0.72rem] [font-variant-numeric:tabular-nums]",
+											isActive ? "text-accent-base/75" : "text-lightest group-hover:text-lighter",
+										]}
+									>
+										{chapterNum}
+									</span>
+									<span class="min-w-0 line-clamp-2 break-words">{p.data.title}</span>
 								</a>
 							</li>
 						);
 					})}
 				</ul>
-			) : null}
+			</nav>
 		</div>
 	</div>
 </aside>
+
+<script>
+	const seriesScroll = document.getElementById("series-scroll");
+	const activeItem = seriesScroll?.querySelector<HTMLElement>('[data-series-active="true"]');
+	if (seriesScroll && activeItem) {
+		const containerRect = seriesScroll.getBoundingClientRect();
+		const itemRect = activeItem.getBoundingClientRect();
+		if (itemRect.top < containerRect.top || itemRect.bottom > containerRect.bottom) {
+			seriesScroll.scrollTop =
+				activeItem.offsetTop - seriesScroll.clientHeight / 2 + activeItem.clientHeight / 2;
+		}
+	}
+</script>
