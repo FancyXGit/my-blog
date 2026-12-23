@@ -16,7 +16,7 @@ const { title, description } = series.data;
 const { headings } = await render(series);
 ---
 
-<BaseLayout meta={{ description, title }}>
+<BaseLayout meta={{ description, title }} stickyControls>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 flex h-20 md:h-24 w-full"></div>
 
 	<!-- SeriesPanel вставляется в именованный слот "sidebar" -->
@@ -199,13 +199,6 @@ const { headings } = await render(series);
 		toggleTocMobileBtn?.addEventListener("click", toggleToc);
 		closeTocBtn?.addEventListener("click", hideToc);
 	}
-</script>
-
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const buttonsPanel = document.getElementById("buttons-panel");
-		buttonsPanel?.classList.add("fixed");
-	});
 </script>
 
 <script>

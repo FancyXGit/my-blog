@@ -43,6 +43,10 @@
 }
 
 @layer base {
+	html {
+		scrollbar-gutter: stable;
+	}
+
 	::selection {
 		background-color: var(--selection-bg);
 		color: var(--selection-fg);

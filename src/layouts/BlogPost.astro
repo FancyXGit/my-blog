@@ -23,7 +23,7 @@ const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
 const { headings } = await render(post);
 ---
 
-<BaseLayout meta={{ articleDate, description, ogImage, title }}>
+<BaseLayout meta={{ articleDate, description, ogImage, title }} stickyControls>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 flex h-20 md:h-24 w-full"></div>
  	
 	<!-- NEEDS IMPROVEMENT!!! -->
@@ -226,13 +226,6 @@ const { headings } = await render(post);
 		toggleTocMobileBtn?.addEventListener("click", toggleToc);
 		closeTocBtn?.addEventListener("click", hideToc);
 	}
-</script>
-
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const buttonsPanel = document.getElementById("buttons-panel");
-		buttonsPanel?.classList.add("fixed");
-	});
 </script>
 
 <!-- Scroll to top button -->

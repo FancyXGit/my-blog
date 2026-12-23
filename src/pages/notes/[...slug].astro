@@ -26,14 +26,7 @@ const meta = {
 };
 ---
 
-<PageLayout meta={meta}>
+<PageLayout meta={meta} stickyControls>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 flex h-20 md:h-24 w-full"></div>
 	<Note as="h1" note={note} />
 </PageLayout>
-
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const buttonsPanel = document.getElementById("buttons-panel");
-		buttonsPanel?.classList.add("fixed");
-	});
-</script>
