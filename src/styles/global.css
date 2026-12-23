@@ -107,11 +107,16 @@
 	background-repeat: no-repeat;
 }
 
-/* Soften the top aurora edge on mobile so iOS Safari status bar & frosted header blend seamlessly */
+/* Soften the top aurora edge on mobile so iOS Safari status bar & header blend seamlessly */
 @media (max-width: 767px) {
 	.aurora-backdrop {
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 56px, #000 140px);
-		mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 56px, #000 140px);
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 72px, #000 176px);
+		mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 72px, #000 176px);
+	}
+
+	.aurora-hero {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 6rem, rgba(0, 0, 0, 0.35) 10rem, #000 16rem);
+		mask-image: linear-gradient(to bottom, transparent 0%, transparent 6rem, rgba(0, 0, 0, 0.35) 10rem, #000 16rem);
 	}
 }
 
