@@ -20,8 +20,8 @@ export const THEME_PALETTES = {
 		id: "mist",
 		label: "Mist Lavender",
 		themeColor: {
-			light: "hsl(210deg 4% 96%)",
-			dark: "hsl(218deg 22% 12%)",
+			light: "#f4f5f6",
+			dark: "#191c22",
 		},
 		manifest: {
 			backgroundColor: "#f4f5f6",

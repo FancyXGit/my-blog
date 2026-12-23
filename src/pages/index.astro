@@ -41,7 +41,7 @@ const latestNotes = allNotes.sort(collectionDateSort).slice(0, MAX_NOTES);
 					</span>
 				</a>
 
-			<a href="/music/" class="relative flex items-center justify-center h-8 px-4 rounded-lg shadow-lg bg-special-lighter hover:brightness-110 hover:bg-special-lightest">
+			<a href="/music/" class="relative flex items-center justify-center h-8 px-4 rounded-lg shadow-lg bg-special-lighter hover:brightness-110 hover:bg-special-lightest transition-all">
 				<span class="bg-clip-text text-transparent font-semibold bg-gradient-to-r from-accent-one to-accent-two">
 					Music
 				</span>
@@ -52,7 +52,7 @@ const latestNotes = allNotes.sort(collectionDateSort).slice(0, MAX_NOTES);
 
 	<!-- Posts Section -->
 	<section aria-label="Blog post list">
-		<h2 class="title mb-6 text-xl text-accent-two">
+		<h2 class="title mb-6 text-xl">
 			<a href="/posts/">Posts</a>
 		</h2>
 		<ul class="space-y-4 md:space-y-2" role="list">
@@ -70,7 +70,7 @@ const latestNotes = allNotes.sort(collectionDateSort).slice(0, MAX_NOTES);
 	{
 		latestNotes.length > 0 && (
 			<section class="mt-12">
-				<h2 class="title mb-6 text-accent-two">
+				<h2 class="title mb-6">
 					<a href="/notes/">Notes</a>
 				</h2>
 				<div class="grid grid-cols-1 gap-8 sm:grid-cols-2">

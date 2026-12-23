@@ -59,49 +59,50 @@
 :root[data-palette="mist"][data-theme="dark"] {
 	color-scheme: dark;
 
-	/* Deep space slate-blue surface (unified with light mist + rose-pine) */
-	--hue: 218deg;
-	--saturation: 22%;
+	/* Calm dusk slate surface (desaturated for long-session eye comfort) */
+	--hue: 220deg;
+	--saturation: 16%;
 	--bg-hue: var(--hue);
 	--bg-saturation: var(--saturation);
-	--bg-brightness: 12%;
+	--bg-brightness: 11.5%;
 
-	/* Foreground base */
-	--fg-hue: 216deg;
-	--fg-saturation: 20%;
-	--fg-brightness: 95%;
+	/* Foreground base (soft off-white to avoid halation) */
+	--fg-hue: 218deg;
+	--fg-saturation: 14%;
+	--fg-brightness: 91%;
 
-	/* Accents (soft mist blue + light lavender) */
-	--theme-accent-base: 206deg 65% 72%;
-	--theme-accent-one: 206deg 60% 66%;
-	--theme-accent-two: 268deg 65% 78%;
-	--theme-accent-chip: 268deg 55% 72%;
-	--theme-link: 206deg 72% 74%;
+	/* Accents (desaturated dusk mist blue + restrained slate-lavender) */
+	--theme-accent-base: 208deg 32% 72%;
+	--theme-accent-one: 208deg 38% 66%;
+	--theme-accent-two: 254deg 28% 71%;
+	--theme-accent-chip: 252deg 26% 64%;
+	--theme-link: 206deg 46% 68%;
 
-	/* Text hierarchy (WCAG AA/AAA monotonic scale on #181d25) */
-	--theme-accent: hsl(var(--theme-fg) / 0.95);
-	--theme-text: hsl(var(--theme-fg) / 0.87);
+	/* Text hierarchy (comfortable contrast without cool-white glare) */
+	--theme-accent: hsl(var(--theme-fg) / 0.92);
+	--theme-text: hsl(var(--theme-fg) / 0.8);
 	--theme-quote: var(--theme-text);
-	--theme-light: hsl(var(--theme-fg) / 0.66);
-	--theme-lighter: hsl(var(--theme-fg) / 0.56);
-	--theme-lightest: hsl(var(--theme-fg) / 0.38);
+	--theme-light: hsl(var(--theme-fg) / 0.62);
+	--theme-lighter: hsl(var(--theme-fg) / 0.5);
+	--theme-lightest: hsl(var(--theme-fg) / 0.34);
 
 	/* Elevated surfaces */
-	--theme-special-lightest: hsl(218deg 22% 22%);
-	--theme-special-lighter: hsl(218deg 22% 18%);
-	--theme-special-light: hsl(218deg 22% 15%);
-	--theme-special: hsl(222deg 24% 9.5%);
+	--theme-special-lightest: hsl(220deg 16% 20%);
+	--theme-special-lighter: hsl(220deg 16% 16.5%);
+	--theme-special-light: hsl(220deg 16% 14%);
+	--theme-special: hsl(222deg 18% 9.5%);
 
-	/* Ambient aurora glow */
-	--aurora-1: hsl(268deg 55% 62% / 0.14);
-	--aurora-2: hsl(206deg 60% 58% / 0.15);
-	--aurora-3: hsl(212deg 55% 52% / 0.12);
-	--aurora-hero-1: hsl(268deg 55% 62% / 0.18);
-	--aurora-hero-2: hsl(206deg 60% 58% / 0.2);
-	--aurora-hero-3: hsl(212deg 55% 52% / 0.16);
+	/* Subtle ambient aurora glow (low opacity to prevent dark-mode haze) */
+	--aurora-1: hsl(254deg 32% 54% / 0.055);
+	--aurora-2: hsl(208deg 38% 52% / 0.065);
+	--aurora-3: hsl(214deg 34% 48% / 0.05);
+	--aurora-hero-1: hsl(254deg 32% 54% / 0.075);
+	--aurora-hero-2: hsl(208deg 38% 52% / 0.085);
+	--aurora-hero-3: hsl(214deg 34% 48% / 0.065);
 
-	/* Code block chrome (pairs with rose-pine) */
-	--code-bg: hsl(222deg 24% 9.5%);
-	--code-title-bg: hsl(220deg 22% 12.5%);
-	--code-border: hsl(var(--theme-fg) / 0.11);
+	/* Code block & inline code chrome (harmonized with rose-pine) */
+	--code-bg: hsl(222deg 18% 9.5%);
+	--code-title-bg: hsl(220deg 16% 12.5%);
+	--code-border: hsl(var(--theme-fg) / 0.09);
+	--code-inline-color: hsl(210deg 34% 74%);
 }
