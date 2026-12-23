@@ -96,7 +96,7 @@ const hasToc = headings.length > 0;
 		</button>
 	</div>
 
-	<div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5 md:hidden">
+	<div class="fixed bottom-5 right-4 z-30 flex flex-col gap-2 md:hidden">
 		{hasToc && (
 			<button
 				id="toggle-toc-mobile"
@@ -104,7 +104,7 @@ const hasToc = headings.length > 0;
 				aria-label="Toggle Table of Contents"
 				aria-controls="toc-panel"
 				aria-expanded="false"
-				class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+				class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 			>
 				<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
 			</button>
@@ -115,7 +115,7 @@ const hasToc = headings.length > 0;
 			aria-label="Toggle Series Panel"
 			aria-controls="series-panel"
 			aria-expanded="false"
-			class="flex size-11 items-center justify-center rounded-xl border border-color-150 bg-bgColor/90 text-accent-base shadow-lg backdrop-blur-md transition-colors hover:bg-color-100"
+			class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 		>
 			<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
 		</button>
