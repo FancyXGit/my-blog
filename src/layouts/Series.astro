@@ -71,11 +71,11 @@ const { headings } = await render(series);
 	<div class="left-0 right-12 z-50 ml-auto w-fit md:absolute">
 		<button
 			id="to-top-button"
-			class="fixed bottom-14 flex h-12 w-12 text-light translate-y-28 items-center justify-center rounded-full border-2 border-special-lighter bg-bgColor text-3xl drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+			class="fixed bottom-14 hidden h-12 w-12 translate-y-28 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100 md:flex"
 			aria-label="Back to Top"
 			data-show="false"
 		>	
-			<span class="absolute inset-0 rounded-full bg-special-light flex items-center justify-center" aria-hidden="true">
+			<span class="absolute inset-0 rounded-full bg-special-lighter flex items-center justify-center" aria-hidden="true">
 				<svg
 					class="h-6 w-6"
 					fill="none"
@@ -233,20 +233,22 @@ const { headings } = await render(series);
 </script>
 
 <script>
-	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement;
-	const targetHeader = document.querySelector("header") as HTMLElement;
+	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement | null;
+	if (scrollBtn) {
+		const SHOW_AFTER_SCROLL = 240;
 
-	function callback(entries: IntersectionObserverEntry[]) {
-		entries.forEach((entry) => {
-			// Show the scroll to top button when the <header> is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+		const updateScrollButton = () => {
+			scrollBtn.dataset.show = String(window.scrollY > SHOW_AFTER_SCROLL);
+		};
+
+		scrollBtn.addEventListener("click", () => {
+			const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+				? "auto"
+				: "smooth";
+			document.documentElement.scrollTo({ behavior, top: 0 });
 		});
+
+		updateScrollButton();
+		window.addEventListener("scroll", updateScrollButton, { passive: true });
 	}
-
-	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
-	});
-
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
 </script>

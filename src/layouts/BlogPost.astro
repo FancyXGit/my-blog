@@ -83,7 +83,7 @@ const { headings } = await render(post);
 		{!isCN && <LikeButton />}
 		<button
 			id="to-top-button"
-			class="fixed bottom-14 hidden md:flex h-12 w-12 text-light translate-y-28 items-center justify-center rounded-full bg-bgColor text-3xl drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+			class="fixed bottom-14 hidden h-12 w-12 translate-y-28 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100 md:flex"
 			aria-label="Back to Top"
 			data-show="false"
 		>	
