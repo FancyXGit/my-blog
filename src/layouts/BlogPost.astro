@@ -156,7 +156,7 @@ const { headings } = await render(post);
 			if (!isPanelVisible()) return;
 			window.clearTimeout(hideTimer);
 
-			seriesPanel.classList.remove("lg:translate-x-0", "lg:opacity-100");
+			seriesPanel.classList.remove("lg:transform-none", "lg:opacity-100");
 			seriesPanel.classList.add("opacity-0", "-translate-x-full");
 			seriesBackdrop?.classList.remove("opacity-100");
 			seriesBackdrop?.classList.add("opacity-0");
@@ -182,7 +182,7 @@ const { headings } = await render(post);
 			seriesPanel.classList.add("block", "lg:block", "opacity-0", "-translate-x-full");
 			requestAnimationFrame(() => {
 				seriesPanel.classList.remove("opacity-0", "-translate-x-full");
-				seriesPanel.classList.add("lg:translate-x-0", "lg:opacity-100");
+				seriesPanel.classList.add("lg:transform-none", "lg:opacity-100");
 				if (!lgQuery.matches) {
 					seriesBackdrop?.classList.remove("opacity-0");
 					seriesBackdrop?.classList.add("opacity-100");
