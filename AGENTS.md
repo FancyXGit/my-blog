@@ -47,7 +47,7 @@
 - Deploy target is explicit: `DEPLOY_TARGET=cn|top` drives `site`, asset origin and `OUT_DIR` (`dist` vs `dist-top`); `isCN` comes from `__DEPLOY_TARGET__` injected via `vite.define`, never from hostname sniffing
 - Cover images + body images are **not** stored in the repo (originals live in gitignored `image/` / `musics/`), so `pnpm build` never downloads remote images
 - Masthead cover = plain `<img>` (bypasses `astro:assets`) inside an `aspect-[16/9]` wrapper — removes CLS and build-time CDN pulls
-- Body markdown images render as raw `<img>` → fetched at page-view time by the browser
+- Body markdown images render as raw `<img>` with `loading="lazy"`, `decoding="async"`, and build-time `width`/`height` from `src/data/image-meta.json` (`src/plugins/rehype-image-attrs.ts`) → zero CLS, fetched at page-view time by the browser
 
 ### Social share card (fixed og image)
 
@@ -71,7 +71,7 @@
 
 ## R2 Images
 
-- Upload assets to Cloudflare R2: `pnpm r2:upload` / `r2:upload-png` / `r2:upload-file`
+- Upload assets (WebP resize + R2 & CN SFTP sync + `src/data/image-meta.json` update): `pnpm r2:upload` (R2 + CN) / `pnpm upload:cn` (CN only)
 - Credentials in `.env.r2` (gitignored, copy from `scripts/.env.r2.example`)
 
 ## Gotchas

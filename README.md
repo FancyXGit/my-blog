@@ -14,7 +14,7 @@
   - **数学公式**:`remark-math` + `rehype-katex`(`$$...$$`、`\(...\)`)
   - **提示框 admonitions**:`:::tip | note | important | caution | warning`(`remark-admonitions`)
   - **阅读时间**:自动注入 `readingTime`
-  - **正文图片优化**:`rehype-image-attrs` 自动加 `loading="lazy"` + `decoding="async"`
+  - **正文图片优化**:`rehype-image-attrs` 自动加 `loading="lazy"`、`decoding="async"` 及 `width`/`height`(来自 `src/data/image-meta.json`)
   - **代码高亮**:`rehype-pretty-code`,rose-pine(dark)/rose-pine-dawn(light)
 - **搜索**:Pagefind,仅在首次打开搜索弹窗时按需加载
 - **RSS / sitemap / robots.txt / webmanifest** 自动生成
@@ -124,7 +124,7 @@ $$
   - `.cn`:自有服务器,页面与资源**同源**(`/image/...`),物理文件在 `/var/www/cdn-fancyflow.cn/` 并通过 nginx `alias` 提供;`cdn.fancyflow.cn` 保留给将来的国内 CDN
 - 文章里只写根相对路径(`/image/...`、`/musics/...`),构建时按 `DEPLOY_TARGET` 决定资源域(`src/site.config.ts#assetBases`,可用 `ASSET_BASE` 覆盖);换域名只改这一处
 - 封面:顶部 16:9 容器 + 原生 `<img>`(`fetchpriority="high"`,构建不下载远程图)
-- 正文 markdown 图:构建时由 `rehype-image-attrs` 自动加 `loading="lazy"` + `decoding="async"`,渲染时浏览器按需拉取
+- 正文 markdown 图:构建时由 `rehype-image-attrs` 自动加 `loading="lazy"`、`decoding="async"` 并按 `src/data/image-meta.json` 补齐 `width`/`height` 消除 CLS,渲染时浏览器按需拉取
 - 上传命令见 [R2 上传](#r2-上传);凭据放 `.env.r2`(已 gitignore,模板 `scripts/.env.r2.example`)
 
 ## 样式与主题
@@ -174,12 +174,10 @@ $$
 
 | 命令 | 用途 |
 |---|---|
-| `pnpm r2:upload` | 压缩后同时上传 R2 + CN 服务器 |
+| `pnpm r2:upload` | 限宽压缩后同时上传 R2 + CN 服务器,并更新 `src/data/image-meta.json` |
 | `pnpm upload:cn` | 只上传 CN 服务器(等价 `r2:upload --no-r2`) |
-| `pnpm r2:upload-png` | 仅 PNG |
-| `pnpm r2:upload-file` | 上传指定文件 |
 
-常用参数:`--no-r2`(只传 CN)、`--no-cn`(只传 R2)、`--dry-run`(预览)。
+常用参数:`--no-r2`(只传 CN)、`--no-cn`(只传 R2)、`--dry-run`(预览)、`--max-width <px>` / `--no-resize`、`--only-resized`(仅传触发缩限的图片)、`--meta-only`(仅离线更新 `src/data/image-meta.json`)。
 CN 走 SFTP,连接信息可写 `CN_ASSET_SSH_ALIAS=new` 复用 `~/.ssh/config`,目录 `CN_ASSET_ROOT=/var/www/cdn-fancyflow.cn`(CN 服务器已于 2026-11-12 迁移,步骤见 `docs/nginx/README.md`)。
 
 凭据在 `.env.r2`(gitignore,从 `scripts/.env.r2.example` 复制);详细说明见 `scripts/README-r2-upload.md`。

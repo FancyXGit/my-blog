@@ -135,7 +135,7 @@ export default defineConfig({
       ],
       rehypeUnwrapImages,
       rehypeImageCaption,
-      rehypeImageAttrs,
+      [rehypeImageAttrs, { assetBase }],
       rehypeMathWrapper,
       rehypeTableWrapper,
     ],
