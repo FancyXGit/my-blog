@@ -14,58 +14,63 @@ const { series } = Astro.props;
 const { title, description } = series.data;
 
 const { headings } = await render(series);
+const hasToc = headings.length > 0;
 ---
 
-<BaseLayout meta={{ description, title }} stickyControls>
+<BaseLayout meta={{ description, title }} layout="reading" stickyControls>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
-	<!-- SeriesPanel вставляется в именованный слот "sidebar" -->
-	{series.id && (<SeriesPanel slot="sidebar" seriesId={series.id} />)}
+	<div
+		class:list={[
+			"block",
+			hasToc
+				? "lg:grid lg:grid-cols-[minmax(0,740px)_216px] lg:items-start lg:justify-center lg:gap-x-8 xl:grid-cols-[216px_minmax(0,760px)_216px] 2xl:grid-cols-[224px_minmax(0,760px)_224px] 2xl:gap-x-10"
+				: "xl:grid xl:grid-cols-[216px_minmax(0,760px)_216px] xl:items-start xl:justify-center xl:gap-x-8 2xl:grid-cols-[224px_minmax(0,760px)_224px] 2xl:gap-x-10",
+		]}
+	>
+		{series.id ? <SeriesPanel seriesId={series.id} /> : <div class="hidden xl:block" aria-hidden="true" />}
 
-	<div class="md:sticky md:top-8 md:z-20 flex items-end">
-		<button
-			id="toggle-panel"
-			class="hidden md:flex z-30 mr-2 h-8 w-8 items-center bg-accent-base/10 flex-shrink-0 justify-center rounded-lg text-accent-base hover:text-accent-base/90"
-			aria-label="Toggle Series Panel"
-			aria-controls="series-panel"
-		>
-			{/*
-			<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="hugeicons:sidebar-left" />
-			*/}
-			<Icon aria-hidden="true" class="flex-shrink-0 h-6 w-6" focusable="false" name="solar:notes-bold" />
-		</button>
-		<button
-			id="toggle-toc"
-			class="hidden md:flex z-30 mr-2 h-8 w-8 items-center flex-shrink-0 bg-accent-base/10 justify-center rounded-lg text-accent-base hover:text-accent-base/90"
-			aria-label="Table of Contents"
-		>	
-			<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="solar:clipboard-list-bold" />
-		</button>
-
-		<h1 class="title md:sticky md:top-4 md:z-20 line-clamp-none md:line-clamp-1 md:max-w-lg lg:max-w-xl">
-			{title}
-		</h1>
-	</div>
-	<p class="prose prose-citrus max-w-none mt-[1.125rem]">
-		{description}
-	</p>
-
-	<div class="mt-6 flex sm:grid-cols-[auto_1fr] md:items-start gap-x-8">
-		<article class="grid min-w-0 flex-grow grid-cols-1 break-words pt-4" data-pagefind-body>
-			<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
-				<slot />
-			</div>
-		</article>
-		{
-			!!headings.length && (
-				<aside 
-					id="toc-panel" 
-					class="sticky md:top-20 z-10 hidden md:w-[16rem] md:min-w-[16rem] rounded-lg md:block"
+		<div class="mx-auto w-full min-w-0 max-w-[740px] lg:mx-0 lg:max-w-none">
+			<div class="flex items-center gap-2 md:sticky md:top-8 md:z-20 md:pr-28 lg:pr-0 xl:pr-28">
+				<button
+					id="toggle-panel"
+					class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 md:flex xl:hidden"
+					aria-label="Toggle Series Panel"
+					aria-controls="series-panel"
+					aria-expanded="false"
+					type="button"
 				>
-					<TOC headings={headings} />
-				</aside>
-			)
-		}
+					<Icon aria-hidden="true" class="h-5 w-5 flex-shrink-0" focusable="false" name="solar:notes-bold" />
+				</button>
+				{hasToc && (
+					<button
+						id="toggle-toc"
+						class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent-base/10 text-accent-base transition-colors hover:bg-accent-base/15 md:flex lg:hidden"
+						aria-label="Table of Contents"
+						aria-controls="toc-panel"
+						aria-expanded="false"
+						type="button"
+					>
+						<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="solar:clipboard-list-bold" />
+					</button>
+				)}
+
+				<h1 class="title min-w-0 line-clamp-none md:line-clamp-1" title={title}>
+					{title}
+				</h1>
+			</div>
+			<p class="prose prose-citrus mt-4 max-w-none">
+				{description}
+			</p>
+
+			<article class="mt-6 grid min-w-0 grid-cols-1 break-words pt-2" data-pagefind-body>
+				<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
+					<slot />
+				</div>
+			</article>
+		</div>
+
+		{hasToc ? <TOC headings={headings} /> : <div class="hidden xl:block" aria-hidden="true" />}
 	</div>
 
 	<div class="pointer-events-none fixed bottom-8 right-5 z-40 hidden flex-col items-center gap-3 md:flex xl:right-[max(1.5rem,calc(50%-42.5rem))]">

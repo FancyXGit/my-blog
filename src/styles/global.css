@@ -473,6 +473,22 @@ pre code,
 	text-wrap: pretty;
 }
 
+/* Subtle slim scrollbars for sticky reading rails (SeriesPanel & TOC) */
+.reading-rail-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--theme-color-200) transparent;
+}
+.reading-rail-scroll::-webkit-scrollbar {
+	width: 4px;
+}
+.reading-rail-scroll::-webkit-scrollbar-track {
+	background: transparent;
+}
+.reading-rail-scroll::-webkit-scrollbar-thumb {
+	background-color: var(--theme-color-200);
+	border-radius: 9999px;
+}
+
 /* Visible keyboard focus for interactive elements */
 :focus-visible {
 	outline: 2px solid hsl(var(--theme-accent-one));

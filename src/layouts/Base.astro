@@ -36,21 +36,17 @@ const {
 				<Header stickyControls={stickyControls} />
 			</div>
 
-			<div class="relative flex w-full flex-1">
-				<!-- Sidebar for Docs Series -->
-				<slot name="sidebar" />
-				<!-- Main container for the page content -->
-				<div
-					id="container"
-					class:list={[
-						"mx-auto flex w-full min-w-0 flex-1 flex-col px-4 md:px-8",
-						layout === "reading" ? "max-w-[85rem]" : "max-w-4xl",
-					]}
-				>
-					<main id="main" class="relative min-w-0 flex-1 mt-20 md:mt-[3.5rem]">
-						<slot />
-					</main>
-				</div>
+			<!-- Main container for the page content -->
+			<div
+				id="container"
+				class:list={[
+					"mx-auto flex w-full min-w-0 flex-1 flex-col px-4 md:px-8",
+					layout === "reading" ? "max-w-[85rem]" : "max-w-4xl",
+				]}
+			>
+				<main id="main" class="relative min-w-0 flex-1 mt-20 md:mt-[3.5rem]">
+					<slot />
+				</main>
 			</div>
 
 			<div class="mx-auto w-full max-w-4xl px-4 md:px-8">
