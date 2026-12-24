@@ -1,9 +1,6 @@
-import { assetBases } from "@/site.config";
-import { deployTarget } from "@/utils/site";
-
-// Build-time asset origin: the mainland build serves assets same-origin (nginx
-// `alias`), the international mirror from Cloudflare R2 (cdn.fancyflow.top).
-export const assetBase = assetBases[deployTarget];
+// Build-time asset origin injected by astro.config.ts (`vite.define`).
+// Defaults to `assetBases[deployTarget]`, overridable via `ASSET_BASE`.
+export const assetBase = __ASSET_BASE__;
 
 const ABSOLUTE_URL_RE = /^([a-z][a-z0-9+.-]*:)?\/\//i;
 

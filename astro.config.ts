@@ -5,6 +5,7 @@ import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { defineConfig, envField } from "astro/config";
+import { createLocalAssetsMiddleware } from "./scripts/local-assets-middleware.mjs";
 import { assetBases, canonicalOrigin, mirrorOrigin, siteConfig } from "./src/site.config";
 import { DEFAULT_PALETTE, THEME_PALETTES } from "./src/theme.config";
 
@@ -151,7 +152,21 @@ export default defineConfig({
   vite: {
     define: {
       __DEPLOY_TARGET__: JSON.stringify(deployTarget),
+      __ASSET_BASE__: JSON.stringify(assetBase),
     },
+    plugins: [
+      {
+        name: "local-assets-fallback",
+        apply: "serve",
+        configureServer(server) {
+          server.middlewares.use(
+            createLocalAssetsMiddleware({
+              fallbackOrigin: canonicalOrigin,
+            }),
+          );
+        },
+      },
+    ],
     build: {
       sourcemap: false,
     },
