@@ -2,6 +2,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { Icon } from "astro-icon/components";
+import TocIcon from "@/components/icons/TocIcon.astro";
 import PostMetaStats from "@/components/blog/PostMetaStats.astro";
 import { assetUrl } from "@/utils/asset";
 import { isCN } from "@/utils/site";
@@ -35,51 +36,48 @@ const postSeries = content.data.seriesId
 const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length;
 ---
 
-<div
-	class:list={[
-		"flex items-center gap-2 md:sticky md:top-8 md:z-20",
-		hasToc ? "md:pr-28 lg:pr-0 xl:pr-28" : "md:pr-28",
-	]}
->
-	{
-		postSeries ? (
-			<button
-				id="toggle-panel"
-				class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
-				aria-label="Toggle Series Panel"
-				aria-controls="series-panel"
-				aria-expanded="false"
-				title="展开 / 收起系列目录"
-				type="button"
-			>
-				<Icon aria-hidden="true" class="h-5 w-5 flex-shrink-0" focusable="false" name="solar:notes-bold" />
-			</button>
-		) : null 
-	}
-
-	{
-		hasToc && (
-			<button
-				id="toggle-toc"
-				class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
-				aria-label="Table of Contents"
-				aria-controls="toc-panel"
-				aria-expanded="false"
-				title="展开 / 收起文章目录"
-				type="button"
-			>
-				<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="solar:clipboard-list-bold" />
-			</button>
-		)
-	}
-
+<div class="flex items-center justify-between gap-3 md:sticky md:top-8 md:z-20">
 	<h1
-		class="title min-w-0 line-clamp-none md:line-clamp-1"
+		class="title min-w-0 !text-[1.625rem] sm:!text-[1.75rem] !leading-9 tracking-tight line-clamp-none md:line-clamp-1"
 		title={content.data.title}
 		data-pagefind-body
 	>
 		{content.data.title}
 	</h1>
+
+	{
+		(postSeries || hasToc) && (
+			<div class="hidden shrink-0 items-center gap-2 md:flex">
+				{postSeries && (
+					<button
+						id="toggle-panel"
+						class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-lightest transition-colors hover:bg-accent-base/10 hover:text-accent-base aria-[expanded=true]:text-accent-base"
+						aria-label="Toggle Series Panel"
+						aria-controls="series-panel"
+						aria-expanded="false"
+						title="展开 / 收起系列目录"
+						type="button"
+					>
+						<Icon aria-hidden="true" class="h-6 w-6 flex-shrink-0" focusable="false" name="solar:notes-line-duotone" />
+					</button>
+				)}
+
+				{hasToc && (
+					<button
+						id="toggle-toc"
+						class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-lightest transition-colors hover:bg-accent-base/10 hover:text-accent-base aria-[expanded=true]:text-accent-base"
+						aria-label="Table of Contents"
+						aria-controls="toc-panel"
+						aria-expanded="false"
+						title="展开 / 收起文章目录"
+						type="button"
+					>
+						<TocIcon class="h-6 w-6" />
+					</button>
+				)}
+			</div>
+		)
+	}
 </div>
 
 <div class="mb-3 mt-4 flex flex-wrap items-center gap-y-1 text-sm text-lighter">
@@ -123,7 +121,7 @@ const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)
 }
 
 <p
-	class="prose max-w-none text-textColor"
+	class="prose max-w-none text-light"
 	data-pagefind-body
 >
 	{content.data.description}
@@ -139,7 +137,7 @@ const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)
 					<a
 						aria-label={`View all posts with the tag: ${tag}`}
 						href={`/tags/${tag}`}
-						class="group inline-flex h-[1.625rem] items-center gap-0.5 rounded-full border border-color-200 px-2.5 text-[0.8125rem] font-medium text-color-650 transition-colors hover:border-accent-two/45 hover:bg-accent-two/5 hover:text-accent-two"
+						class="group inline-flex h-[1.625rem] items-center gap-0.5 rounded-full border border-accent-two/15 bg-accent-two/[0.07] px-2.5 text-[0.8125rem] font-medium text-color-650 transition-colors hover:border-accent-two/35 hover:bg-accent-two/[0.13] hover:text-accent-two"
 					>
 						<span class="text-accent-two/80 transition-colors group-hover:text-accent-two">#</span>
 						<span>{tag}</span>
@@ -152,6 +150,8 @@ const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)
 		)
 	}
 
+	<span aria-hidden="true" class="mx-0.5 hidden h-3.5 w-px bg-color-200 sm:inline-block"></span>
+
 	{/* Series */}
 	{
 		postSeries ? (
@@ -160,7 +160,7 @@ const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)
 				<a
 					aria-label={`About ${postSeries.data.title} series`}
 					href={`/series/${postSeries.id}`}
-					class="inline-flex h-[1.625rem] items-center rounded-full border border-accent-base/35 px-2.5 text-[0.8125rem] font-medium text-accent-base transition-colors hover:border-accent-base/60 hover:bg-accent-base/10"
+					class="inline-flex h-[1.625rem] items-center rounded-full border border-accent-base/20 bg-accent-base/10 px-2.5 text-[0.8125rem] font-medium text-accent-base transition-colors hover:border-accent-base/40 hover:bg-accent-base/15"
 				>
 					{postSeries.data.title}
 				</a>

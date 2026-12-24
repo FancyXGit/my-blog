@@ -3,6 +3,7 @@ import { generateToc } from "@/utils/generateToc";
 import type { MarkdownHeading } from "astro";
 import TOCHeading from "./TOCHeading.astro";
 import { Icon } from "astro-icon/components";
+import TocIcon from "@/components/icons/TocIcon.astro";
 
 interface Props {
 	headings: MarkdownHeading[];
@@ -29,12 +30,7 @@ const toc = generateToc(headings);
 		<div class="mb-3 flex shrink-0 items-center justify-between gap-2 pb-1">
 			<div class="flex items-center gap-2">
 				<span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-lighter">
-					<Icon
-						aria-hidden="true"
-						class="size-3.5 shrink-0 text-accent-base"
-						focusable="false"
-						name="solar:clipboard-list-bold"
-					/>
+					<TocIcon class="size-4 shrink-0 text-accent-base" />
 					<span>Contents</span>
 				</span>
 				<span

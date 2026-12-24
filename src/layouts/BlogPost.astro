@@ -11,6 +11,7 @@ import BaseLayout from "./Base.astro";
 import SeriesPanel from "@/components/SeriesPanel.astro";
 import SeriesNav from "@/components/blog/SeriesNav.astro";
 import { Icon } from "astro-icon/components";
+import TocIcon from "@/components/icons/TocIcon.astro";
 import { isCN } from "@/utils/site";
 
 interface Props {
@@ -25,7 +26,7 @@ const { headings } = await render(post);
 const hasToc = headings.length > 0;
 ---
 
-<BaseLayout meta={{ articleDate, description, ogImage, title }} layout="reading" stickyControls>
+<BaseLayout meta={{ articleDate, description, ogImage, title }} layout="reading">
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<div
@@ -90,7 +91,7 @@ const hasToc = headings.length > 0;
 					aria-expanded="false"
 					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 				>
-					<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
+					<TocIcon class="size-5" />
 				</button>
 			)}
 			{seriesId && (
@@ -102,7 +103,7 @@ const hasToc = headings.length > 0;
 					aria-expanded="false"
 					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 				>
-					<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
+					<Icon aria-hidden="true" class="size-5" name="solar:notes-line-duotone" />
 				</button>
 			)}
 		</div>

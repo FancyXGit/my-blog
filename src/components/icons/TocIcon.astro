@@ -1,0 +1,25 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className = "h-5 w-5" } = Astro.props;
+---
+
+<svg
+	aria-hidden="true"
+	class={className}
+	fill="none"
+	focusable="false"
+	stroke="currentColor"
+	stroke-linecap="round"
+	stroke-width="1.6"
+	viewBox="0 0 24 24"
+	xmlns="http://www.w3.org/2000/svg"
+>
+	<path d="M4.5 5v14" opacity="0.35"></path>
+	<path d="M4.5 5v5.5" stroke-width="2.1"></path>
+	<path d="M9 6.8h10.5"></path>
+	<path d="M11.5 12h8" opacity="0.6"></path>
+	<path d="M9 17.2h7" opacity="0.6"></path>
+</svg>

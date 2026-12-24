@@ -5,6 +5,7 @@ import TOC from "@/components/blog/TOC.astro";
 import BaseLayout from "./Base.astro";
 import SeriesPanel from "@/components/SeriesPanel.astro";
 import { Icon } from "astro-icon/components";
+import TocIcon from "@/components/icons/TocIcon.astro";
 
 interface Props {
 	series: CollectionEntry<"series">;
@@ -17,7 +18,7 @@ const { headings } = await render(series);
 const hasToc = headings.length > 0;
 ---
 
-<BaseLayout meta={{ description, title }} layout="reading" stickyControls>
+<BaseLayout meta={{ description, title }} layout="reading">
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<div
@@ -31,42 +32,39 @@ const hasToc = headings.length > 0;
 		{series.id ? <SeriesPanel seriesId={series.id} /> : <div class="hidden xl:block" aria-hidden="true" />}
 
 		<div class="mx-auto w-full min-w-0 max-w-[740px] lg:mx-0 lg:max-w-none">
-			<div
-				class:list={[
-					"flex items-center gap-2 md:sticky md:top-8 md:z-20",
-					hasToc ? "md:pr-28 lg:pr-0 xl:pr-28" : "md:pr-28",
-				]}
-			>
-				<button
-					id="toggle-panel"
-					class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
-					aria-label="Toggle Series Panel"
-					aria-controls="series-panel"
-					aria-expanded="false"
-					title="展开 / 收起系列目录"
-					type="button"
-				>
-					<Icon aria-hidden="true" class="h-5 w-5 flex-shrink-0" focusable="false" name="solar:notes-bold" />
-				</button>
-				{hasToc && (
-					<button
-						id="toggle-toc"
-						class="hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-color-100 text-light transition-all hover:bg-accent-base/20 hover:text-accent-base aria-[expanded=true]:bg-accent-base/15 aria-[expanded=true]:text-accent-base md:flex"
-						aria-label="Table of Contents"
-						aria-controls="toc-panel"
-						aria-expanded="false"
-						title="展开 / 收起文章目录"
-						type="button"
-					>
-						<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="solar:clipboard-list-bold" />
-					</button>
-				)}
-
-				<h1 class="title min-w-0 line-clamp-none md:line-clamp-1" title={title}>
+			<div class="flex items-center justify-between gap-3 md:sticky md:top-8 md:z-20">
+				<h1 class="title min-w-0 !text-[1.625rem] sm:!text-[1.75rem] !leading-9 tracking-tight line-clamp-none md:line-clamp-1" title={title}>
 					{title}
 				</h1>
+
+				<div class="hidden shrink-0 items-center gap-2 md:flex">
+					<button
+						id="toggle-panel"
+						class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-lightest transition-colors hover:bg-accent-base/10 hover:text-accent-base aria-[expanded=true]:text-accent-base"
+						aria-label="Toggle Series Panel"
+						aria-controls="series-panel"
+						aria-expanded="false"
+						title="展开 / 收起系列目录"
+						type="button"
+					>
+						<Icon aria-hidden="true" class="h-6 w-6 flex-shrink-0" focusable="false" name="solar:notes-line-duotone" />
+					</button>
+					{hasToc && (
+						<button
+							id="toggle-toc"
+							class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-lightest transition-colors hover:bg-accent-base/10 hover:text-accent-base aria-[expanded=true]:text-accent-base"
+							aria-label="Table of Contents"
+							aria-controls="toc-panel"
+							aria-expanded="false"
+							title="展开 / 收起文章目录"
+							type="button"
+						>
+							<TocIcon class="h-6 w-6" />
+						</button>
+					)}
+				</div>
 			</div>
-			<p class="prose prose-citrus mt-4 max-w-none">
+			<p class="prose prose-citrus mt-4 max-w-none text-light">
 				{description}
 			</p>
 
@@ -113,7 +111,7 @@ const hasToc = headings.length > 0;
 				aria-expanded="false"
 				class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 			>
-				<Icon aria-hidden="true" class="size-5" name="solar:clipboard-list-bold" />
+				<TocIcon class="size-5" />
 			</button>
 		)}
 		<button
@@ -124,7 +122,7 @@ const hasToc = headings.length > 0;
 			aria-expanded="false"
 			class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
 		>
-			<Icon aria-hidden="true" class="size-5" name="solar:notes-bold" />
+			<Icon aria-hidden="true" class="size-5" name="solar:notes-line-duotone" />
 		</button>
 	</div>
 </BaseLayout>

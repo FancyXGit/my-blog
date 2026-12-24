@@ -226,7 +226,7 @@ export default {
             /* Admonitions/Aside */
             ".aside": {
               "--admonition-color": "var(--tw-prose-quotes)",
-              "@apply my-4 p-4 border-s-[0.625rem] rounded-lg border-[--admonition-color]":
+              "@apply my-4 p-4 border-s-4 rounded-lg border-[--admonition-color]":
                 "",
               ".aside-title": {
                 "@apply font-bold text-base flex items-center gap-2 my-0 capitalize text-[--admonition-color]":
