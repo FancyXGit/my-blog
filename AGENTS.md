@@ -5,10 +5,10 @@
 | Task | Command |
 |------|---------|
 | Dev server | `pnpm dev` (port **45873**) |
-| Production build CN (+ search) | `pnpm build` — auto-runs `postbuild` (Pagefind) via pnpm lifecycle, outputs `dist/` |
-| Production build overseas mirror | `pnpm build:top` — outputs `dist-top/`, runs `scripts/pagefind.mjs` explicitly |
-| Local quick build | `pnpm build:fast` — ~5s, **skips Pagefind** (no og card step: cards are static) |
-| Search index only | `pnpm postbuild` (honours `OUT_DIR`) |
+| Production build CN (+ search + gz) | `pnpm build` — auto-runs `postbuild` (Pagefind + level-9 `.gz` precompress) via pnpm lifecycle, outputs `dist/` |
+| Production build overseas mirror | `pnpm build:top` — outputs `dist-top/`, runs `scripts/pagefind.mjs` and `scripts/precompress.mjs` explicitly |
+| Local quick build | `pnpm build:fast` — ~5s, **skips Pagefind & precompress** (no og card step: cards are static) |
+| Search index + precompress | `pnpm postbuild` (honours `OUT_DIR`) |
 | Preview build | `pnpm preview` |
 | Typecheck | `pnpm check` (`astro check`) |
 | Lint | `pnpm lint` (`biome lint .`) |
@@ -66,8 +66,8 @@
 - `git push` → GitHub Actions builds **both** variants in one job → uploads artifacts → two rsync jobs receive files; servers never run Node/pnpm
 - `fancyflow.cn` is primary and canonical for both sites; `.top` stays crawlable but canonicalizes to `.cn`
 - Each deploy snapshots the previous web root to `/var/www/.releases/` (hardlinks, keeps 3); set repo variable `DEPLOY_TOP=false` to stop shipping the mirror
-- `pnpm postbuild` auto-runs after `pnpm build` (pnpm lifecycle), **not** after `build:fast`; `build:top` invokes `scripts/pagefind.mjs` itself
-- CN server (`new`) was migrated on 2026-11-12: assets live in `/var/www/cdn-fancyflow.cn` and are served same-origin via nginx `alias`; live configs are `docs/nginx/fancyflow.cn.conf` + `docs/cdn-nginx.conf`, applied by `docs/server/apply-cn-nginx.sh` (runbook: `docs/nginx/README.md`)
+- `pnpm postbuild` auto-runs after `pnpm build` (pnpm lifecycle), **not** after `build:fast`; `build:top` invokes `scripts/pagefind.mjs` and `scripts/precompress.mjs` itself
+- CN server (`new`) was migrated on 2026-11-12: assets live in `/var/www/cdn-fancyflow.cn` and are served same-origin via nginx `alias`; live configs are `docs/nginx/fancyflow.cn.conf` + `docs/cdn-nginx.conf` + `docs/nginx/snippets/fancyflow-security-headers.conf`, applied by `docs/server/apply-cn-nginx.sh` (runbook: `docs/nginx/README.md`)
 
 ## R2 Images
 

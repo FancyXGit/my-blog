@@ -16,3 +16,4 @@ function run(args) {
 
 run(["./node_modules/astro/astro.js", "build"]);
 run(["./scripts/pagefind.mjs"]);
+run(["./scripts/precompress.mjs"]);

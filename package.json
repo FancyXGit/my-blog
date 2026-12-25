@@ -9,7 +9,7 @@
     "build": "astro build",
     "build:top": "node scripts/build-top.mjs",
     "build:fast": "node scripts/build-fast.mjs",
-    "postbuild": "node scripts/pagefind.mjs",
+    "postbuild": "node scripts/pagefind.mjs && node scripts/precompress.mjs",
     "preview": "node scripts/preview.mjs",
     "r2:upload": "node scripts/upload-to-r2.cjs",
     "upload:cn": "node scripts/upload-to-r2.cjs --no-r2",
