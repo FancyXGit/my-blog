@@ -1,13 +1,176 @@
 ---
+import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 
+const allPosts = await getAllPosts();
+const postUrls = allPosts.map((post) => `/posts/${post.id}/`);
+
 const meta = {
-	description: "Oops! It looks like this page is lost in space!",
-	title: "Oops! You found a missing page!",
+	description: "你访问的页面似乎漂流到了未知的海域",
+	title: "404 · 页面未找到",
 };
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">404 | Oops something went wrong</h1>
-	<p class="mb-8">Please use the navigation to find your way back</p>
+	<section class="mx-auto flex min-h-[calc(100svh-14rem)] max-w-lg flex-col items-center justify-center py-8 text-center">
+		<p
+			aria-hidden="true"
+			class="select-none bg-gradient-to-r from-accent-two/85 via-accent-one/90 to-accent-two/85 bg-clip-text text-7xl font-bold leading-none tracking-tight text-transparent dark:from-accent-two dark:via-accent-one dark:to-accent-two sm:text-8xl"
+		>
+			404
+		</p>
+
+		<!-- Minimalist mist ocean wave & drifting paper boat -->
+		<svg
+			aria-hidden="true"
+			class="mt-3 h-10 w-56 overflow-visible"
+			fill="none"
+			focusable="false"
+			viewBox="0 0 220 40"
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<defs>
+				<linearGradient id="mist-wave-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
+					<stop offset="0%" stop-color="hsl(var(--theme-accent-one))" stop-opacity="0" />
+					<stop offset="22%" stop-color="hsl(var(--theme-accent-one))" stop-opacity="0.7" />
+					<stop offset="78%" stop-color="hsl(var(--theme-accent-two))" stop-opacity="0.7" />
+					<stop offset="100%" stop-color="hsl(var(--theme-accent-two))" stop-opacity="0" />
+				</linearGradient>
+				<linearGradient id="mist-wave-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
+					<stop offset="0%" stop-color="hsl(var(--theme-accent-two))" stop-opacity="0" />
+					<stop offset="28%" stop-color="hsl(var(--theme-accent-two))" stop-opacity="0.4" />
+					<stop offset="72%" stop-color="hsl(var(--theme-accent-one))" stop-opacity="0.4" />
+					<stop offset="100%" stop-color="hsl(var(--theme-accent-one))" stop-opacity="0" />
+				</linearGradient>
+			</defs>
+
+			<g class="drift-boat" stroke="hsl(var(--theme-accent-base))" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M 98 20 L 122 20 L 118 25 L 102 25 Z" fill="var(--theme-special-lighter)" />
+				<path d="M 103 20 L 110 9 L 117 20" />
+				<path d="M 110 9 L 110 20" opacity="0.65" />
+			</g>
+
+			<path
+				class="drift-wave-primary"
+				d="M 10 26 Q 35 22 60 26 T 110 26 T 160 26 T 210 26"
+				stroke="url(#mist-wave-grad-1)"
+				stroke-width="1.5"
+				stroke-linecap="round"
+			/>
+			<path
+				class="drift-wave-secondary"
+				d="M 26 33 Q 54 30 82 33 T 138 33 T 194 33"
+				stroke="url(#mist-wave-grad-2)"
+				stroke-width="1.25"
+				stroke-linecap="round"
+			/>
+		</svg>
+
+		<h1 class="title mt-4 text-xl sm:text-2xl">好像漂到了无人的海域</h1>
+
+		<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+			<a
+				href="/"
+				class="inline-flex h-9 items-center justify-center rounded-lg bg-gradient-to-r from-accent-one to-accent-two px-4 text-sm font-semibold text-bgColor shadow-md transition-all hover:brightness-110"
+			>
+				回到首页
+			</a>
+
+			{
+				postUrls.length > 0 && (
+					<button
+						type="button"
+						data-random-post
+						data-urls={JSON.stringify(postUrls)}
+						class="inline-flex h-9 items-center justify-center rounded-lg border border-color-150 bg-special-lighter px-4 text-sm font-semibold shadow-sm transition-all hover:border-accent-base/35 hover:bg-special-lightest"
+					>
+						<span class="bg-gradient-to-r from-accent-one to-accent-two bg-clip-text text-transparent">
+							随机漂流一篇
+						</span>
+					</button>
+				)
+			}
+		</div>
+
+		<nav
+			aria-label="快捷导航"
+			class="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-lighter"
+		>
+			<a class="citrus-link hover:text-accent-base" href="/posts/">全部文章</a>
+			<span class="text-lightest" aria-hidden="true">·</span>
+			<a class="citrus-link hover:text-accent-base" href="/series/">公开课系列</a>
+			<span class="text-lightest" aria-hidden="true">·</span>
+			<a class="citrus-link hover:text-accent-base" href="/music/">去听会儿歌</a>
+		</nav>
+
+		<p class="mt-2.5 text-xs text-lightest">
+			也可以按 <span class="font-mono text-lighter">Ctrl / ⌘ + K</span> 站内搜索
+		</p>
+	</section>
 </PageLayout>
+
+<style>
+	.drift-boat {
+		transform-box: fill-box;
+		transform-origin: center bottom;
+		animation: drift-bob 4.6s ease-in-out infinite;
+	}
+
+	.drift-wave-primary {
+		animation: drift-wave 7s ease-in-out infinite;
+	}
+
+	.drift-wave-secondary {
+		animation: drift-wave 9.5s ease-in-out infinite reverse;
+	}
+
+	@keyframes drift-bob {
+		0%,
+		100% {
+			transform: translateY(0px) rotate(-2deg);
+		}
+		50% {
+			transform: translateY(-2.5px) rotate(2.5deg);
+		}
+	}
+
+	@keyframes drift-wave {
+		0%,
+		100% {
+			transform: translateX(-6px);
+		}
+		50% {
+			transform: translateX(6px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.drift-boat,
+		.drift-wave-primary,
+		.drift-wave-secondary {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	const initNotFoundPage = () => {
+		const randomBtn = document.querySelector<HTMLButtonElement>("[data-random-post]");
+		if (randomBtn && randomBtn.dataset.bound !== "true") {
+			randomBtn.dataset.bound = "true";
+			randomBtn.addEventListener("click", () => {
+				try {
+					const urls = JSON.parse(randomBtn.dataset.urls ?? "[]") as string[];
+					if (!Array.isArray(urls) || urls.length === 0) return;
+					const pick = urls[Math.floor(Math.random() * urls.length)];
+					if (pick) window.location.href = pick;
+				} catch {
+					window.location.href = "/posts/";
+				}
+			});
+		}
+	};
+
+	initNotFoundPage();
+	document.addEventListener("astro:after-swap", initNotFoundPage);
+</script>

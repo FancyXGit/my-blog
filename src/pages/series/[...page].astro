@@ -40,10 +40,10 @@ const statusColor = (status: string) => {
 
 const statusBarColor = (status: string) => {
 	const bars: Record<string, string> = {
-		OnGoing: "bg-emerald-500/60 dark:bg-emerald-400/50",
-		Completed: "bg-gradient-to-r from-accent-one/70 to-accent-two/70",
-		Paused: "bg-amber-500/60 dark:bg-amber-400/50",
-		Abandoned: "bg-gray-400/40",
+		OnGoing: "bg-emerald-500/50 dark:bg-emerald-400/40",
+		Completed: "bg-gradient-to-r from-accent-one/60 to-accent-two/60",
+		Paused: "bg-amber-500/50 dark:bg-amber-400/40",
+		Abandoned: "bg-gray-400/30",
 	};
 	return bars[status] ?? "bg-color-200";
 };
@@ -80,13 +80,13 @@ const paginationProps = {
 					{page.data.map((series) => (
 						<li>
 							<a
-								class="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-color-200 bg-special-lighter p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-base/40 hover:bg-special-lightest hover:shadow-lg"
+								class="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-color-150 bg-special-lighter p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-base/35 hover:bg-special-lightest hover:shadow-lg"
 								href={`/series/${series.id}/`}
 							>
 								<span
 									aria-hidden="true"
 									class:list={[
-										"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-60 transition-opacity duration-200 group-hover:opacity-100",
+										"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
 										statusBarColor(series.data.status),
 									]}
 								/>
