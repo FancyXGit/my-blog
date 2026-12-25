@@ -1,23 +1,23 @@
 # 博客色彩体系技术文档
 
-> 站点：fancyflow.top · Astro v5 + Tailwind v3 · 主题通过 `<html data-theme="light|dark">` 切换
-> 最后更新对应配色：浅色 = **薰衣草 `#B79CE0` + 雾霾蓝 `#A3C6E1`**（冷色系）
+> 站点：fancyflow.cn（主站）/ fancyflow.top（镜像） · Astro v5 + Tailwind v3 · 主题通过 `<html data-theme="light|dark">` 切换
+> 当前配色方案（`mist`）：浅色 = **冷纸白 + 雾霾蓝 + 薰衣草**；深色 = **Mist Dark（深空灰蓝）**
 
 ---
 
 ## 1. 整体架构（四层）
 
 ```
-① HSL 原语（global.css 顶部，浅/深两套）
-        │  定义 --hue/--saturation/--bg-*/--fg-* / --theme-accent-* / --theme-link …
+① 调色板原语（src/styles/themes/mist.css，浅/深两套）
+        │  定义 --hue/--saturation/--bg-*/--fg-* / --theme-accent-* / --theme-link / --aurora-* / --code-*
         ▼
-② 派生变量（global.css 中段 :root 共用）
-        │  --theme-bg / --theme-fg → 灰阶 --theme-color-900…50
-        │  --theme-special* / --code-*（代码块 chrome）
+② 语义派生变量（src/styles/tokens.css）
+        │  --theme-bg / --theme-fg → 单调灰阶 --theme-color-950…50
+        │  文本层级 --theme-accent/text/light/lighter/lightest、--selection-*、--aurora-*-image
         ▼
 ③ Tailwind 色名映射（tailwind.config.ts colors）
         │  bgColor / textColor / accent-base / accent-one / accent-two /
-        │  link / accent / quote / lightest| lighter| light / special-* / color-50…900
+        │  link / accent / quote / lightest| lighter| light / special-* / color-50…950
         ▼
 ④ 组件里用类名（text-accent-base、hover:text-accent-two …）
 ```
@@ -32,26 +32,25 @@
 
 ### 2.1 文件位置
 
-| 层 | 文件 | 行 |
+| 层 | 文件 | 区块 |
 |---|---|---|
-| HSL 原语（浅色） | `src/styles/global.css` | `:root, :root[data-theme="light"]` 块 |
-| HSL 原语（深色） | `src/styles/global.css` | `:root[data-theme="dark"]` 块 |
-| 派生灰阶 / code 变量 | `src/styles/global.css` | 公共 `:root` |
+| HSL 原语（浅色） | `src/styles/themes/mist.css` | `:root, :root[data-palette="mist"][data-theme="light"]` |
+| HSL 原语（深色） | `src/styles/themes/mist.css` | `:root[data-theme="dark"], :root[data-palette="mist"][data-theme="dark"]` |
+| 派生灰阶 / 文本层级 / 光斑配方 | `src/styles/tokens.css` | `:root` + Shiki 双主题规则 |
+| 组件与排版样式 | `src/styles/global.css` | 字体、代码顶栏、锚点、灯箱、滚动条等 |
 | Tailwind 色名映射 | `tailwind.config.ts` | `theme.extend.colors` |
 
-### 2.2 浅色主题当前值（2026-09 定版）
+### 2.2 浅色 / 深色核心值（Mist 主题）
 
-| 变量 | 浅色当前值 | ≈Hex | 用途 |
+| 变量 | 浅色当前值 | 深色当前值（Mist Dark） | 用途 |
 |---|---|---|---|
-| `--hue` | `210deg` | — | 底色文字/灰阶的通用色相 |
-| `--saturation` | `12%` | — | 灰阶通用饱和度 |
-| `--bg-saturation` | `4%`（浅色） | — | 页面"纸色"接近纯白；色相仍 210 保持轻微冷调（去蓝，避免吃淡紫光斑） |
-| `--bg-brightness` | `96%` | — | 页面底色亮度（近白） |
-| `--theme-accent-base` | `206deg 45% 42%` | `#3A709A` | 标题 / TOC active / 胶囊按钮（雾霾蓝主） |
-| `--theme-accent-one` | `206deg 50% 50%` | `#4088BF` | 渐变起点（品牌名 / Read Blog 按钮） |
-| `--theme-accent-two` | `268deg 45% 56%` | `#9064C4` | 点缀 / hover / 行内代码 / 脚注（中紫） |
-| `--theme-accent-chip` | `268deg 45% 52%` | `#7C46B9` | TAG 胶囊 / 脚注 chip 填充底（深底白字，浅色专用；深色回退 = accent-two） |
-| `--theme-link` | `206deg 60% 38%` | `#2F6F9E` | 正文外链、社交图标 hover |
+| `--hue` / `--saturation` | `210deg` / `12%` | `220deg` / `16%` | 灰阶通用色相与饱和度 |
+| `--bg-saturation` / `--bg-brightness` | `4%` / `96%` | `16%` / `11.5%` | 页面底色（近白冷纸 / 护眼深空灰蓝） |
+| `--theme-accent-base` | `206deg 45% 42%` | `208deg 32% 72%` | 标题 / TOC active / 胶囊按钮 |
+| `--theme-accent-one` | `206deg 50% 50%` | `208deg 38% 66%` | 渐变起点（品牌名 / Read Blog 按钮） |
+| `--theme-accent-two` | `268deg 45% 49%` | `254deg 28% 71%` | 点缀 / hover / 标题 `#` 锚点 / 行内代码 |
+| `--theme-accent-chip` | `268deg 45% 49%` | `252deg 26% 64%` | TAG 胶囊 / 脚注 chip 填充底 |
+| `--theme-link` | `206deg 60% 38%` | `206deg 46% 68%` | 正文外链、社交图标 hover |
 
 > accent 存成 **HSL 三通道**（`h  s%  l%`）而不是成品色，是为了让 Tailwind 的透明度修饰符
 > （`bg-accent-base/5`、`from-accent-two/85` 等）继续有效。若改成纯 hex 会破坏 `/alpha`。
@@ -99,65 +98,38 @@
 | 代码块底色 chrome | `--code-bg/--code-title-bg/--code-inline-color` | `global.css` 公共 `:root` |
 | 深浅模式 meta 回填 | `--theme-bg` | `BaseHead.astro`、`ThemeProvider.astro` |
 
-### 4.2 不随变量走的可见色（需单独改）
+### 4.2 不随核心三色走的可见色（需单独改）
 
 | 元素 | 机制 | 位置 |
 |---|---|---|
-| **顶部 aurora 光斑 / Series Panel 渐变** | 硬编码 Tailwind 任意值 `[#…]` | 见第 6 节清单 |
-| 代码语法高亮 | rehype-pretty-code `rose-pine` / `rose-pine-dawn` | `astro.config.ts` |
-| admonition 提示框 | `blue.400 / lime.500 / purple.400 / orange.400 / red.500` | `tailwind.config.ts` typography `.aside*` |
-| 系列状态徽章 | `green/blue/amber/gray-*-500` | `series/[...page].astro` |
+| 代码语法高亮 | rehype-pretty-code `rose-pine-dawn` / `rose-pine` | `astro.config.ts` |
+| admonition 提示框 | 浅色走 Tailwind `blue/lime/purple/orange/red`；深色由 `global.css` 柔化覆写 | `tailwind.config.ts` + `src/styles/global.css` |
+| 系列状态徽章 | `emerald/blue/amber/gray` | `src/pages/series/[...page].astro` |
 | Draft 标识、正文 `<mark>` | `text-red-500`、`bg-transparent` | `Masthead.astro`、`PostPreview.astro`、`global.css` |
-| 图片放大遮罩 | `rgba(2,6,23,.78)` 等 | `global.css` |
-| webmanifest 壳色 | `#2bbc8a` / `#1d1f21` | `astro.config.ts` |
-| Music 播放器 | APlayer `theme:"#2bbc8a"` | `SimpleAPlayer.astro` |
+| 图片放大遮罩 | `rgba(2, 6, 23, 0.82)` | `src/styles/global.css` |
+| webmanifest / theme-color | 由 `src/theme.config.ts` 集中定义 | `src/theme.config.ts`、`astro.config.ts`、`ThemeProvider.astro` |
 
 ---
 
-## 5. 深浅模式差异
+## 5. 深浅模式与顶部光斑
 
-- **自动切换**（走 CSS 变量，无需 `dark:`）：底色、文字灰阶、accent 三色、外链、quote、代码块 chrome、meta 主题色。
-- **需要 `dark:` 变体**：aurora 光斑透明度（`dark:opacity-5/10`，Series Panel 为 `dark:opacity-0`）、首页 hero 渐变透明度、主题切换图标、系列状态徽章的 `dark:text-*`。
-- 改动**只动浅色**时，一般只需改 `global.css` 浅色块 + 涉及 `dark:` 变体之外的 class。
-
----
-
-## 6. 顶部光斑 / Series Panel 渐变改法
-
-光斑是**纯色名替换**（结构不动）。当前 token→新色：
-
-| 原 token | 现类内任意值 |
-|---|---|
-| `cyan-300` | `[#B79CE0]`（薰衣草） |
-| `sky-300` | `[#A3C6E1]`（雾霾蓝） |
-| `indigo-300` | `[#87ADD1]`（雾霾蓝深一档） |
-
-**只出现在这 3 个 token 的文件（全站仅 56 处，可安全全库替换）**：
-`src/pages/index.astro`、`src/layouts/Base.astro`、`src/layouts/BlogPost.astro`、
-`src/layouts/Series.astro`、`src/pages/notes/[...slug].astro`、
-`src/components/layout/Header.astro`、`src/components/SeriesPanel.astro`
-
-渐变写法速记：`from-X via-Y to-transparent` = 从 X 过渡到 Y 再淡出；`to-Z` = 到实色 Z。
-Series Panel 那条 = `from-[#B79CE0] via-[#A3C6E1] to-[#87ADD1]`（上薰衣草 → 下深雾霾）。
+- **全量变量驱动**：底色、文字灰阶、accent 三色、外链、quote、代码块 chrome、文本选区 `::selection`、以及顶部环境光斑（`.aurora-backdrop` / `.aurora-hero` / `.aurora-mask`）均由 `src/styles/themes/mist.css` 中的变量控制，切换 `data-theme` 自动联动。
+- **改光斑氛围色**：直接修改 `src/styles/themes/mist.css` 中的 `--aurora-1..3` 与 `--aurora-hero-1..3` 即可，无需改动任何组件类名；光斑配方在 `src/styles/tokens.css`（纯 CSS `radial-gradient`，零 `filter: blur`）。
 
 ---
 
-## 7. 快速换色流程
+## 6. 快速换色流程
 
-1. `pnpm dev` → `http://localhost:45873`（`global.css` 改完热更新）
-2. 只换文字级主题 → 改第 2.2 表里 accent/link 的 HSL（`global.css` 浅色块）
-3. 只换顶部氛围色 → 全库替换第 6 节 token 的任意值
-4. 预览满意 → `pnpm build:fast`（跳过 Pagefind，~5s）
-5. 发布前完整构建 → `pnpm build`（会跑 Pagefind）
-
-> 提示：既想改浅色又不影响深色，记得只编辑 `[data-theme="light"]` 块。
+1. `pnpm dev` → `http://localhost:45873`（修改 `themes/mist.css` / `tokens.css` / `global.css` 自动热更新）
+2. 调整浅色或深色主题 → 编辑 `src/styles/themes/mist.css` 对应 `data-theme` 块（如需同步浏览器状态栏/PWA 壳色，一并更新 `src/theme.config.ts`）
+3. 预览满意 → `pnpm build:fast`（跳过 Pagefind，~5s）
+4. 发布前完整构建 → `pnpm build`（会跑 Pagefind）
 
 ---
 
-## 8. 已知坑（源自代码审计）
+## 7. 历史审计问题状态（均已修复）
 
-- `tailwind.config.ts` 与 safelist 引用了不存在的 `--theme-color-950`（灰阶最大只到 900）——任何 `*-color-950` 无效。
-- `hover:text-bg-accent-base/90` 是非法类（`BlogPost.astro`、`Series.astro` 移动端浮钮），hover 实际不生效。
-- 桌面导航当前页只有 `aria-current`，无可见高亮样式。
-- 品牌名 class 内混入字面量 `'max-[320px]:hidden'` 等死字符串（`Header.astro:35`、`SeriesPanel.astro:28`），不影响样式但属脏数据。
-- 全站无 `::selection` / scrollbar / 全局 focus 自定义，浅色文字选中高亮为浏览器默认。
+- `--theme-color-950` 已在 `src/styles/tokens.css` 补齐，灰阶单调递减；
+- 无用 40 项 Tailwind `safelist`、非法类 `hover:text-bg-accent-base/90` 与死类名字符串已全部清理；
+- 桌面与移动端导航已补齐当前页可见高亮；
+- 已统一补齐 `::selection`、侧栏细滚动条 `.reading-rail-scroll` 与全局 `:focus-visible` 键盘焦点环。
