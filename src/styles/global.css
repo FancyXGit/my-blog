@@ -87,11 +87,6 @@
 		@apply min-h-8 h-auto !important;
 		text-wrap: balance;
 	}
-
-	.prose p,
-	.prose li {
-		text-wrap: pretty;
-	}
 }
 
 /* Single-layer ambient aurora backdrop (zero filter: blur, theme-aware via --aurora-*) */
