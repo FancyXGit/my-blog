@@ -472,6 +472,67 @@ pre code,
 	text-wrap: pretty;
 }
 
+/* Clickable section heading anchor (# -> copy section URL) */
+.prose .heading-anchor {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 0.35rem;
+	padding: 0 0.15rem;
+	border-radius: 0.25rem;
+	color: hsl(var(--theme-accent-two));
+	font-weight: 600;
+	text-decoration: none !important;
+	background-image: none;
+	opacity: 0.72;
+	vertical-align: baseline;
+	transition:
+		color 0.15s ease,
+		opacity 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.prose .heading-anchor:focus-visible,
+.prose .heading-anchor[data-copied="true"] {
+	opacity: 1;
+}
+
+.prose .heading-anchor:hover {
+	background-color: var(--theme-color-100);
+}
+
+.prose .heading-anchor-glyph {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+.prose .heading-anchor-glyph svg {
+	width: 0.85em;
+	height: 0.85em;
+}
+
+.prose .heading-anchor[data-copied="true"]::after {
+	content: "Copied";
+	position: absolute;
+	left: 0;
+	bottom: calc(100% + 0.35rem);
+	padding: 0.18rem 0.45rem;
+	border-radius: 0.375rem;
+	background-color: hsl(var(--theme-accent-base));
+	color: hsl(var(--theme-bg));
+	font-size: 0.7rem;
+	font-weight: 500;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	pointer-events: none;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
 /* Subtle slim scrollbars for sticky reading rails (SeriesPanel & TOC) */
 .reading-rail-scroll {
 	scrollbar-width: thin;
