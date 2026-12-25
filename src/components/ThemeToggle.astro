@@ -27,9 +27,12 @@ import { Icon } from "astro-icon/components";
 	// Note that if you fire the theme-change event outside of this component, it will not be reflected in the button's aria-checked attribute. You will need to add an event listener if you want that.
 	import { rootInDarkMode } from "@/utils/domElement";
 
+	let transitionSeq = 0;
+
 	class ThemeToggle extends HTMLElement {
 		connectedCallback() {
-			const button = this.querySelector<HTMLButtonElement>("button")!;
+			const button = this.querySelector<HTMLButtonElement>("button");
+			if (!button) return;
 			const label = this.querySelector<HTMLElement>(".sr-only");
 
 			const syncState = () => {
@@ -39,21 +42,76 @@ import { Icon } from "astro-icon/components";
 				if (label) label.textContent = isDark ? "Switch to light theme" : "Switch to dark theme";
 			};
 
+			const applyTheme = (nextTheme: "light" | "dark") => {
+				// Dispatch event -> ThemeProvider.astro
+				document.dispatchEvent(
+					new CustomEvent("theme-change", {
+						detail: { theme: nextTheme },
+					}),
+				);
+				syncState();
+			};
+
 			syncState();
 
-			// Button event
 			button.addEventListener("click", () => {
-				// Invert theme
-				let themeChangeEvent = new CustomEvent("theme-change", {
-					detail: {
-						theme: rootInDarkMode() ? "light" : "dark",
-					},
-				});
-				// Dispatch event -> ThemeProvider.astro
-				document.dispatchEvent(themeChangeEvent);
+				const nextTheme: "light" | "dark" = rootInDarkMode() ? "light" : "dark";
+				const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+				const startViewTransition = document.startViewTransition?.bind(document);
 
-				// Set the aria-checked attribute and label
-				syncState();
+				if (!startViewTransition || prefersReducedMotion) {
+					applyTheme(nextTheme);
+					return;
+				}
+
+				const rect = button.getBoundingClientRect();
+				const x = rect.left + rect.width / 2;
+				const y = rect.top + rect.height / 2;
+				const endRadius = Math.hypot(
+					Math.max(x, window.innerWidth - x),
+					Math.max(y, window.innerHeight - y),
+				);
+
+				const root = document.documentElement;
+				const seq = ++transitionSeq;
+				root.dataset.themeTransition = "true";
+				button.style.viewTransitionName = "theme-toggle";
+
+				const transition = startViewTransition(() => {
+					applyTheme(nextTheme);
+				});
+
+				transition.ready
+					.then(() => {
+						root.animate(
+							{
+								clipPath: [
+									`circle(0px at ${x}px ${y}px)`,
+									`circle(${endRadius}px at ${x}px ${y}px)`,
+								],
+							},
+							{
+								duration: 500,
+								easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+								fill: "both",
+								pseudoElement: "::view-transition-new(root)",
+							},
+						);
+					})
+					.catch(() => {
+						// Ignored when a rapid click supersedes the active transition.
+					});
+
+				transition.finished
+					.catch(() => {
+						// Ignored when aborted by a newer transition.
+					})
+					.finally(() => {
+						if (seq === transitionSeq) {
+							button.style.viewTransitionName = "";
+							delete root.dataset.themeTransition;
+						}
+					});
 			});
 		}
 	}
