@@ -25,7 +25,8 @@ const buildPageItems = (current: number, total: number): Array<number | "ellipsi
 	const sorted = Array.from(pages).sort((a, b) => a - b);
 	const items: Array<number | "ellipsis"> = [];
 	for (let i = 0; i < sorted.length; i++) {
-		const num = sorted[i]!;
+		const num = sorted[i];
+		if (num === undefined) continue;
 		const prev = sorted[i - 1];
 		if (prev !== undefined && num - prev > 1) {
 			items.push("ellipsis");
