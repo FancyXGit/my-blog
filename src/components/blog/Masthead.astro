@@ -5,6 +5,7 @@ import { Icon } from "astro-icon/components";
 import TocIcon from "@/components/icons/TocIcon.astro";
 import PostMetaStats from "@/components/blog/PostMetaStats.astro";
 import { assetUrl } from "@/utils/asset";
+import { lookupImageDimensions } from "@/utils/image-meta";
 import { isCN } from "@/utils/site";
 import Separator from "../Separator.astro";
 
@@ -34,6 +35,9 @@ const postSeries = content.data.seriesId
           })
     : null;
 const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length;
+const coverDims = content.data.coverImage?.src
+	? lookupImageDimensions(content.data.coverImage.src)
+	: undefined;
 ---
 
 <div id="sticky-title-sentinel" class="pointer-events-none h-0 w-full" aria-hidden="true"></div>
@@ -116,9 +120,12 @@ const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)
 				<img
 					alt={content.data.coverImage.alt}
 					class="h-full w-full object-cover"
+					decoding="async"
 					fetchpriority="high"
+					height={coverDims?.[1]}
 					loading="eager"
 					src={assetUrl(content.data.coverImage.src)}
+					width={coverDims?.[0]}
 				/>
 			</div>
 		</div>
