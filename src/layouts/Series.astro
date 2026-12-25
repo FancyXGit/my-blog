@@ -83,8 +83,10 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 	<div class="pointer-events-none fixed bottom-8 right-5 z-40 hidden flex-col items-center gap-3 md:flex xl:right-[max(1.5rem,calc(50%-42.5rem))]">
 		<button
 			id="to-top-button"
+			type="button"
 			class="relative flex h-12 w-12 translate-y-6 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
 			aria-label="Back to Top"
+			data-to-top
 			data-show="false"
 		>
 			<span class="absolute inset-0 rounded-full bg-special-lighter flex items-center justify-center" aria-hidden="true">
@@ -103,7 +105,28 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 		</button>
 	</div>
 
-	<div class="fixed bottom-5 right-4 z-30 flex flex-col gap-2 md:hidden">
+	<div class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-30 flex flex-col gap-2 md:hidden">
+		<button
+			id="to-top-button-mobile"
+			type="button"
+			aria-label="Back to Top"
+			data-to-top
+			data-show="false"
+			class="pointer-events-none flex size-10 translate-y-2 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base opacity-0 shadow-md backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-color-100 data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+		>
+			<svg
+				aria-hidden="true"
+				class="size-5"
+				fill="none"
+				focusable="false"
+				stroke="currentColor"
+				stroke-width="2"
+				viewBox="0 0 24 24"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
 		{hasToc && (
 			<button
 				id="toggle-toc-mobile"
