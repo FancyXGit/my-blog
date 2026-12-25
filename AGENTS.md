@@ -20,24 +20,24 @@
 - Content collections (`post`, `note`, `series`) in `src/content/<collection>/` as `.md`/`.mdx`; content config at `src/content.config.ts` (Astro v5 loader API, `image()` schema); alias `@/*` → `src/*`; site config at `src/site.config.ts`
 - Remark plugins live in `src/plugins/` and are wired in `astro.config.ts` `markdown.remarkPlugins`: reading-time, math, directives/admonitions, and `remark-linebreak-paragraph` (renders two-trailing-space line breaks as separate paragraphs with block gaps — **global** behavior; delete it from `remarkPlugins` to restore tight soft-break lines)
 - Layouts: `Base.astro` (shared shell, exposes `sidebar` named slot), `BlogPost.astro` + `Series.astro` (reading pages), pages under `src/pages`
-- **Theme**: light/dark via `<html data-theme>`; all colors derive from HSL variables (`--hue`, `--saturation`, `--bg-brightness`, …) in `src/styles/global.css`
+- **Theme**: light/dark via `<html data-theme>`; design tokens live in `src/styles/tokens.css`, concrete palette colors (`mist` light + Mist Dark) live in `src/styles/themes/mist.css`, and layout/component rules live in `src/styles/global.css`
 - **Syntax highlighting**: separate from page theme — `rehype-pretty-code` in `astro.config.ts` (rose-pine dark / rose-pine-dawn light)
 - **Search**: Pagefind (`dist/pagefind`), only pages with `data-pagefind-body` are indexed
 
 ### Fonts
 
-- Latin UI font = self-hosted **Sunghyun Sans** (SIL OFL 1.1, `src/assets/fonts/SunghyunSans-*.latin.{woff2,ttf}`, latin-only subsets, registered in `global.css`; CJK still falls back to OS fonts)
-- CJK is **not** in those files → falls back to OS fonts (e.g. MiYaHei/PingFang); no explicit CJK stack configured yet (see plan)
+- Latin UI font = self-hosted **Sunghyun Sans** (SIL OFL 1.1, `src/assets/fonts/SunghyunSans-*.latin.{woff2,ttf}`, 4 latin-only subsets with exact `unicode-range` in `global.css` + Regular `preload` in `BaseHead.astro`)
+- CJK fallback stack (`PingFang SC`, `Hiragino Sans GB`, `Noto Sans SC`, `Microsoft YaHei`) is configured in `tailwind.config.ts` `fontFamily.sans`
 - Code font = self-hosted **Fira Code** variable font `src/assets/fonts/FiraCode-VF.woff2` (300–700), wired as `fontFamily.mono` (first entry) in `tailwind.config.ts`; ligatures enabled
-- Global `html` has `letter-spacing: 0.025em` (hurts CJK; candidate change in plan)
+- `letter-spacing: 0.025em` is scoped strictly to English-heavy nav/brand elements (`header nav a`, `footer nav a`, `header a strong`) so CJK body text is unaffected
 
-### Code styling knobs (all in `src/styles/global.css`)
+### Code styling knobs (`src/styles/tokens.css` & `src/styles/themes/mist.css`)
 
 | Variable | Purpose |
 |----------|---------|
 | `--code-font-weight` | uniform weight for inline + block code (default 500 per user preference) |
 | `--code-inline-color` | inline code text color; `:not(pre) > code` has **no background/padding**, only accent color + mono font |
-| `--code-bg`, `--code-title-bg`, `--code-inline-bg` | block code chrome (palette tweak still pending in plan) |
+| `--code-bg`, `--code-title-bg`, `--code-border` | unified 32px header bar + code block chrome (paired with `rose-pine-dawn` / `rose-pine`) |
 
 ### Images
 

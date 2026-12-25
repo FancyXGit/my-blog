@@ -303,6 +303,30 @@ export default {
             "--tw-prose-links": theme("colors.link / 1"),
             "--tw-prose-quotes": theme("colors.quote / 1"),
             // "--tw-prose-th-borders": "#666",
+            h1: {
+              fontSize: "1.5rem",
+              lineHeight: "1.35",
+            },
+            h2: {
+              fontSize: "1.3125rem",
+              lineHeight: "1.4",
+            },
+            h3: {
+              fontSize: "1.125rem",
+              lineHeight: "1.45",
+            },
+            h4: {
+              fontSize: "1rem",
+              lineHeight: "1.5",
+            },
+            h5: {
+              fontSize: "0.9375rem",
+              lineHeight: "1.5",
+            },
+            h6: {
+              fontSize: "0.875rem",
+              lineHeight: "1.5",
+            },
             "code::before": { content: "none" },
             "code::after": { content: "none" },
           },

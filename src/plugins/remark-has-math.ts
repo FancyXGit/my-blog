@@ -17,7 +17,8 @@ export const remarkHasMath: Plugin<[], Root> = () => (tree, file) => {
 		return undefined;
 	});
 
-	const astroData = (file.data.astro ??= {}) as { frontmatter?: Record<string, unknown> };
+	file.data.astro ??= {};
+	const astroData = file.data.astro as { frontmatter?: Record<string, unknown> };
 	astroData.frontmatter ??= {};
 	astroData.frontmatter.hasMath = hasMath;
 };

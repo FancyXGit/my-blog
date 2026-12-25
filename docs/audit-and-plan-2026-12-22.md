@@ -1,7 +1,7 @@
 # 博客全面审查报告与改造方案（2026-12-22，更新于 2026-12-25）
 
 > **初审日期**：2026-12-22  
-> **最新同步**：2026-12-25（已合并 `fix/visual-polish-and-mobile`、`feat/reading-layout-redesign`、`perf/frontend-assets-optimization`）  
+> **最新同步**：2026-12-25（已合并 `fix/visual-polish-and-mobile`、`feat/reading-layout-redesign`、`perf/frontend-assets-optimization`，并完成 `feat/reading-nav-polish`）  
 > **评估范围**：本地仓库源码（`src/`、`scripts/`、`astro.config.ts`、`tailwind.config.ts`、`docs/nginx/`）+ 线上 `new` 服务器实测（nginx 1.24、`/var/www/fancyflow.cn`、`/var/www/cdn-fancyflow.cn`）
 
 ---
@@ -18,6 +18,7 @@
 | 方案 6 | 浅/深模式色彩与对比度精调 | ✅ 已完成 | 拆分 `tokens.css` + `themes/mist.css`；修复浅色次级文字倒挂；深色采用 Mist Dark 护眼灰蓝方案；新增 `::selection`、统一主题色、移动端 `html` 恢复 `text-base`（`5745c4e`、`18a35fd`） |
 | 方案 7 | 代码块外观与复制交互 | ✅ 已完成 | 选用 7B 统一细顶栏（32px `.code-header` + 语言徽章 + 细边框）与纯图标 `.copy-code` 按钮，修复类名、无障碍属性与剪贴板降级（`5745c4e`） |
 | 布局改版 | B1 三栏阅读画布与系列导航 | ✅ 已完成 | 落地 B1 对称三栏（无框 `SeriesPanel` + 740–760px 正文 + 无框 `TOC`）、移动端 TOC/Series 抽屉、文末 `SeriesNav` 上下篇导航、导航当前页高亮、图片灯箱锁滚动/图注/深色底、清理死类名与无用 40 项 Tailwind `safelist`（`86f9659`、`425fa83`、`ce5190b`） |
+| 体验补齐 | 阅读交互、导航与排版精修（原 §3.1 & §3.3） | ✅ 已完成 | TOC 改为正文 `.prose` 区间 + 偏移缓存与 `ResizeObserver`；移动端回顶 FAB；搜索 `Ctrl/Cmd+K` 与无障碍；分页调整（Posts 12 / Notes 10）+ 页码导航；章节 `#` 客户端点击复制锚点；`BlogPosting` JSON-LD；灯箱键盘触发与焦点还原；RSS 按时间倒序 + 标签；首页语义化 `<h1>`；Masthead 吸顶动态截断；全局 `h1–h6` 去 `!important` 重整层级；Biome/TS 工程清零（页脚保持简洁原样） |
 
 ---
 
@@ -36,29 +37,7 @@
 
 ## 三、待办改造清单（剩余未动项）
 
-### 3.1 第二批：阅读与导航体验补齐（纯前端，优先推荐）
-
-1. **【P1】TOC 进度条算法修复 + 滚动性能优化**（`src/components/blog/TOC.astro`）
-   - 现状：按「首尾标题区间」计算百分比（文末大段内容尚未读完即到达 100%），且每帧 rAF 内对所有标题调用 `getBoundingClientRect()`。
-   - 改法：进度基准改为 `<article>` 实际阅读区间（顶部到底部减视口高度），并缓存标题偏移量（仅在窗口 resize 或内容高度变化时刷新）。
-2. **【P1】移动端返回顶部按钮**（`src/layouts/BlogPost.astro`、`src/layouts/Series.astro`）
-   - 现状：`#to-top-button` 仍为 `hidden md:flex`，移动端长文缺少回顶入口。
-   - 改法：融入移动端右下角现有 FAB 组（TOC / Series 上方），滚动超过阈值后平滑显现。
-3. **【P1】搜索补 `Ctrl/Cmd + K` 快捷键 & 无障碍小修**（`src/components/Search.astro`）
-   - 现状：目前仅支持 `/` 键，打开搜索按钮缺少 `aria-label`。
-   - 改法：补 `Ctrl/Cmd + K` 切换开关（同样排除或合理处理焦点），补 `aria-label="Search"`。
-4. **【P1】文章 / 笔记列表分页调大**（`src/pages/posts/[...page].astro`、`src/pages/notes/[...page].astro`）
-   - 现状：每页仅 5 篇（~90 篇文章需翻 18 页）。
-   - 改法：建议调至 Posts `12–15` 篇 / Notes `10` 篇。
-5. **【P1】章节标题 `#` 一键复制锚点链接**（`astro.config.ts` + 插件/脚本）
-   - 现状：标题前 `#` 为纯 CSS 伪元素，无法点击复制该节链接。
-   - 改法：接入 `rehype-autolink-headings`（或轻量自定义 rehype 插件），点击复制带 hash URL 并给出轻提示。
-6. **【P2】可见入口补全 & SEO/无障碍收尾**
-   - 在页脚（`src/components/layout/Footer.astro`）补充 `Tags` / `Music` / `RSS` 可见入口（保持顶栏清爽）。
-   - 文章页（`src/layouts/BlogPost.astro`）补充 `BlogPosting` JSON-LD 结构化数据。
-   - 图片灯箱（`src/layouts/Base.astro`）补充键盘聚焦触发（`tabindex="0"` + `Enter`/`Space` 打开，关闭后焦点还原）。
-
-### 3.2 第三批：Nginx 深化与构建期预压缩（原方案 4，涉及 `new` 服务器）
+### 3.1 Nginx 深化与构建期预压缩（原方案 4，涉及 `new` 服务器）
 
 改动同步落入 `docs/nginx/fancyflow.cn.conf`、`docs/server/apply-cn-nginx.sh`，并在 `new` 上执行 `nginx -t && systemctl reload nginx` 验证：
 
@@ -76,12 +55,6 @@
    - `location = /pagefind/pagefind-entry.json` 设为 `Cache-Control "no-cache"`，保证新文章发布立即可搜；其余带 hash 分片保持 7–30 天缓存。
 4. **文件描述符缓存**：
    - 开启轻量 `open_file_cache max=2000 inactive=60s; open_file_cache_valid 30s; open_file_cache_min_uses 2;`。
-
-### 3.3 可选排版精修（改动面较广，单独回归）
-
-- **全局 `h1–h6` 去 `!important` 重整层级**（`src/styles/global.css:62-87`）：当前把 `h4–h6` 锁死在 `text-base` 并使用 `!important`，导致组件需写 `!text-[...]` 对抗。去除后需抽查多篇长文与列表页标题比例。
-- **`Masthead` 桌面端主 `h1` 截断策略**（`src/components/blog/Masthead.astro:41`、`src/layouts/Series.astro:35`）：目前为配合 `md:sticky md:top-8` 使用 `md:line-clamp-1`，可评估是否改为「未吸顶完整展示、吸顶后单行截断」。
-- **文档同步**：顺手清理 `AGENTS.md` 与 `docs/colors.md` 中关于字体栈、`letter-spacing` 与旧坑的过时备注。
 
 ---
 

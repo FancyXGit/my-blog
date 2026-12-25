@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
 import Badge from "@/components/Badge.astro";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const MAX_POSTS_PER_PAGE = 5;
+	const MAX_POSTS_PER_PAGE = 12;
 	const MAX_TAGS = 20;
 	const allPosts = await getAllPosts();
 	const uniqueTags = getUniqueTags(allPosts).slice(0, MAX_TAGS);
@@ -33,6 +33,9 @@ const meta = {
 };
 
 const paginationProps = {
+	baseUrl: "/posts",
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Page",

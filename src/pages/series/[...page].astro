@@ -56,6 +56,9 @@ const statusColor = (status: string) => {
 };
 
 const paginationProps = {
+	baseUrl: "/series",
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Page",
@@ -88,7 +91,7 @@ const paginationProps = {
 								href={`/series/${series.id}/`}
 							>
 								<div class="flex items-start justify-between gap-3">
-									<h2 class="title text-base leading-6 text-accent-base group-hover:text-accent-two">
+									<h2 class="title text-xl leading-7 text-accent-base group-hover:text-accent-two">
 										{series.data.title}
 									</h2>
 								<span class={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}>

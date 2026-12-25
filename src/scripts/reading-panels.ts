@@ -152,28 +152,54 @@ function setupReadingPanel(options: PanelOptions) {
 }
 
 function setupScrollButtons() {
-	const scrollBtn = document.getElementById("to-top-button") as HTMLButtonElement | null;
-	if (!scrollBtn) return;
+	const scrollBtns = Array.from(
+		document.querySelectorAll<HTMLButtonElement>("[data-to-top], #to-top-button"),
+	);
+	if (scrollBtns.length === 0) return;
 
 	const likeBtn = document.getElementById("like-button") as HTMLButtonElement | null;
 
 	const updateScrollButtons = () => {
 		const show = String(window.scrollY > SHOW_SCROLL_BTN_AFTER);
-		scrollBtn.dataset.show = show;
+		for (const btn of scrollBtns) {
+			btn.dataset.show = show;
+		}
 		if (likeBtn) {
 			likeBtn.dataset.show = show;
 		}
 	};
 
-	scrollBtn.addEventListener("click", () => {
+	const scrollToTop = () => {
 		const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 			? "auto"
 			: "smooth";
 		document.documentElement.scrollTo({ behavior, top: 0 });
-	});
+	};
+
+	for (const btn of scrollBtns) {
+		btn.addEventListener("click", scrollToTop);
+	}
 
 	updateScrollButtons();
 	window.addEventListener("scroll", updateScrollButtons, { passive: true });
+}
+
+function setupStickyTitle() {
+	const sentinel = document.getElementById("sticky-title-sentinel");
+	const titleBar = document.getElementById("sticky-title-bar");
+	if (!sentinel || !titleBar || typeof IntersectionObserver === "undefined") return;
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			const entry = entries[0];
+			if (!entry) return;
+			const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 32;
+			titleBar.dataset.stuck = String(stuck);
+		},
+		{ rootMargin: "-32px 0px 0px 0px", threshold: 0 },
+	);
+
+	observer.observe(sentinel);
 }
 
 export function initReadingPanels() {
@@ -201,4 +227,5 @@ export function initReadingPanels() {
 	});
 
 	setupScrollButtons();
+	setupStickyTitle();
 }

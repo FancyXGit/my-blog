@@ -12,6 +12,8 @@ import SeriesPanel from "@/components/SeriesPanel.astro";
 import SeriesNav from "@/components/blog/SeriesNav.astro";
 import { Icon } from "astro-icon/components";
 import TocIcon from "@/components/icons/TocIcon.astro";
+import { canonicalOrigin, siteConfig } from "@/site.config";
+import { assetUrl } from "@/utils/asset";
 import { isCN } from "@/utils/site";
 
 interface Props {
@@ -19,9 +21,40 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, publishDate, seriesId } = post.data;
+const { coverImage, ogImage, title, description, updatedDate, publishDate, seriesId, tags } =
+	post.data;
 
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
+const canonicalPostUrl = new URL(Astro.url.pathname, canonicalOrigin).href;
+const rawSocialImage = coverImage?.src ? assetUrl(coverImage.src) : ogImage ?? "/social-card.png";
+const structuredImageUrl = new URL(rawSocialImage, canonicalOrigin).href;
+const blogPostingJsonLd = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	headline: title,
+	description,
+	datePublished: publishDate.toISOString(),
+	dateModified: articleDate,
+	author: {
+		"@type": "Person",
+		name: siteConfig.author,
+		url: canonicalOrigin,
+	},
+	publisher: {
+		"@type": "Person",
+		name: siteConfig.author,
+		url: canonicalOrigin,
+	},
+	mainEntityOfPage: {
+		"@type": "WebPage",
+		"@id": canonicalPostUrl,
+	},
+	url: canonicalPostUrl,
+	image: structuredImageUrl,
+	inLanguage: siteConfig.lang,
+	...(tags.length > 0 ? { keywords: tags } : {}),
+};
+
 const { headings, remarkPluginFrontmatter } = await render(post);
 const hasToc = headings.length > 0;
 const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
@@ -29,6 +62,12 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 
 <BaseLayout meta={{ articleDate, description, ogImage, title }} layout="reading">
 	{hasMath && <link slot="head" rel="stylesheet" href={katexCssUrl} />}
+	<script
+		is:inline
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c")}
+	/>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<div
@@ -45,7 +84,7 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 			<Masthead content={post} />
 
 			<article class="mt-6 grid min-w-0 grid-cols-1 break-words pt-2" data-pagefind-body>
-				<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base prose-headings:before:text-accent-two sm:prose-headings:before:content-['#'] sm:prose-headings:before:mr-1.5 sm:prose-th:before:content-none">
+				<div class="prose prose-citrus max-w-none flex-grow prose-headings:font-semibold prose-headings:text-accent-base">
 					<slot />
 				</div>
 				{seriesId && <SeriesNav seriesId={seriesId} currentPostId={post.id} />}
@@ -62,8 +101,10 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 		{!isCN && <LikeButton />}
 		<button
 			id="to-top-button"
+			type="button"
 			class="relative flex h-12 w-12 translate-y-6 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
 			aria-label="Back to Top"
+			data-to-top
 			data-show="false"
 		>
 			<span class="absolute inset-0 rounded-full bg-special-lighter flex items-center justify-center" aria-hidden="true">
@@ -82,34 +123,53 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 		</button>
 	</div>
 
-	{(seriesId || hasToc) && (
-		<div class="fixed bottom-5 right-4 z-30 flex flex-col gap-2 md:hidden">
-			{hasToc && (
-				<button
-					id="toggle-toc-mobile"
-					type="button"
-					aria-label="Toggle Table of Contents"
-					aria-controls="toc-panel"
-					aria-expanded="false"
-					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
-				>
-					<TocIcon class="size-5" />
-				</button>
-			)}
-			{seriesId && (
-				<button
-					id="toggle-panel-mobile"
-					type="button"
-					aria-label="Toggle Series Panel"
-					aria-controls="series-panel"
-					aria-expanded="false"
-					class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
-				>
-					<Icon aria-hidden="true" class="size-5" name="solar:notes-line-duotone" />
-				</button>
-			)}
-		</div>
-	)}
+	<div class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-30 flex flex-col gap-2 md:hidden">
+		<button
+			id="to-top-button-mobile"
+			type="button"
+			aria-label="Back to Top"
+			data-to-top
+			data-show="false"
+			class="pointer-events-none flex size-10 translate-y-2 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base opacity-0 shadow-md backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-color-100 data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+		>
+			<svg
+				aria-hidden="true"
+				class="size-5"
+				fill="none"
+				focusable="false"
+				stroke="currentColor"
+				stroke-width="2"
+				viewBox="0 0 24 24"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		{hasToc && (
+			<button
+				id="toggle-toc-mobile"
+				type="button"
+				aria-label="Toggle Table of Contents"
+				aria-controls="toc-panel"
+				aria-expanded="false"
+				class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
+			>
+				<TocIcon class="size-5" />
+			</button>
+		)}
+		{seriesId && (
+			<button
+				id="toggle-panel-mobile"
+				type="button"
+				aria-label="Toggle Series Panel"
+				aria-controls="series-panel"
+				aria-expanded="false"
+				class="flex size-10 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base shadow-md backdrop-blur-md transition-colors hover:bg-color-100"
+			>
+				<Icon aria-hidden="true" class="size-5" name="solar:notes-line-duotone" />
+			</button>
+		)}
+	</div>
 </BaseLayout>
 
 <script>
