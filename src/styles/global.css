@@ -230,16 +230,16 @@ figure[data-rehype-pretty-code-figure] {
 
 /* Header-bar code controls (left: title or lang, right: compact icon-only copy button) */
 .code-toolbar {
+	@apply font-sans;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
 	flex-shrink: 0;
 	margin-left: auto;
-	font-family: theme("fontFamily.sans");
 }
 
 .code-lang {
-	font-family: theme("fontFamily.mono");
+	@apply font-mono;
 	font-size: 0.72rem;
 	font-weight: 500;
 	letter-spacing: 0.02em;
