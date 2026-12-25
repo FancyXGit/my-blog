@@ -119,6 +119,19 @@ server {
         try_files $uri =404;
     }
 
+    # Cache static icons, manifest, and social card to avoid per-page 304 revalidation.
+    location ^~ /icons/ {
+        include /etc/nginx/snippets/fancyflow-security-headers.conf;
+        add_header Cache-Control "public, max-age=604800";
+        try_files $uri =404;
+    }
+
+    location ~* ^/(?:favicon-32x32\.png|icon-512x512\.png|social-card\.png|manifest\.webmanifest)$ {
+        include /etc/nginx/snippets/fancyflow-security-headers.conf;
+        add_header Cache-Control "public, max-age=604800";
+        try_files $uri =404;
+    }
+
     # Revalidate the Pagefind entry manifest so newly published posts become
     # searchable immediately while hashed chunks keep long cache TTLs.
     location = /pagefind/pagefind-entry.json {
