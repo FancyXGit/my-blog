@@ -235,7 +235,7 @@ export function initReadingPanels() {
 		desktopMinWidth: 1280,
 		offscreenClass: "-translate-x-full",
 		openEventName: "series-panel-open",
-		closeOnEvents: ["mobile-drawer-open", "toc-panel-open"],
+		closeOnEvents: ["mobile-drawer-open", "toc-panel-open", "links-menu-open"],
 	});
 
 	setupReadingPanel({
@@ -246,7 +246,7 @@ export function initReadingPanels() {
 		desktopMinWidth: 1024,
 		offscreenClass: "translate-x-full",
 		openEventName: "toc-panel-open",
-		closeOnEvents: ["mobile-drawer-open", "series-panel-open"],
+		closeOnEvents: ["mobile-drawer-open", "series-panel-open", "links-menu-open"],
 		closeOnLinkClick: true,
 	});
 

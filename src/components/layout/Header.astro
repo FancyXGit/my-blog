@@ -1,4 +1,5 @@
 ---
+import LinksMenu from "@/components/LinksMenu.astro";
 import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import { siteConfig, menuLinks } from "@/site.config";
@@ -119,35 +120,7 @@ const isSeriesActive = isNavActive("/series/");
 						stickyControls && "md:fixed md:right-[max(2rem,calc(50%-25rem))] md:top-8 md:z-30",
 					]}
 				>
-					<a
-						aria-label="开往 - Travelling"
-						class="hidden h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-accent-two md:flex"
-						href="https://www.travellings.cn/go.html"
-						rel="noopener"
-						target="_blank"
-						title="开往 - 友链接力"
-					>
-						<svg
-							aria-hidden="true"
-							class="h-6 w-6"
-							fill="none"
-							focusable="false"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg"
-						>
-							<rect width="16" height="16" x="4" y="3" rx="2"></rect>
-							<path d="M4 11h16"></path>
-							<path d="M12 3v8"></path>
-							<path d="m8 19-2 3"></path>
-							<path d="m18 22-2-3"></path>
-							<path d="M8 15h.01"></path>
-							<path d="M16 15h.01"></path>
-						</svg>
-					</a>
+					<LinksMenu />
 					<Search />
 					<ThemeToggle />
 				</div>
@@ -312,6 +285,7 @@ const isSeriesActive = isNavActive("/series/");
 
 		document.addEventListener("series-panel-open", closeDrawer);
 		document.addEventListener("toc-panel-open", closeDrawer);
+		document.addEventListener("links-menu-open", closeDrawer);
 	});
 </script>
 
