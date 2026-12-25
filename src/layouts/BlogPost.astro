@@ -12,6 +12,8 @@ import SeriesPanel from "@/components/SeriesPanel.astro";
 import SeriesNav from "@/components/blog/SeriesNav.astro";
 import { Icon } from "astro-icon/components";
 import TocIcon from "@/components/icons/TocIcon.astro";
+import { canonicalOrigin, siteConfig } from "@/site.config";
+import { assetUrl } from "@/utils/asset";
 import { isCN } from "@/utils/site";
 
 interface Props {
@@ -19,9 +21,40 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, publishDate, seriesId } = post.data;
+const { coverImage, ogImage, title, description, updatedDate, publishDate, seriesId, tags } =
+	post.data;
 
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString();
+const canonicalPostUrl = new URL(Astro.url.pathname, canonicalOrigin).href;
+const rawSocialImage = coverImage?.src ? assetUrl(coverImage.src) : ogImage ?? "/social-card.png";
+const structuredImageUrl = new URL(rawSocialImage, canonicalOrigin).href;
+const blogPostingJsonLd = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	headline: title,
+	description,
+	datePublished: publishDate.toISOString(),
+	dateModified: articleDate,
+	author: {
+		"@type": "Person",
+		name: siteConfig.author,
+		url: canonicalOrigin,
+	},
+	publisher: {
+		"@type": "Person",
+		name: siteConfig.author,
+		url: canonicalOrigin,
+	},
+	mainEntityOfPage: {
+		"@type": "WebPage",
+		"@id": canonicalPostUrl,
+	},
+	url: canonicalPostUrl,
+	image: structuredImageUrl,
+	inLanguage: siteConfig.lang,
+	...(tags.length > 0 ? { keywords: tags } : {}),
+};
+
 const { headings, remarkPluginFrontmatter } = await render(post);
 const hasToc = headings.length > 0;
 const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
@@ -29,6 +62,12 @@ const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 
 <BaseLayout meta={{ articleDate, description, ogImage, title }} layout="reading">
 	{hasMath && <link slot="head" rel="stylesheet" href={katexCssUrl} />}
+	<script
+		is:inline
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c")}
+	/>
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<div

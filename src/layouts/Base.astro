@@ -58,26 +58,48 @@ const {
 		<script is:inline>
 			(() => {
 				const ZOOM_IMG_ATTR = "data-image-zoom-bound";
+				const CLOSE_ICON =
+					'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 				let activeOverlay = null;
+				let activeCloseBtn = null;
+				let lastFocusedEl = null;
 				let prevBodyOverflow = "";
 
-				const closeOverlay = () => {
+				const closeOverlay = (restoreFocus = true) => {
 					if (!activeOverlay) return;
 					activeOverlay.classList.remove("is-open");
 					const node = activeOverlay;
+					const focusTarget = restoreFocus ? lastFocusedEl : null;
 					activeOverlay = null;
+					activeCloseBtn = null;
+					lastFocusedEl = null;
 					document.body.style.overflow = prevBodyOverflow;
 					setTimeout(() => node.remove(), 180);
+					if (focusTarget && focusTarget.isConnected) {
+						focusTarget.focus();
+					}
 				};
 
 				const openOverlay = (img) => {
-					closeOverlay();
+					const triggerEl =
+						document.activeElement instanceof HTMLElement ? document.activeElement : img;
+					const preservedFocus = activeOverlay ? lastFocusedEl : triggerEl;
+					closeOverlay(false);
+					lastFocusedEl = preservedFocus;
 
 					const overlay = document.createElement("div");
 					overlay.className = "image-zoom-overlay";
 					overlay.setAttribute("role", "dialog");
 					overlay.setAttribute("aria-modal", "true");
 					overlay.setAttribute("aria-label", "Image preview");
+
+					const closeBtn = document.createElement("button");
+					closeBtn.type = "button";
+					closeBtn.className = "image-zoom-close";
+					closeBtn.setAttribute("aria-label", "Close image preview");
+					closeBtn.innerHTML = CLOSE_ICON;
+					closeBtn.addEventListener("click", () => closeOverlay());
+					overlay.appendChild(closeBtn);
 
 					const figure = document.createElement("figure");
 					figure.className = "image-zoom-figure";
@@ -111,22 +133,40 @@ const {
 
 					requestAnimationFrame(() => overlay.classList.add("is-open"));
 					activeOverlay = overlay;
+					activeCloseBtn = closeBtn;
+					closeBtn.focus();
 				};
 
 				const bindImageZoom = () => {
 					document.querySelectorAll(".prose img").forEach((img) => {
 						if (img.hasAttribute(ZOOM_IMG_ATTR)) return;
 						img.setAttribute(ZOOM_IMG_ATTR, "true");
+						img.tabIndex = 0;
+						img.setAttribute("role", "button");
+						img.setAttribute("aria-haspopup", "dialog");
+						const altText = (img.alt || "").trim();
+						img.setAttribute("aria-label", altText ? `Zoom image: ${altText}` : "Zoom image");
 						img.addEventListener("click", (event) => {
 							event.preventDefault();
 							openOverlay(img);
+						});
+						img.addEventListener("keydown", (event) => {
+							if (event.key === "Enter" || event.key === " ") {
+								event.preventDefault();
+								openOverlay(img);
+							}
 						});
 					});
 				};
 
 				document.addEventListener("keydown", (event) => {
+					if (!activeOverlay) return;
 					if (event.key === "Escape") {
+						event.preventDefault();
 						closeOverlay();
+					} else if (event.key === "Tab" && activeCloseBtn) {
+						event.preventDefault();
+						activeCloseBtn.focus();
 					}
 				});
 

@@ -436,6 +436,37 @@ pre code,
 	opacity: 1;
 }
 
+.image-zoom-close {
+	position: fixed;
+	top: calc(1rem + env(safe-area-inset-top));
+	right: 1rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 9999px;
+	background: rgba(15, 23, 42, 0.7);
+	color: rgba(248, 250, 252, 0.92);
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.image-zoom-close:hover {
+	background: rgba(30, 41, 59, 0.9);
+	border-color: rgba(255, 255, 255, 0.35);
+	color: #fff;
+}
+
+.image-zoom-close svg {
+	width: 1.2rem;
+	height: 1.2rem;
+}
+
 .image-zoom-figure {
 	display: flex;
 	flex-direction: column;
