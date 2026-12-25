@@ -13,7 +13,7 @@
 | 方案 1 | 封面图与正文图尺寸治理 | ✅ 已完成 | 选用 1A 轻量版：上传脚本限宽（封面 ≤1600 / 正文 ≤1920），460 张图全部符合上限；`src/data/image-meta.json` + `rehype-image-attrs.ts` 注入宽高消除 CLS（`849eb57`） |
 | 方案 2 | 固定光斑重构 | ✅ 已完成 | 收敛为单层 `.aurora-backdrop` / `.aurora-hero` / `.aurora-mask` 纯 CSS `radial-gradient`，零 `filter: blur`，由 `--aurora-*` 主题变量驱动，移动端 Safari 顶部无缝衔接（`5745c4e`、`bfe821a`、`f193940`） |
 | 方案 3 | KaTeX 按需加载 + 字体优化 | ✅ 已完成 | `remark-has-math.ts` + `?url` 按需引入 `katex.min.css`（40 篇公式页加载、49 篇无公式页 + 9 个系列页跳过，省 29.2 KB CSS）；`SunghyunSans` 4 字重裁剪拉丁子集 `231.8 KB → 96.7 KB`（-58.3%），补齐 `unicode-range`、CJK 回退栈与 Regular `preload`（`c066dd9`、`383c0ce`） |
-| 方案 4 | Nginx 深化与构建期预压缩 | ⏳ 待办 | 尚未实施（见第三节，需同步更新 `new` 服务器 Nginx 配置） |
+| 方案 4 | Nginx 深化与构建期预压缩 | ✅ 已完成 | 新增 `scripts/precompress.mjs` 接入 `postbuild` / `build:top`（level-9 预压缩 229 个文件，CN `17315.4 → 3249.0 KB` -81.2% / 422ms）；`new` 服务器已上线 `gzip_static on`、`server_tokens off`、公共安全头 snippet（HSTS `includeSubDomains` / `nosniff` / `Referrer-Policy` / `Permissions-Policy`，含 `cdn.fancyflow.cn`）、`/pagefind/pagefind-entry.json` `no-cache` 与 `open_file_cache`（`a45f754`） |
 | 方案 5 | 自托管 APlayer 与按需加载 | ✅ 已完成 | 本地依赖 `aplayer` 仅打包进 `/music/`，移除 `unpkg.com` 外链；`preload: "metadata"`；歌词改为首曲 + `listswitch` 按需拉取并内存缓存（`dcf3d0c`） |
 | 方案 6 | 浅/深模式色彩与对比度精调 | ✅ 已完成 | 拆分 `tokens.css` + `themes/mist.css`；修复浅色次级文字倒挂；深色采用 Mist Dark 护眼灰蓝方案；新增 `::selection`、统一主题色、移动端 `html` 恢复 `text-base`（`5745c4e`、`18a35fd`） |
 | 方案 7 | 代码块外观与复制交互 | ✅ 已完成 | 选用 7B 统一细顶栏（32px `.code-header` + 语言徽章 + 细边框）与纯图标 `.copy-code` 按钮，修复类名、无障碍属性与剪贴板降级（`5745c4e`） |
@@ -35,26 +35,24 @@
 
 ---
 
-## 三、待办改造清单（剩余未动项）
+## 三、待办改造清单
 
-### 3.1 Nginx 深化与构建期预压缩（原方案 4，涉及 `new` 服务器）
+本轮全面审查的全部改造项（方案 1–7、布局改版、体验补齐及 Nginx 深化与构建期预压缩）均已完成并完成线上实测验收。
 
-改动同步落入 `docs/nginx/fancyflow.cn.conf`、`docs/server/apply-cn-nginx.sh`，并在 `new` 上执行 `nginx -t && systemctl reload nginx` 验证：
+### 3.1 Nginx 深化与构建期预压缩（原方案 4，已落地 `a45f754`）
+
+已同步落入 `scripts/precompress.mjs`、`docs/nginx/snippets/fancyflow-security-headers.conf`、`docs/nginx/fancyflow.cn.conf`、`docs/cdn-nginx.conf`、`docs/server/apply-cn-nginx.sh`，并在 `new` 服务器执行 `nginx -t && systemctl reload nginx` 与线上 `curl` 验收通过：
 
 1. **构建期预压缩 + `gzip_static on`**：
-   - 新增 `scripts/precompress.mjs`（接入 `postbuild` / `build:top`），对产物中 `.html / .css / .js / .svg / .xml / .json / .webmanifest` 生成 level 9 的 `.gz`。
-   - Nginx 开启 `gzip_static on;`（`new` 已内置 `http_gzip_static_module`），保留 `gzip on;` 动态兜底。
+   - `scripts/precompress.mjs` 接入 `postbuild` / `build:top`，对产物中 ≥1 KB 的 `.html / .css / .js / .svg / .xml / .json / .webmanifest` 生成 level-9 `.gz` 并同步 `mtime`。
+   - Nginx 开启 `gzip_static on;`（`/image/`、`/musics/` 设 `gzip_static off;` 减少二进制资源多余 `stat`），保留 `gzip on;`（level 5）动态兜底；实测 `index.html`（`45,790 B → 12,209 B`）与 `pagefind.js`（`32,912 B → 9,958 B`）均以强 `ETag` + 精确 `Content-Length` 直出 `.gz`。
 2. **安全响应头与版本隐藏**：
-   - 添加 `server_tokens off;`。
-   - 抽离公共头 snippet（在所有独立 `location` 中 `include`，防止 `add_header` 继承被覆盖）：
-     - `Strict-Transport-Security "max-age=31536000; includeSubDomains" always;`
-     - `X-Content-Type-Options "nosniff" always;`
-     - `Referrer-Policy "strict-origin-when-cross-origin" always;`
-     - `Permissions-Policy "camera=(), microphone=(), geolocation=()" always;`
-3. **Pagefind 缓存精细化**：
-   - `location = /pagefind/pagefind-entry.json` 设为 `Cache-Control "no-cache"`，保证新文章发布立即可搜；其余带 hash 分片保持 7–30 天缓存。
+   - 主站（apex / `www` / HTTP 80）与 `cdn.fancyflow.cn` 全量启用 `server_tokens off;`（`Server: nginx`）。
+   - 抽离 `/etc/nginx/snippets/fancyflow-security-headers.conf` 并在 `server` 及所有自定义 `add_header` 的 `location` 中显式 `include`（HSTS `max-age=31536000; includeSubDomains`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy: camera=(), microphone=(), geolocation=()`）；HTTP 80 不发送 HSTS。
+3. **Pagefind 缓存精细化与 404 防长缓存**：
+   - `location = /pagefind/pagefind-entry.json` 设为 `Cache-Control: no-cache`；其余 `/pagefind/` 保持 7 天缓存；长 TTL `Cache-Control` 去掉 `always` 避免 404 被长期缓存。
 4. **文件描述符缓存**：
-   - 开启轻量 `open_file_cache max=2000 inactive=60s; open_file_cache_valid 30s; open_file_cache_min_uses 2;`。
+   - 主站与 `cdn` HTTPS 块开启 `open_file_cache max=2000 inactive=60s; open_file_cache_valid 30s; open_file_cache_min_uses 2; open_file_cache_errors off;`。
 
 ---
 
@@ -68,3 +66,4 @@
 | 音乐页外链与首屏请求 | `unpkg.com` 外链 + 26 并发 `.lrc` + `preload: auto` | 本地 `/_astro/` 打包 + 1 个首曲 `.lrc` + `preload: metadata` | 消除外链风险，首屏少 25 个 `.lrc` 请求 |
 | 背景光斑合成层 | 6 处重复 × 8 层 `filter: blur` | 单层纯 CSS `radial-gradient` | 零模糊滤镜开销，深浅主题联动 |
 | 全局 CSS（未压缩） | 99.8 KB（含 40 项无用 safelist） | **98.9 KB**（已移除无用 safelist） | -0.9 KB |
+| 静态文本产物传输与 Nginx 加固 | 运行期 level-5 动态 gzip、暴露 `nginx/1.24.0 (Ubuntu)`、缺少 HSTS/安全头、`pagefind-entry.json` 缓存 7 天 | 构建期 level-9 `.gz` 直出（229 文件 `17.3 MB → 3.2 MB`，**-81.2%**）、`Server: nginx`、全 `location` 安全头 snippet、`pagefind-entry.json` `no-cache`、`open_file_cache` | 零运行期压缩 CPU、强 ETag 直出、安全头与索引即时生效 |
