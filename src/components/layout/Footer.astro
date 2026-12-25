@@ -6,9 +6,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer
-	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pb-4 pt-8 text-center align-top text-accent lg:flex-row lg:justify-between sm:text-sm"
+	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pb-4 pt-8 text-center align-top text-accent sm:flex-row sm:justify-between sm:text-sm"
 >
-	<div class="me-0 flex flex-wrap items-baseline justify-center gap-x-2 font-semibold lg:me-4 lg:justify-start">
+	<div class="me-0 flex flex-wrap items-baseline justify-center gap-x-2 font-semibold sm:me-4 sm:justify-start">
 		<span>
 			&copy; {siteConfig.author}
 			{year}.
@@ -33,7 +33,7 @@ const year = new Date().getFullYear();
 	</div>
 	<nav
 		aria-label="More on this site"
-		class="flex flex-wrap justify-center gap-x-3.5 gap-y-1 font-medium text-light lg:justify-end"
+		class="flex flex-wrap justify-center gap-x-4 gap-y-1 font-medium text-light md:flex-nowrap"
 	>
 		{
 			menuLinks.map((link) => (
@@ -44,15 +44,6 @@ const year = new Date().getFullYear();
 		}
 		<a class="underline-offset-2 hover:text-accent hover:underline" href="/series/">
 			Series
-		</a>
-		<a class="underline-offset-2 hover:text-accent hover:underline" href="/tags/">
-			Tags
-		</a>
-		<a class="underline-offset-2 hover:text-accent hover:underline" href="/music/">
-			Music
-		</a>
-		<a class="underline-offset-2 hover:text-accent hover:underline" href="/rss.xml" target="_blank">
-			RSS
 		</a>
 	</nav>
 </footer>
