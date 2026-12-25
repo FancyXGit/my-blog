@@ -1,42 +1,205 @@
 ---
+import { getCollection } from "astro:content";
+import SocialList from "@/components/SocialList.astro";
+import ActivityHeatmap from "@/components/about/ActivityHeatmap.astro";
+import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
+import {
+	buildActivityHeatmap,
+	countMarkdownWords,
+	formatWordCount,
+	getSeriesStatsMap,
+	sortSeries,
+	toDateKey,
+} from "@/utils/stats";
 
 const meta = {
-	description: "关于我",
+	description: "关于 FancyXGit —— 一名通过公开课系统学习计算机基础的大三学生",
 	title: "About",
 };
+
+const [allPosts, allNotes, rawSeries] = await Promise.all([
+	getAllPosts(),
+	getCollection("note"),
+	getCollection("series"),
+]);
+
+const allSeries = sortSeries(rawSeries);
+const seriesStats = getSeriesStatsMap(allPosts);
+
+const totalWords =
+	allPosts.reduce((sum, post) => sum + countMarkdownWords(post.body), 0) +
+	allNotes.reduce((sum, note) => sum + countMarkdownWords(note.body), 0);
+
+const allDates = [
+	...allPosts.map((p) => p.data.publishDate),
+	...allNotes.map((n) => n.data.publishDate),
+];
+const earliestDate = allDates.reduce<Date | undefined>(
+	(min, cur) => (!min || cur.getTime() < min.getTime() ? cur : min),
+	undefined,
+);
+const sinceLabel = earliestDate ? toDateKey(earliestDate).slice(0, 7).replace("-", ".") : "—";
+
+const ongoingSeries = allSeries.filter((s) => s.data.status === "OnGoing");
+const completedSeries = allSeries.filter((s) => s.data.status === "Completed");
+
+const heatmapData = buildActivityHeatmap([
+	...allPosts.map((post) => ({
+		title: post.data.title,
+		date: post.data.publishDate,
+		url: `/posts/${post.id}/`,
+	})),
+	...allNotes.map((note) => ({
+		title: note.data.title,
+		date: note.data.publishDate,
+		url: `/notes/${note.id}/`,
+	})),
+]);
 ---
 
 <PageLayout meta={meta}>
-
 	<h1 class="title mb-6">关于我</h1>
-	<div class="prose prose-citrus max-w-none">
-		<p>
-			我是一名计算机专业的学生，目前还在慢慢摸索自己的方向。
-		</p>
 
-		<p>
-			这个网站更像是一个个人记录，而不是展示用的博客。主要用来记录我学过的东西、一些思考，以及偶尔产生的疑问。
-		</p>
+	<section aria-label="个人简介">
+		<div class="prose prose-citrus max-w-none">
+			<p>你好啊！我是 FancyXGit，一名计算机专业的大三学生。</p>
 
-		<p>我现在主要在学习以下方面：</p>
+			<p>
+				从 2025 年秋起，我陆续学了 CS61A、CS61B 等课程；2026 年春开始学习
+				CS61C、CSAPP，并正式动笔写学习笔记。如今已经从体系结构、操作系统一路学到计算机网络（CS168）与算法（Algorithm
+				I&amp;II），收获良多。
+			</p>
 
-		<ul class="list-inside list-disc" role="list">
-			<li>计算机专业课程</li>
-			<li>开发技术(偏向于后端开发)</li>
-		</ul>
+			<p>
+				写这些笔记不只是为了巩固知识、留下记录，对我来说也是一种放松——在敲键盘的过程中把零散的概念和理解慢慢理清，其实挺享受的。
+			</p>
 
-		<p>
-			我写这些内容的目的很简单：不想让学过的东西很快就忘掉，也想把一些“似懂非懂”的东西慢慢理清楚。
-		</p>
+			<p>
+				国外的计算机公开课往往体系更完整、讲得更透彻，学起来很扎实。如果你正好也在学同一门课，希望这些记录能帮上一点忙。
+			</p>
+		</div>
 
-		<p>
-			同时写博客可以帮我梳理知识，清新头脑，对我来说很愉快。
-		</p>
+		<div class="mt-6 flex justify-center">
+			<SocialList />
+		</div>
+	</section>
 
-		<p>
-			如果你刚好看到这些内容，希望多少对你也有一点启发。
-		</p>
-	</div>
+	<section aria-label="站点概览" class="mt-10">
+		<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+				<dt class="text-xs text-lighter">已发布文章</dt>
+				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
+					{allPosts.length}
+					<span class="ms-0.5 text-xs font-normal text-lighter">篇</span>
+				</dd>
+			</div>
+			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+				<dt class="text-xs text-lighter">专题系列</dt>
+				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
+					{allSeries.length}
+					<span class="ms-0.5 text-xs font-normal text-lighter">
+						个 · {completedSeries.length} 已完结
+					</span>
+				</dd>
+			</div>
+			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+				<dt class="text-xs text-lighter">累计字数</dt>
+				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
+					{formatWordCount(totalWords)}
+					<span class="ms-0.5 text-xs font-normal text-lighter">字</span>
+				</dd>
+			</div>
+			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+				<dt class="text-xs text-lighter">记录始于</dt>
+				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
+					{sinceLabel}
+				</dd>
+			</div>
+		</dl>
+	</section>
 
+	<section aria-label="写作与学习足迹" class="mt-10">
+		<h2 class="title mb-3 text-lg">写作与学习足迹</h2>
+		<ActivityHeatmap data={heatmapData} />
+	</section>
+
+	{
+		(ongoingSeries.length > 0 || completedSeries.length > 0) && (
+			<section aria-label="公开课进度" class="mt-10 space-y-5">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h2 class="title text-lg">公开课进度</h2>
+					<div class="flex items-center gap-3 text-xs font-medium text-light">
+						<a class="citrus-link hover:text-accent-base" href="/notes/blog-plan-todo/">
+							学习计划
+						</a>
+						<span class="text-lightest" aria-hidden="true">
+							·
+						</span>
+						<a class="citrus-link hover:text-accent-base" href="/series/">
+							全部系列 →
+						</a>
+					</div>
+				</div>
+
+				{ongoingSeries.length > 0 && (
+					<div>
+						<h3 class="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lighter">
+							<span class="inline-block size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+							正在学习
+						</h3>
+						<ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="list">
+							{ongoingSeries.map((series) => {
+								const stat = seriesStats.get(series.id);
+								return (
+									<li>
+										<a
+											class="group flex items-center justify-between gap-3 rounded-xl border border-color-150 bg-special-lighter px-4 py-3 transition-all duration-200 hover:border-accent-base/35 hover:bg-special-lightest"
+											href={`/series/${series.id}/`}
+										>
+											<span class="truncate font-medium text-accent-base group-hover:text-accent-two">
+												{series.data.title}
+											</span>
+											<span class="shrink-0 text-xs text-lighter [font-variant-numeric:tabular-nums]">
+												{stat?.count ?? 0} 篇
+											</span>
+										</a>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				)}
+
+				{completedSeries.length > 0 && (
+					<div>
+						<h3 class="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lighter">
+							<span class="inline-block size-2 rounded-full bg-accent-one" aria-hidden="true" />
+							已完成
+						</h3>
+						<ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="list">
+							{completedSeries.map((series) => {
+								const stat = seriesStats.get(series.id);
+								return (
+									<li>
+										<a
+											class="group flex items-center justify-between gap-3 rounded-xl border border-color-150 bg-special-lighter px-4 py-3 transition-all duration-200 hover:border-accent-base/35 hover:bg-special-lightest"
+											href={`/series/${series.id}/`}
+										>
+											<span class="truncate font-medium text-accent-base group-hover:text-accent-two">
+												{series.data.title}
+											</span>
+											<span class="shrink-0 text-xs text-lighter [font-variant-numeric:tabular-nums]">
+												{stat?.count ?? 0} 篇
+											</span>
+										</a>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				)}
+			</section>
+		)
+	}
 </PageLayout>

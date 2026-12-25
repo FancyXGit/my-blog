@@ -1,0 +1,382 @@
+---
+import type { ActivityHeatmapData } from "@/utils/stats";
+
+interface Props {
+	data: ActivityHeatmapData;
+}
+
+const { data } = Astro.props;
+
+const CELL = 11;
+const GAP = 2.5;
+const STEP = CELL + GAP;
+const LEFT_OFFSET = 26;
+const TOP_OFFSET = 18;
+
+const svgWidth = Math.ceil(LEFT_OFFSET + data.weeksCount * STEP - GAP + 2);
+const svgHeight = Math.ceil(TOP_OFFSET + 7 * STEP - GAP + 2);
+
+const weekdayLabels = [
+	{ row: 1, text: "一" },
+	{ row: 3, text: "三" },
+	{ row: 5, text: "五" },
+];
+
+const formatTitlesAttr = (titles: string[]) => {
+	if (titles.length === 0) return undefined;
+	const shown = titles.slice(0, 3);
+	if (titles.length > 3) {
+		shown.push(`等共 ${titles.length} 篇`);
+	}
+	return shown.join("\n");
+};
+---
+
+<div
+	class="heatmap-card relative rounded-xl border border-color-150 bg-special-lighter p-4 sm:p-5"
+	data-activity-heatmap
+>
+	<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 text-xs text-light">
+		<p class="m-0 [font-variant-numeric:tabular-nums]">
+			过去一年共记录
+			<strong class="mx-0.5 font-semibold text-accent-base">{data.totalEntries}</strong>
+			篇 · 活跃
+			<strong class="mx-0.5 font-semibold text-accent-base">{data.activeDays}</strong>
+			天
+		</p>
+		<div class="flex items-center gap-1.5 text-[11px] text-lighter" aria-hidden="true">
+			<span>少</span>
+			<span class="heatmap-swatch" data-level="0"></span>
+			<span class="heatmap-swatch" data-level="1"></span>
+			<span class="heatmap-swatch" data-level="2"></span>
+			<span class="heatmap-swatch" data-level="3"></span>
+			<span class="heatmap-swatch" data-level="4"></span>
+			<span>多</span>
+		</div>
+	</div>
+
+	<div class="heatmap-scroll overflow-x-auto pb-1" data-heatmap-scroll>
+		<svg
+			class="block select-none"
+			width={svgWidth}
+			height={svgHeight}
+			viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+			role="img"
+			aria-label={`写作与学习热力图：${data.startKey} 至 ${data.endKey}，共记录 ${data.totalEntries} 篇内容，活跃 ${data.activeDays} 天`}
+		>
+			{
+				data.monthLabels.map(({ label, week }) => (
+					<text
+						class="heatmap-axis-label"
+						x={LEFT_OFFSET + week * STEP}
+						y={11}
+					>
+						{label}
+					</text>
+				))
+			}
+
+			{
+				weekdayLabels.map(({ row, text }) => (
+					<text
+						class="heatmap-axis-label"
+						x={0}
+						y={TOP_OFFSET + row * STEP + CELL - 1.5}
+					>
+						{text}
+					</text>
+				))
+			}
+
+			{
+				data.cells.map((cell) => {
+					const x = LEFT_OFFSET + cell.week * STEP;
+					const y = TOP_OFFSET + cell.dayOfWeek * STEP;
+					const titlesAttr = formatTitlesAttr(cell.titles);
+					const ariaText =
+						cell.count > 0
+							? `${cell.dateKey}，共 ${cell.count} 篇：${cell.titles.slice(0, 3).join("、")}`
+							: `${cell.dateKey}，无记录`;
+					return (
+						<rect
+							class="heatmap-cell"
+							x={x}
+							y={y}
+							width={CELL}
+							height={CELL}
+							rx="2.5"
+							ry="2.5"
+							data-level={cell.level}
+							data-date={cell.dateKey}
+							data-count={cell.count}
+							data-titles={titlesAttr}
+							data-href={cell.href}
+							tabindex={cell.count > 0 ? "0" : undefined}
+							role={cell.href ? "link" : undefined}
+							aria-label={ariaText}
+						/>
+					);
+				})
+			}
+		</svg>
+	</div>
+
+	<div class="heatmap-tooltip" role="tooltip" data-heatmap-tooltip hidden></div>
+</div>
+
+<style>
+	.heatmap-card {
+		--hm-l0: var(--theme-color-100);
+		--hm-l1: hsl(var(--theme-accent-one) / 0.28);
+		--hm-l2: hsl(var(--theme-accent-one) / 0.54);
+		--hm-l3: hsl(var(--theme-accent-one) / 0.82);
+		--hm-l4: hsl(var(--theme-accent-two) / 0.88);
+	}
+
+	:global(:root[data-theme="dark"]) .heatmap-card {
+		--hm-l0: hsl(var(--theme-fg) / 0.06);
+		--hm-l1: hsl(var(--theme-accent-one) / 0.24);
+		--hm-l2: hsl(var(--theme-accent-one) / 0.48);
+		--hm-l3: hsl(var(--theme-accent-one) / 0.76);
+		--hm-l4: hsl(var(--theme-accent-two) / 0.9);
+	}
+
+	.heatmap-scroll {
+		scrollbar-width: thin;
+		scrollbar-color: var(--theme-color-200) transparent;
+	}
+
+	.heatmap-scroll::-webkit-scrollbar {
+		height: 4px;
+	}
+
+	.heatmap-scroll::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.heatmap-scroll::-webkit-scrollbar-thumb {
+		background-color: var(--theme-color-200);
+		border-radius: 9999px;
+	}
+
+	.heatmap-axis-label {
+		fill: var(--theme-lighter);
+		font-size: 10px;
+		font-weight: 500;
+	}
+
+	.heatmap-swatch {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 2px;
+	}
+
+	.heatmap-swatch[data-level="0"] {
+		background-color: var(--hm-l0);
+	}
+	.heatmap-swatch[data-level="1"] {
+		background-color: var(--hm-l1);
+	}
+	.heatmap-swatch[data-level="2"] {
+		background-color: var(--hm-l2);
+	}
+	.heatmap-swatch[data-level="3"] {
+		background-color: var(--hm-l3);
+	}
+	.heatmap-swatch[data-level="4"] {
+		background-color: var(--hm-l4);
+	}
+
+	.heatmap-cell {
+		stroke: transparent;
+		stroke-width: 1;
+		transition: stroke 120ms ease;
+	}
+
+	.heatmap-cell[data-level="0"] {
+		fill: var(--hm-l0);
+	}
+	.heatmap-cell[data-level="1"] {
+		fill: var(--hm-l1);
+	}
+	.heatmap-cell[data-level="2"] {
+		fill: var(--hm-l2);
+	}
+	.heatmap-cell[data-level="3"] {
+		fill: var(--hm-l3);
+	}
+	.heatmap-cell[data-level="4"] {
+		fill: var(--hm-l4);
+	}
+
+	.heatmap-cell[data-href] {
+		cursor: pointer;
+	}
+
+	.heatmap-cell:hover,
+	.heatmap-cell:focus-visible {
+		stroke: hsl(var(--theme-accent-base) / 0.75);
+		outline: none;
+	}
+
+	.heatmap-tooltip {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 20;
+		max-width: 16rem;
+		padding: 0.45rem 0.65rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--theme-color-200);
+		background-color: var(--theme-special-lightest);
+		color: var(--theme-text);
+		font-size: 0.75rem;
+		line-height: 1.45;
+		box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+		pointer-events: none;
+		white-space: normal;
+	}
+
+	:global(:root[data-theme="dark"]) .heatmap-tooltip {
+		box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+	}
+
+	.heatmap-tooltip :global(.hm-tip-head) {
+		font-weight: 600;
+		color: hsl(var(--theme-accent-base));
+		font-variant-numeric: tabular-nums;
+	}
+
+	.heatmap-tooltip :global(.hm-tip-list) {
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+		color: var(--theme-light);
+	}
+
+	.heatmap-tooltip :global(.hm-tip-list li) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.heatmap-tooltip :global(.hm-tip-hint) {
+		margin-top: 0.2rem;
+		font-size: 0.6875rem;
+		color: var(--theme-lighter);
+	}
+</style>
+
+<script>
+	const initHeatmaps = () => {
+		document.querySelectorAll<HTMLElement>("[data-activity-heatmap]").forEach((card) => {
+			if (card.dataset.bound === "true") return;
+			card.dataset.bound = "true";
+
+			const scrollEl = card.querySelector<HTMLElement>("[data-heatmap-scroll]");
+			const tooltip = card.querySelector<HTMLElement>("[data-heatmap-tooltip]");
+			if (!tooltip) return;
+
+			// On narrow viewports, start scrolled to the most recent weeks.
+			if (scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth) {
+				scrollEl.scrollLeft = scrollEl.scrollWidth;
+			}
+
+			const hideTooltip = () => {
+				tooltip.hidden = true;
+			};
+
+			const showTooltip = (cell: Element) => {
+				const date = cell.getAttribute("data-date");
+				if (!date) return;
+				const count = Number(cell.getAttribute("data-count") ?? "0");
+				const rawTitles = cell.getAttribute("data-titles");
+				const href = cell.getAttribute("data-href");
+
+				tooltip.replaceChildren();
+
+				const head = document.createElement("div");
+				head.className = "hm-tip-head";
+				head.textContent = count > 0 ? `${date} · ${count} 篇` : `${date} · 无记录`;
+				tooltip.appendChild(head);
+
+				if (rawTitles) {
+					const list = document.createElement("ul");
+					list.className = "hm-tip-list";
+					for (const line of rawTitles.split("\n")) {
+						const li = document.createElement("li");
+						li.textContent = line;
+						list.appendChild(li);
+					}
+					tooltip.appendChild(list);
+				}
+
+				if (href) {
+					const hint = document.createElement("div");
+					hint.className = "hm-tip-hint";
+					hint.textContent = "点击跳转文章 →";
+					tooltip.appendChild(hint);
+				}
+
+				tooltip.hidden = false;
+
+				const cardRect = card.getBoundingClientRect();
+				const cellRect = cell.getBoundingClientRect();
+				const tipRect = tooltip.getBoundingClientRect();
+				const pad = 8;
+
+				let left = cellRect.left - cardRect.left + cellRect.width / 2 - tipRect.width / 2;
+				left = Math.max(pad, Math.min(cardRect.width - tipRect.width - pad, left));
+
+				let top = cellRect.top - cardRect.top - tipRect.height - 8;
+				if (top < pad) {
+					top = cellRect.bottom - cardRect.top + 8;
+				}
+
+				tooltip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+			};
+
+			card.addEventListener("pointerover", (event) => {
+				const target = (event.target as Element | null)?.closest(".heatmap-cell");
+				if (target) showTooltip(target);
+			});
+
+			card.addEventListener("pointerout", (event) => {
+				const related = event.relatedTarget as Element | null;
+				if (!related?.closest(".heatmap-cell")) {
+					hideTooltip();
+				}
+			});
+
+			card.addEventListener("focusin", (event) => {
+				const target = (event.target as Element | null)?.closest(".heatmap-cell");
+				if (target) showTooltip(target);
+			});
+
+			card.addEventListener("focusout", hideTooltip);
+			scrollEl?.addEventListener("scroll", hideTooltip, { passive: true });
+
+			card.addEventListener("click", (event) => {
+				const target = (event.target as Element | null)?.closest<SVGRectElement>(".heatmap-cell[data-href]");
+				const href = target?.getAttribute("data-href");
+				if (href) {
+					window.location.href = href;
+				}
+			});
+
+			card.addEventListener("keydown", (event) => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				const target = (event.target as Element | null)?.closest<SVGRectElement>(".heatmap-cell[data-href]");
+				const href = target?.getAttribute("data-href");
+				if (href) {
+					event.preventDefault();
+					window.location.href = href;
+				}
+			});
+		});
+	};
+
+	initHeatmaps();
+	document.addEventListener("astro:after-swap", initHeatmaps);
+</script>

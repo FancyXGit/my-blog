@@ -5,29 +5,12 @@ import { Icon } from "astro-icon/components";
 
 import Pagination from "@/components/Paginator.astro";
 import PageLayout from "@/layouts/Base.astro";
+import { sortSeries } from "@/utils/stats";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const MAX_SERIES_PER_PAGE = 6;
 	const allSeries = await getCollection("series");
-
-	const statusOrder: Record<string, number> = {
-		OnGoing: 1,
-		Completed: 2,
-		Paused: 3,
-		Abandoned: 4,
-	};
-
-	const sortedSeries = allSeries.sort((a, b) => {
-		if (a.data.featured !== b.data.featured) {
-			return a.data.featured ? -1 : 1;
-		}
-		const orderA = statusOrder[a.data.status] ?? 99;
-		const orderB = statusOrder[b.data.status] ?? 99;
-		if (orderA !== orderB) {
-			return orderA - orderB;
-		}
-		return a.data.title.localeCompare(b.data.title, "en");
-	});
+	const sortedSeries = sortSeries(allSeries);
 
 	return paginate(sortedSeries, {
 		pageSize: MAX_SERIES_PER_PAGE,
@@ -53,6 +36,16 @@ const statusColor = (status: string) => {
 		Abandoned: "bg-gray-400/10 text-gray-500 dark:text-gray-400",
 	};
 	return colors[status] ?? "";
+};
+
+const statusBarColor = (status: string) => {
+	const bars: Record<string, string> = {
+		OnGoing: "bg-emerald-500/60 dark:bg-emerald-400/50",
+		Completed: "bg-gradient-to-r from-accent-one/70 to-accent-two/70",
+		Paused: "bg-amber-500/60 dark:bg-amber-400/50",
+		Abandoned: "bg-gray-400/40",
+	};
+	return bars[status] ?? "bg-color-200";
 };
 
 const paginationProps = {
@@ -87,20 +80,29 @@ const paginationProps = {
 					{page.data.map((series) => (
 						<li>
 							<a
-								class="group block h-full rounded-xl border border-color-150 bg-special-lighter p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-base/35 hover:bg-special-lightest hover:shadow-lg"
+								class="group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-color-200 bg-special-lighter p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-base/40 hover:bg-special-lightest hover:shadow-lg"
 								href={`/series/${series.id}/`}
 							>
-								<div class="flex items-start justify-between gap-3">
-									<h2 class="title text-xl leading-7 text-accent-base group-hover:text-accent-two">
-										{series.data.title}
-									</h2>
-								<span class={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}>
-									{series.data.status}
-								</span>
+								<span
+									aria-hidden="true"
+									class:list={[
+										"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-60 transition-opacity duration-200 group-hover:opacity-100",
+										statusBarColor(series.data.status),
+									]}
+								/>
+								<div>
+									<div class="flex items-start justify-between gap-3">
+										<h2 class="title text-xl leading-7 text-accent-base group-hover:text-accent-two">
+											{series.data.title}
+										</h2>
+										<span class={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}>
+											{series.data.status}
+										</span>
+									</div>
+									<p class="mt-2 text-sm text-light line-clamp-3">
+										{series.data.description}
+									</p>
 								</div>
-								<p class="mt-2 text-sm text-light line-clamp-3">
-									{series.data.description}
-								</p>
 								<div class="mt-4 text-sm font-semibold text-accent">
 									Open series →
 								</div>
