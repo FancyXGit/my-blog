@@ -14,6 +14,7 @@ import remarkDirective from "remark-directive"; /* handle ::: directives as node
 import remarkMath from "remark-math";
 import { remarkAdmonitions } from "./src/plugins/remark-admonitions"; /* add admonitions */
 import { remarkAssetBase } from "./src/plugins/remark-asset-base"; /* prefix /image/ with the build's asset host */
+import { remarkHasMath } from "./src/plugins/remark-has-math"; /* flag math pages for on-demand KaTeX CSS */
 import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 import { remarkLinebreakParagraph } from "./src/plugins/remark-linebreak-paragraph";
 
@@ -103,6 +104,7 @@ export default defineConfig({
     remarkPlugins: [
       remarkReadingTime,
       remarkMath,
+      remarkHasMath,
       remarkDirective,
       remarkAdmonitions,
       remarkLinebreakParagraph,

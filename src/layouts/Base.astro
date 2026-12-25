@@ -25,6 +25,7 @@ const {
 >
 	<head>
 		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
+		<slot name="head" />
 	</head>
 	<body class="relative min-h-screen w-full bg-bgColor">
 		<SkipLink />

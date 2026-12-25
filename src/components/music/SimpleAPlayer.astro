@@ -1,4 +1,5 @@
 ---
+import "aplayer/dist/APlayer.min.css";
 import { musicTracks } from "@/data/music";
 import { assetUrl } from "@/utils/asset";
 
@@ -8,17 +9,14 @@ const audioList = musicTracks.map((track) => {
 		artist: track.artist,
 		url: assetUrl(track.audioUrl),
 		cover: assetUrl(track.coverUrl),
-		lrc: track.lyricsUrl ? assetUrl(track.lyricsUrl) : "",
+		lrcUrl: track.lyricsUrl ? assetUrl(track.lyricsUrl) : "",
 		lyrics: track.lyrics || "",
 	};
 });
 ---
 
 <div id="music-aplayer" class="mt-6"></div>
-<script type="application/json" id="music-aplayer-data" set:html={JSON.stringify(audioList)}></script>
-
-<link rel="stylesheet" href="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.css" />
-<script src="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.js" defer></script>
+<script is:inline type="application/json" id="music-aplayer-data" set:html={JSON.stringify(audioList)}></script>
 
 <style is:inline>
 	.aplayer {
@@ -123,157 +121,200 @@ const audioList = musicTracks.map((track) => {
 	}
 </style>
 
-<script is:inline>
-	(() => {
-		const EMPTY_LRC_URL = "/music/lyrics/empty.lrc";
-		const LYRIC_FETCH_TIMEOUT_MS = 1800;
-		let cachedEmptyLrc = "[00:00.00] ";
+<script>
+	import APlayer from "aplayer";
 
-		const loadEmptyLrc = async () => {
-			if (cachedEmptyLrc && cachedEmptyLrc.trim().length > 0) return cachedEmptyLrc;
-			try {
-				const response = await fetch(EMPTY_LRC_URL, { credentials: "same-origin" });
-				if (response.ok) {
-					cachedEmptyLrc = await response.text();
-				}
-			} catch {
-				cachedEmptyLrc = "[00:00.00] ";
-			}
-			return cachedEmptyLrc;
-		};
+	interface TrackPayload {
+		name: string;
+		artist: string;
+		url: string;
+		cover: string;
+		lrcUrl: string;
+		lyrics: string;
+	}
 
-		const loadLyricText = async (url) => {
-			const controller = new AbortController();
-			const timeoutId = window.setTimeout(() => controller.abort(), LYRIC_FETCH_TIMEOUT_MS);
+	const EMPTY_LRC_URL = "/music/lyrics/empty.lrc";
+	const DEFAULT_EMPTY_LRC = "[00:00.00] ";
+	const LYRIC_FETCH_TIMEOUT_MS = 1800;
 
-			try {
-				const response = await fetch(url, {
-					mode: "cors",
-					credentials: "omit",
-					signal: controller.signal,
-				});
-				if (!response.ok) {
-					console.warn(`[APlayer] lyric request failed: status ${response.status} (${url})`);
-					return "";
-				}
-				return await response.text();
-			} catch (error) {
-				console.warn(`[APlayer] lyric request failed: ${url}`, error);
-				return "";
-			} finally {
-				window.clearTimeout(timeoutId);
-			}
-		};
+	let emptyLrcPromise: Promise<string> | null = null;
 
-		const loadLyrics = async (list) => {
-			const emptyLrc = await loadEmptyLrc();
-			const rows = await Promise.all(
-				list.map(async (item) => {
-					let lrcText = "";
-
-					if (item.lrc) {
-						lrcText = await loadLyricText(item.lrc);
-					}
-
-					if (!lrcText && item.lyrics) {
-						lrcText = item.lyrics;
-					}
-
-					if (!lrcText) {
-						lrcText = emptyLrc;
-					}
-
-					return { ...item, lrc: lrcText };
-				}),
-			);
-
-			return rows;
-		};
-
-		const bindPreciseSeek = (aplayer, container) => {
-			const barWrap = container.querySelector(".aplayer-bar-wrap");
-			if (!barWrap || !aplayer || !aplayer.audio) return;
-
-			const seekFromPointer = (clientX) => {
-				const duration = Number(aplayer.audio.duration || 0);
-				if (!Number.isFinite(duration) || duration <= 0) return;
-				const rect = barWrap.getBoundingClientRect();
-				if (!rect.width) return;
-				const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-				aplayer.audio.currentTime = duration * ratio;
-				if (aplayer.bar && typeof aplayer.bar.set === "function") {
-					aplayer.bar.set("played", ratio, "width");
-				}
-			};
-
-			barWrap.addEventListener(
-				"pointerdown",
-				(event) => {
-					event.preventDefault();
-					event.stopImmediatePropagation();
-					seekFromPointer(event.clientX);
-				},
-				true,
-			);
-		};
-
-		const init = () => {
-			const container = document.getElementById("music-aplayer");
-			const dataNode = document.getElementById("music-aplayer-data");
-			if (!container || !dataNode || typeof window.APlayer === "undefined") return;
-
-			if (container.dataset.aplayerInitialized === "true") return;
-			container.dataset.aplayerInitialized = "true";
-
-			let list = [];
-			try {
-				list = JSON.parse(dataNode.textContent || "[]");
-			} catch {
-				list = [];
-			}
-
-			if (!Array.isArray(list) || list.length === 0) return;
-
-			loadLyrics(list).then((audioWithLyrics) => {
-				const getAccentTheme = () => {
-					const accentChannels = getComputedStyle(document.documentElement)
-						.getPropertyValue("--theme-accent-base")
-						.trim();
-					return accentChannels ? `hsl(${accentChannels})` : "hsl(206deg 45% 42%)";
-				};
-
-				const player = new window.APlayer({
-					container,
-					audio: audioWithLyrics,
-					lrcType: 1,
-					fixed: false,
-					mini: false,
-					autoplay: false,
-					loop: "all",
-					order: "list",
-					preload: "auto",
-					volume: 0.65,
-					mutex: true,
-					theme: getAccentTheme(),
-				});
-
-				document.addEventListener("theme-change", () => {
-					requestAnimationFrame(() => {
-						const nextTheme = getAccentTheme();
-						if (typeof player.theme === "function") {
-							player.theme(nextTheme, player.list?.index ?? 0);
-						}
-					});
-				});
-
-				bindPreciseSeek(player, container);
-			});
-		};
-
-		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", init, { once: true });
-		} else {
-			init();
+	const loadEmptyLrc = (): Promise<string> => {
+		if (!emptyLrcPromise) {
+			emptyLrcPromise = fetch(EMPTY_LRC_URL, { credentials: "same-origin" })
+				.then((res) => (res.ok ? res.text() : DEFAULT_EMPTY_LRC))
+				.then((text) => (text.trim().length > 0 ? text : DEFAULT_EMPTY_LRC))
+				.catch(() => DEFAULT_EMPTY_LRC);
 		}
-	})();
+		return emptyLrcPromise;
+	};
+
+	const loadLyricText = async (url: string): Promise<string> => {
+		const controller = new AbortController();
+		const timeoutId = window.setTimeout(() => controller.abort(), LYRIC_FETCH_TIMEOUT_MS);
+
+		try {
+			const response = await fetch(url, {
+				mode: "cors",
+				credentials: "omit",
+				signal: controller.signal,
+			});
+			if (!response.ok) {
+				console.warn(`[APlayer] lyric request failed: status ${response.status} (${url})`);
+				return "";
+			}
+			return await response.text();
+		} catch (error) {
+			console.warn(`[APlayer] lyric request failed: ${url}`, error);
+			return "";
+		} finally {
+			window.clearTimeout(timeoutId);
+		}
+	};
+
+	const bindPreciseSeek = (aplayer: APlayer, container: HTMLElement) => {
+		const barWrap = container.querySelector(".aplayer-bar-wrap");
+		if (!barWrap || !aplayer?.audio) return;
+
+		const seekFromPointer = (clientX: number) => {
+			const duration = Number(aplayer.audio.duration || 0);
+			if (!Number.isFinite(duration) || duration <= 0) return;
+			const rect = barWrap.getBoundingClientRect();
+			if (!rect.width) return;
+			const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+			aplayer.audio.currentTime = duration * ratio;
+			if (aplayer.bar && typeof aplayer.bar.set === "function") {
+				aplayer.bar.set("played", ratio, "width");
+			}
+		};
+
+		barWrap.addEventListener(
+			"pointerdown",
+			(event) => {
+				const pointerEvent = event as PointerEvent;
+				pointerEvent.preventDefault();
+				pointerEvent.stopImmediatePropagation();
+				seekFromPointer(pointerEvent.clientX);
+			},
+			true,
+		);
+	};
+
+	const getAccentTheme = () => {
+		const accentChannels = getComputedStyle(document.documentElement)
+			.getPropertyValue("--theme-accent-base")
+			.trim();
+		return accentChannels ? `hsl(${accentChannels})` : "hsl(206deg 45% 42%)";
+	};
+
+	const init = () => {
+		const container = document.getElementById("music-aplayer");
+		const dataNode = document.getElementById("music-aplayer-data");
+		if (!container || !dataNode) return;
+
+		if (container.dataset.aplayerInitialized === "true") return;
+		container.dataset.aplayerInitialized = "true";
+
+		let list: TrackPayload[] = [];
+		try {
+			list = JSON.parse(dataNode.textContent || "[]");
+		} catch {
+			list = [];
+		}
+
+		if (!Array.isArray(list) || list.length === 0) return;
+
+		const initialAudios = list.map((item) => ({
+			name: item.name,
+			artist: item.artist,
+			url: item.url,
+			cover: item.cover,
+			lrc: item.lyrics || DEFAULT_EMPTY_LRC,
+		}));
+
+		const player = new APlayer({
+			container,
+			audio: initialAudios,
+			lrcType: 1,
+			fixed: false,
+			mini: false,
+			autoplay: false,
+			loop: "all",
+			order: "list",
+			preload: "metadata",
+			volume: 0.65,
+			mutex: true,
+			theme: getAccentTheme(),
+		});
+
+		const loadedLyrics = new Set<number>();
+		const inflightLyrics = new Map<number, Promise<void>>();
+
+		const loadTrackLyrics = (index: number): Promise<void> => {
+			if (index < 0 || index >= list.length || loadedLyrics.has(index)) {
+				return Promise.resolve();
+			}
+			const existing = inflightLyrics.get(index);
+			if (existing) return existing;
+
+			const track = list[index];
+			if (!track || !track.lrcUrl) {
+				loadedLyrics.add(index);
+				return Promise.resolve();
+			}
+
+			const task = (async () => {
+				let lrcText = await loadLyricText(track.lrcUrl);
+				if (!lrcText && track.lyrics) {
+					lrcText = track.lyrics;
+				}
+				if (!lrcText) {
+					lrcText = await loadEmptyLrc();
+				}
+
+				loadedLyrics.add(index);
+
+				const audioItem = player.list?.audios?.[index];
+				if (audioItem) {
+					audioItem.lrc = lrcText;
+				}
+				if (player.lrc) {
+					delete player.lrc.parsed[index];
+					if (player.list?.index === index) {
+						player.lrc.switch(index);
+						player.lrc.update(player.audio?.currentTime || 0);
+					}
+				}
+			})().finally(() => {
+				inflightLyrics.delete(index);
+			});
+
+			inflightLyrics.set(index, task);
+			return task;
+		};
+
+		void loadTrackLyrics(player.list?.index ?? 0);
+
+		player.on("listswitch", (payload) => {
+			const nextIndex = typeof payload?.index === "number" ? payload.index : (player.list?.index ?? 0);
+			void loadTrackLyrics(nextIndex);
+		});
+
+		document.addEventListener("theme-change", () => {
+			requestAnimationFrame(() => {
+				const nextTheme = getAccentTheme();
+				if (typeof player.theme === "function") {
+					player.theme(nextTheme, player.list?.index ?? 0);
+				}
+			});
+		});
+
+		bindPreciseSeek(player, container);
+	};
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", init, { once: true });
+	} else {
+		init();
+	}
 </script>

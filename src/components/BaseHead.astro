@@ -4,6 +4,7 @@ import ThemeProvider from "@/components/ThemeProvider.astro";
 import { canonicalOrigin, siteConfig } from "@/site.config";
 import { DEFAULT_PALETTE, THEME_PALETTES } from "@/theme.config";
 import type { SiteMeta } from "@/types";
+import sunghyunRegularUrl from "@/assets/fonts/SunghyunSans-Regular.latin.woff2?url";
 import "@/styles/tokens.css";
 import "@/styles/themes/mist.css";
 import "@/styles/global.css";
@@ -25,6 +26,9 @@ const socialImageAlt = ogImage ? title : `${siteConfig.title} — social card`;
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
 <meta content="default" name="apple-mobile-web-app-status-bar-style" />
 <title>{siteTitle}</title>
+
+{/* Preload primary body font weight (matches @font-face hashed URL) */}
+<link rel="preload" href={sunghyunRegularUrl} as="font" type="font/woff2" crossorigin />
 
 {/* Icons */}
 {
