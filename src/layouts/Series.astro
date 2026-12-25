@@ -1,6 +1,6 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
-import "katex/dist/katex.min.css";
+import katexCssUrl from "katex/dist/katex.min.css?url";
 import TOC from "@/components/blog/TOC.astro";
 import BaseLayout from "./Base.astro";
 import SeriesPanel from "@/components/SeriesPanel.astro";
@@ -14,11 +14,13 @@ interface Props {
 const { series } = Astro.props;
 const { title, description } = series.data;
 
-const { headings } = await render(series);
+const { headings, remarkPluginFrontmatter } = await render(series);
 const hasToc = headings.length > 0;
+const hasMath = Boolean(remarkPluginFrontmatter?.hasMath);
 ---
 
 <BaseLayout meta={{ description, title }} layout="reading">
+	{hasMath && <link slot="head" rel="stylesheet" href={katexCssUrl} />}
 	<div class="aurora-mask pointer-events-none fixed left-0 top-0 z-10 hidden h-24 w-full md:flex"></div>
 
 	<div
