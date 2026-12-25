@@ -64,22 +64,22 @@
 	}
 
 	h1 {
-		@apply text-2xl md:pt-[0.0rem] !important;
+		@apply text-2xl;
 	}
 	h2 {
-		@apply text-xl md:pt-[0.215rem] !important;
+		@apply text-xl;
 	}
 	h3 {
-		@apply text-lg md:pt-[0.250rem] !important;
+		@apply text-lg;
 	}
 	h4 {
-		@apply text-base md:pt-[0.425rem] !important;
+		@apply text-base;
 	}
 	h5 {
-		@apply text-base md:pt-[0.425rem] !important;
+		@apply text-[0.9375rem];
 	}
 	h6 {
-		@apply text-base md:pt-[0.425rem] !important;
+		@apply text-sm;
 	}
 
 	h1,
@@ -88,7 +88,6 @@
 	h4,
 	h5,
 	h6 {
-		@apply min-h-8 h-auto !important;
 		text-wrap: balance;
 	}
 }
