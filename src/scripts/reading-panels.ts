@@ -184,6 +184,24 @@ function setupScrollButtons() {
 	window.addEventListener("scroll", updateScrollButtons, { passive: true });
 }
 
+function setupStickyTitle() {
+	const sentinel = document.getElementById("sticky-title-sentinel");
+	const titleBar = document.getElementById("sticky-title-bar");
+	if (!sentinel || !titleBar || typeof IntersectionObserver === "undefined") return;
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			const entry = entries[0];
+			if (!entry) return;
+			const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 32;
+			titleBar.dataset.stuck = String(stuck);
+		},
+		{ rootMargin: "-32px 0px 0px 0px", threshold: 0 },
+	);
+
+	observer.observe(sentinel);
+}
+
 export function initReadingPanels() {
 	setupReadingPanel({
 		panelId: "series-panel",
@@ -209,4 +227,5 @@ export function initReadingPanels() {
 	});
 
 	setupScrollButtons();
+	setupStickyTitle();
 }
