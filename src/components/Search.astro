@@ -6,6 +6,9 @@ import { Icon } from "astro-icon/components";
 
 <site-search class="ms-auto" id="search">
 	<button
+		type="button"
+		aria-label="Search"
+		title="Search (Ctrl/Cmd + K)"
 		class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-accent-two"
 		data-open-modal
 		disabled
@@ -22,6 +25,8 @@ import { Icon } from "astro-icon/components";
 			<div class="md:hidden sticky top-0 z-20 flex items-center justify-between bg-bgColor">
 				<h4 class="title flex items-end font-semibold">Search</h4>
 			 	<button
+					type="button"
+					aria-label="Close search"
 					class="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-color-100 text-textColor hover:text-accent-base hover:bg-accent-base/5"
 					data-close-modal
 				>	
@@ -81,6 +86,16 @@ import { Icon } from "astro-icon/components";
 		};
 
 		onWindowKeydown = (e: KeyboardEvent) => {
+			if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				if (this.dialog.open) {
+					this.closeModal();
+				} else {
+					this.openModal();
+				}
+				return;
+			}
+
 			if (e.key !== "/" || this.dialog.open) return;
 			if (e.ctrlKey || e.metaKey || e.altKey) return;
 			// Don't hijack "/" while the user is typing in a form field.
@@ -105,6 +120,10 @@ import { Icon } from "astro-icon/components";
 			window.addEventListener("click", this.onWindowClick);
 			// Pagefind UI + styles are only loaded on first open
 			this.initPagefind();
+			const input = this.dialog.querySelector<HTMLInputElement>("input");
+			if (input) {
+				requestAnimationFrame(() => input.focus());
+			}
 		};
 
 		initPagefind = async () => {
