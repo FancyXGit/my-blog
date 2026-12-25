@@ -117,23 +117,46 @@ const toc = generateToc(headings);
 		};
 
 		let activeLink: HTMLAnchorElement | null = null;
+		let headingTops: number[] = [];
+		let contentStart = 0;
+		let contentEnd = 0;
+		let lastPct = -1;
+		let lastHeight = "";
+
+		const proseRoot =
+			document.querySelector<HTMLElement>("article > .prose") ??
+			document.querySelector<HTMLElement>("article");
+		const layoutRoot = document.getElementById("main");
+
+		const measure = () => {
+			const scrollY = window.scrollY;
+			headingTops = items.map((item) => item.target.getBoundingClientRect().top + scrollY);
+
+			if (proseRoot) {
+				const rect = proseRoot.getBoundingClientRect();
+				const top = rect.top + scrollY;
+				const bottom = rect.bottom + scrollY;
+				contentStart = Math.max(0, top - ACTIVE_OFFSET);
+				contentEnd = bottom - window.innerHeight;
+			} else if (headingTops.length > 0) {
+				contentStart = headingTops[0] ?? 0;
+				contentEnd = headingTops[headingTops.length - 1] ?? contentStart;
+			}
+		};
 
 		const update = () => {
 			const scrollY = window.scrollY;
 			const readingLine = scrollY + ACTIVE_OFFSET;
 
 			let activeIndex = -1;
-			let firstTop = Infinity;
-			let lastBottom = -Infinity;
-			for (let i = 0; i < items.length; i++) {
-				const item = items[i];
-				if (!item) continue;
-				const rect = item.target.getBoundingClientRect();
-				const top = rect.top + scrollY;
-				const bottom = rect.bottom + scrollY;
-				if (top < firstTop) firstTop = top;
-				if (bottom > lastBottom) lastBottom = bottom;
-				if (top <= readingLine) activeIndex = i;
+			for (let i = 0; i < headingTops.length; i++) {
+				const top = headingTops[i];
+				if (top === undefined) continue;
+				if (top <= readingLine) {
+					activeIndex = i;
+				} else {
+					break;
+				}
 			}
 
 			const nextLink = activeIndex >= 0 ? items[activeIndex]?.link ?? null : null;
@@ -144,27 +167,61 @@ const toc = generateToc(headings);
 				if (nextLink) keepActiveVisible(nextLink);
 			}
 
-			if (firstTop !== Infinity) {
-				const span = lastBottom - firstTop;
-				const progress = span > 0 ? Math.min(Math.max((readingLine - firstTop) / span, 0), 1) : 1;
-				progressFill.style.height = `${progress * 100}%`;
-				if (progressPct) progressPct.textContent = `${Math.round(progress * 100)}%`;
+			const span = contentEnd - contentStart;
+			const progress =
+				span > 0
+					? Math.min(Math.max((scrollY - contentStart) / span, 0), 1)
+					: scrollY >= contentEnd
+						? 1
+						: 0;
+
+			const heightStr = `${(progress * 100).toFixed(2)}%`;
+			if (heightStr !== lastHeight) {
+				lastHeight = heightStr;
+				progressFill.style.height = heightStr;
+			}
+
+			const pct = Math.round(progress * 100);
+			if (progressPct && pct !== lastPct) {
+				lastPct = pct;
+				progressPct.textContent = `${pct}%`;
 			}
 		};
 
-		let ticking = false;
+		let scrollTicking = false;
 		const onScroll = () => {
-			if (!ticking) {
-				ticking = true;
+			if (!scrollTicking) {
+				scrollTicking = true;
 				requestAnimationFrame(() => {
-					ticking = false;
+					scrollTicking = false;
+					update();
+				});
+			}
+		};
+
+		let measureTicking = false;
+		const scheduleMeasure = () => {
+			if (!measureTicking) {
+				measureTicking = true;
+				requestAnimationFrame(() => {
+					measureTicking = false;
+					measure();
 					update();
 				});
 			}
 		};
 
 		window.addEventListener("scroll", onScroll, { passive: true });
-		window.addEventListener("resize", onScroll);
+		window.addEventListener("resize", scheduleMeasure, { passive: true });
+
+		if (typeof ResizeObserver !== "undefined") {
+			const ro = new ResizeObserver(scheduleMeasure);
+			if (proseRoot) ro.observe(proseRoot);
+			if (layoutRoot && layoutRoot !== proseRoot) ro.observe(layoutRoot);
+		}
+		document.fonts?.ready.then(scheduleMeasure);
+
+		measure();
 		update();
 	}
 </script>
