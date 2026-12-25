@@ -34,6 +34,9 @@ const meta = {
 };
 
 const paginationProps = {
+	baseUrl: `/tags/${tag}`,
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Tags",

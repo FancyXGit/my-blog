@@ -26,6 +26,9 @@ const meta = {
 };
 
 const paginationProps = {
+	baseUrl: "/notes",
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Page",

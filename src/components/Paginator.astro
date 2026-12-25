@@ -4,26 +4,116 @@ import type { PaginationLink } from "@/types";
 interface Props {
 	nextUrl?: PaginationLink;
 	prevUrl?: PaginationLink;
+	currentPage?: number;
+	lastPage?: number;
+	baseUrl?: string;
 }
 
-const { nextUrl, prevUrl } = Astro.props;
+const { nextUrl, prevUrl, currentPage, lastPage, baseUrl } = Astro.props;
+
+const normalizedBase = baseUrl ? baseUrl.replace(/\/+$/, "") : "";
+const pageHref = (pageNum: number) =>
+	pageNum <= 1 ? `${normalizedBase}/` : `${normalizedBase}/${pageNum}/`;
+
+const buildPageItems = (current: number, total: number): Array<number | "ellipsis"> => {
+	if (total <= 7) {
+		return Array.from({ length: total }, (_, idx) => idx + 1);
+	}
+	const pages = new Set<number>([1, total, current]);
+	if (current - 1 >= 2) pages.add(current - 1);
+	if (current + 1 <= total - 1) pages.add(current + 1);
+	const sorted = Array.from(pages).sort((a, b) => a - b);
+	const items: Array<number | "ellipsis"> = [];
+	for (let i = 0; i < sorted.length; i++) {
+		const num = sorted[i]!;
+		const prev = sorted[i - 1];
+		if (prev !== undefined && num - prev > 1) {
+			items.push("ellipsis");
+		}
+		items.push(num);
+	}
+	return items;
+};
+
+const showNumbers =
+	typeof currentPage === "number" &&
+	typeof lastPage === "number" &&
+	lastPage > 1 &&
+	Boolean(normalizedBase);
+const pageItems = showNumbers ? buildPageItems(currentPage, lastPage) : [];
 ---
 
 {
 	(prevUrl || nextUrl) && (
-		<nav class="flex items-center gap-x-4 font-medium text-accent">
-			{prevUrl && (
-				<a class="me-auto py-2 sm:hover:text-accent-two" data-astro-prefetch href={prevUrl.url}>
-					{prevUrl.srLabel && <span class="sr-only">{prevUrl.srLabel}</span>}
-					{prevUrl.text ? prevUrl.text : "Previous"}
-				</a>
+		<nav
+			aria-label="Pagination"
+			class="mt-8 flex items-center justify-between gap-x-3 text-sm font-medium text-accent"
+		>
+			<div class="flex flex-1 justify-start">
+				{prevUrl && (
+					<a
+						class="inline-flex items-center py-2 transition-colors sm:hover:text-accent-two"
+						data-astro-prefetch
+						href={prevUrl.url}
+					>
+						{prevUrl.srLabel && <span class="sr-only">{prevUrl.srLabel}</span>}
+						{prevUrl.text ? prevUrl.text : "Previous"}
+					</a>
+				)}
+			</div>
+
+			{showNumbers && (
+				<>
+					<span
+						aria-live="polite"
+						class="text-xs font-medium text-lighter [font-variant-numeric:tabular-nums] sm:hidden"
+					>
+						{currentPage} / {lastPage}
+					</span>
+					<ol class="hidden items-center gap-1 sm:flex">
+						{pageItems.map((item) =>
+							item === "ellipsis" ? (
+								<li aria-hidden="true" class="select-none px-1.5 text-lightest">
+									…
+								</li>
+							) : item === currentPage ? (
+								<li>
+									<span
+										aria-current="page"
+										class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-accent-base/10 px-2 font-semibold text-accent-base [font-variant-numeric:tabular-nums]"
+									>
+										{item}
+									</span>
+								</li>
+							) : (
+								<li>
+									<a
+										aria-label={`Page ${item}`}
+										class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-light transition-colors [font-variant-numeric:tabular-nums] hover:bg-color-100 hover:text-accent"
+										data-astro-prefetch
+										href={pageHref(item)}
+									>
+										{item}
+									</a>
+								</li>
+							),
+						)}
+					</ol>
+				</>
 			)}
-			{nextUrl && (
-				<a class="ms-auto py-2 sm:hover:text-accent-two" data-astro-prefetch href={nextUrl.url}>
-					{nextUrl.srLabel && <span class="sr-only">{nextUrl.srLabel}</span>}
-					{nextUrl.text ? nextUrl.text : "Next"}
-				</a>
-			)}
+
+			<div class="flex flex-1 justify-end">
+				{nextUrl && (
+					<a
+						class="inline-flex items-center py-2 transition-colors sm:hover:text-accent-two"
+						data-astro-prefetch
+						href={nextUrl.url}
+					>
+						{nextUrl.srLabel && <span class="sr-only">{nextUrl.srLabel}</span>}
+						{nextUrl.text ? nextUrl.text : "Next"}
+					</a>
+				)}
+			</div>
 		</nav>
 	)
 }

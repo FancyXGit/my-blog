@@ -56,6 +56,9 @@ const statusColor = (status: string) => {
 };
 
 const paginationProps = {
+	baseUrl: "/series",
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Page",

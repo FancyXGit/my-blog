@@ -33,6 +33,9 @@ const meta = {
 };
 
 const paginationProps = {
+	baseUrl: "/posts",
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
 	...(page.url.prev && {
 		prevUrl: {
 			text: "← Previous Page",
