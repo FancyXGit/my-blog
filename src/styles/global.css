@@ -152,6 +152,9 @@ figure[data-rehype-pretty-code-figure] {
 	border: 1px solid var(--code-border);
 	background-color: var(--code-bg);
 	overflow: hidden;
+	/* Defer off-screen syntax-highlighted DOM layout/paint on long posts */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 240px;
 
 	figcaption {
 		margin: 0;

@@ -32,7 +32,7 @@
 	--theme-text: hsl(var(--theme-fg) / 0.86);
 	--theme-quote: var(--theme-text);
 	--theme-light: hsl(var(--theme-fg) / 0.66);
-	--theme-lighter: hsl(var(--theme-fg) / 0.58);
+	--theme-lighter: hsl(var(--theme-fg) / 0.61);
 	--theme-lightest: hsl(var(--theme-fg) / 0.38);
 
 	/* Elevated surfaces */

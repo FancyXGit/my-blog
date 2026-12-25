@@ -26,6 +26,7 @@ import { rehypeImageAttrs } from "./src/plugins/rehype-image-attrs"; /* lazy bod
 import { rehypeImageCaption } from "./src/plugins/rehype-image-caption"; /* alt as figure captions */
 import { rehypeMathWrapper } from "./src/plugins/rehype-math-wrapper"; /* horizontal scroll for wide inline math */
 import { rehypeTableWrapper } from "./src/plugins/rehype-table-wrapper"; /* horizontal scroll for wide tables */
+import { rehypeTasklistA11y } from "./src/plugins/rehype-tasklist-a11y"; /* aria-label on GFM task checkboxes */
 
 import rehypePrettyCode from "rehype-pretty-code";
 import {
@@ -143,6 +144,7 @@ export default defineConfig({
       [rehypeImageAttrs, { assetBase }],
       rehypeMathWrapper,
       rehypeTableWrapper,
+      rehypeTasklistA11y,
     ],
   },
   // https://docs.astro.build/en/guides/prefetch/
