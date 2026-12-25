@@ -1,0 +1,120 @@
+---
+interface Props {
+	variant?: "desktop" | "mobile";
+}
+
+const { variant = "desktop" } = Astro.props;
+const gradientId = `to-top-progress-gradient-${variant}`;
+---
+
+{
+	variant === "desktop" ? (
+		<button
+			id="to-top-button"
+			type="button"
+			class="group relative flex h-12 w-12 translate-y-6 items-center justify-center rounded-full bg-bgColor text-3xl text-light opacity-0 pointer-events-none drop-shadow-xl transition-all duration-300 hover:text-accent-two data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+			aria-label="Back to Top"
+			data-to-top
+			data-show="false"
+		>
+			<span
+				class="absolute inset-0 flex items-center justify-center rounded-full bg-special-lighter"
+				aria-hidden="true"
+			>
+				<svg
+					class="h-6 w-6 transition-transform duration-200 group-hover:-translate-y-0.5"
+					fill="none"
+					focusable="false"
+					stroke="currentColor"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</span>
+			<svg
+				class="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+				viewBox="0 0 48 48"
+				aria-hidden="true"
+				focusable="false"
+			>
+				<defs>
+					<linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+						<stop offset="0%" stop-color="hsl(var(--theme-accent-one))" />
+						<stop offset="100%" stop-color="hsl(var(--theme-accent-two))" />
+					</linearGradient>
+				</defs>
+				<circle
+					cx="24"
+					cy="24"
+					r="22.75"
+					fill="none"
+					stroke="var(--theme-color-150)"
+					stroke-width="2"
+				/>
+				<circle
+					data-progress-ring
+					cx="24"
+					cy="24"
+					r="22.75"
+					fill="none"
+					stroke={`url(#${gradientId})`}
+					stroke-width="2"
+					stroke-linecap="round"
+					pathLength="100"
+					stroke-dasharray="100"
+					stroke-dashoffset="100"
+					style="opacity: 0;"
+				/>
+			</svg>
+		</button>
+	) : (
+		<button
+			id="to-top-button-mobile"
+			type="button"
+			aria-label="Back to Top"
+			data-to-top
+			data-show="false"
+			class="pointer-events-none relative flex size-10 translate-y-2 items-center justify-center rounded-xl border border-color-150 bg-bgColor/85 text-accent-base opacity-0 shadow-md backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-color-100 data-[show=true]:pointer-events-auto data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
+		>
+			<svg
+				aria-hidden="true"
+				class="size-5"
+				fill="none"
+				focusable="false"
+				stroke="currentColor"
+				stroke-width="2"
+				viewBox="0 0 24 24"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+			<svg
+				class="pointer-events-none absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)]"
+				viewBox="0 0 40 40"
+				aria-hidden="true"
+				focusable="false"
+			>
+				<defs>
+					<linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+						<stop offset="0%" stop-color="hsl(var(--theme-accent-one))" />
+						<stop offset="100%" stop-color="hsl(var(--theme-accent-two))" />
+					</linearGradient>
+				</defs>
+				<path
+					data-progress-ring
+					d="M 20 1 H 28 A 11 11 0 0 1 39 12 V 28 A 11 11 0 0 1 28 39 H 12 A 11 11 0 0 1 1 28 V 12 A 11 11 0 0 1 12 1 Z"
+					fill="none"
+					stroke={`url(#${gradientId})`}
+					stroke-width="1.75"
+					stroke-linecap="round"
+					pathLength="100"
+					stroke-dasharray="100"
+					stroke-dashoffset="100"
+					style="opacity: 0;"
+				/>
+			</svg>
+		</button>
+	)
+}

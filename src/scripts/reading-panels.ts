@@ -158,15 +158,38 @@ function setupScrollButtons() {
 	if (scrollBtns.length === 0) return;
 
 	const likeBtn = document.getElementById("like-button") as HTMLButtonElement | null;
+	const progressRings = Array.from(
+		document.querySelectorAll<SVGGeometryElement>("[data-progress-ring]"),
+	);
 
 	const updateScrollButtons = () => {
-		const show = String(window.scrollY > SHOW_SCROLL_BTN_AFTER);
+		const scrollY = window.scrollY;
+		const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+		const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+		const percent = Math.round(progress * 100);
+		const dashOffset = (100 - progress * 100).toFixed(2);
+		const show = String(scrollY > SHOW_SCROLL_BTN_AFTER);
+
 		for (const btn of scrollBtns) {
 			btn.dataset.show = show;
+			btn.title = `回到顶部 · ${percent}%`;
+		}
+		for (const ring of progressRings) {
+			ring.style.strokeDashoffset = dashOffset;
+			ring.style.opacity = progress > 0.005 ? "1" : "0";
 		}
 		if (likeBtn) {
 			likeBtn.dataset.show = show;
 		}
+	};
+
+	let rafId = 0;
+	const scheduleUpdate = () => {
+		if (rafId) return;
+		rafId = requestAnimationFrame(() => {
+			rafId = 0;
+			updateScrollButtons();
+		});
 	};
 
 	const scrollToTop = () => {
@@ -181,7 +204,8 @@ function setupScrollButtons() {
 	}
 
 	updateScrollButtons();
-	window.addEventListener("scroll", updateScrollButtons, { passive: true });
+	window.addEventListener("scroll", scheduleUpdate, { passive: true });
+	window.addEventListener("resize", scheduleUpdate, { passive: true });
 }
 
 function setupStickyTitle() {
