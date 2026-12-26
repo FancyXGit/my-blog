@@ -33,7 +33,7 @@ const formatTitlesAttr = (titles: string[]) => {
 ---
 
 <div
-	class="heatmap-card surface-card relative rounded-xl p-4 sm:p-5"
+	class="heatmap-card surface-card relative min-w-0 max-w-full rounded-xl p-4 sm:p-5"
 	data-activity-heatmap
 >
 	<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 text-xs text-light">
@@ -55,7 +55,7 @@ const formatTitlesAttr = (titles: string[]) => {
 		</div>
 	</div>
 
-	<div class="heatmap-scroll overflow-x-auto pb-1" data-heatmap-scroll>
+	<div class="heatmap-scroll w-full max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1" data-heatmap-scroll>
 		<svg
 			class="block select-none"
 			width={svgWidth}

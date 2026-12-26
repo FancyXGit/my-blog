@@ -151,16 +151,22 @@
 	background-repeat: no-repeat;
 }
 
-/* Soften the top aurora edge on mobile so iOS Safari status bar & header blend seamlessly */
+/* Soften the top aurora edge on mobile and carve a soft rounded archway around the home hero */
 @media (max-width: 767px) {
 	.aurora-backdrop {
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 72px, #000 176px);
-		mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 72px, #000 176px);
+		-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.72) 44px, #000 104px);
+		mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.72) 44px, #000 104px);
 	}
 
 	.aurora-hero {
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 6rem, rgba(0, 0, 0, 0.35) 10rem, #000 16rem);
-		mask-image: linear-gradient(to bottom, transparent 0%, transparent 6rem, rgba(0, 0, 0, 0.35) 10rem, #000 16rem);
+		-webkit-mask-image:
+			linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 8%, #000 18%, #000 78%, transparent 96%),
+			radial-gradient(ellipse 56% 68% at 50% 78%, transparent 0%, transparent 50%, rgba(0, 0, 0, 0.22) 66%, rgba(0, 0, 0, 0.7) 84%, #000 100%);
+		-webkit-mask-composite: source-in;
+		mask-image:
+			linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.3) 8%, #000 18%, #000 78%, transparent 96%),
+			radial-gradient(ellipse 56% 68% at 50% 78%, transparent 0%, transparent 50%, rgba(0, 0, 0, 0.22) 66%, rgba(0, 0, 0, 0.7) 84%, #000 100%);
+		mask-composite: intersect;
 	}
 }
 

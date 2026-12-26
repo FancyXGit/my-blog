@@ -80,17 +80,38 @@
 
 	/* Shared aurora gradient recipes (driven by each palette's --aurora-* tokens) */
 	--aurora-page-image:
-		radial-gradient(ellipse 42% 30% at 8% -4%, var(--aurora-3) 0%, transparent 72%),
-		radial-gradient(ellipse 42% 30% at 92% -4%, var(--aurora-2) 0%, transparent 72%),
-		radial-gradient(ellipse 36% 26% at 24% 2%, var(--aurora-1) 0%, transparent 70%),
-		radial-gradient(ellipse 36% 26% at 76% 2%, var(--aurora-1) 0%, transparent 70%);
+		radial-gradient(ellipse 44% 28% at 10% -4%, var(--aurora-3) 0%, transparent 72%),
+		radial-gradient(ellipse 44% 28% at 90% -4%, var(--aurora-2) 0%, transparent 72%),
+		radial-gradient(ellipse 38% 24% at 28% 2%, var(--aurora-1) 0%, transparent 70%),
+		radial-gradient(ellipse 38% 24% at 72% 2%, var(--aurora-1) 0%, transparent 70%);
 
 	--aurora-hero-image:
-		radial-gradient(ellipse 44% 58% at 0% 24%, var(--aurora-hero-3) 0%, transparent 72%),
-		radial-gradient(ellipse 44% 56% at 100% 22%, var(--aurora-hero-3) 0%, transparent 72%),
-		radial-gradient(ellipse 40% 50% at 6% 62%, var(--aurora-hero-2) 0%, transparent 72%),
-		radial-gradient(ellipse 42% 52% at 96% 66%, var(--aurora-hero-1) 0%, transparent 70%),
-		radial-gradient(ellipse 34% 40% at 4% 46%, var(--aurora-hero-1) 0%, transparent 68%);
+		radial-gradient(ellipse 48% 50% at 12% 2%, var(--aurora-hero-3) 0%, transparent 72%),
+		radial-gradient(ellipse 48% 50% at 88% 2%, var(--aurora-hero-3) 0%, transparent 72%),
+		radial-gradient(ellipse 38% 38% at -2% 44%, var(--aurora-hero-1) 0%, transparent 70%),
+		radial-gradient(ellipse 38% 38% at 102% 46%, var(--aurora-hero-2) 0%, transparent 70%),
+		radial-gradient(ellipse 34% 38% at -6% 72%, var(--aurora-hero-2) 0%, transparent 70%),
+		radial-gradient(ellipse 36% 40% at 106% 74%, var(--aurora-hero-1) 0%, transparent 70%);
+}
+
+/* Portrait mobile viewports: enveloping blue/lavender aurora around a soft rounded archway
+   (carved via mask-image in global.css) so the hero sits inside an airy dome rather than straight bands. */
+@media (max-width: 767px) {
+	:root {
+		--aurora-page-image:
+			radial-gradient(ellipse 62% 24% at 14% 0%, var(--aurora-3) 0%, transparent 72%),
+			radial-gradient(ellipse 62% 24% at 86% 0%, var(--aurora-2) 0%, transparent 72%),
+			radial-gradient(ellipse 52% 20% at 50% 2%, var(--aurora-1) 0%, transparent 72%);
+
+		--aurora-hero-image:
+			radial-gradient(ellipse 72% 38% at 12% 16%, var(--aurora-hero-3) 0%, transparent 74%),
+			radial-gradient(ellipse 72% 38% at 88% 16%, var(--aurora-hero-3) 0%, transparent 74%),
+			radial-gradient(ellipse 68% 30% at 50% 10%, var(--aurora-hero-1) 0%, transparent 74%),
+			radial-gradient(ellipse 56% 42% at 0% 48%, var(--aurora-hero-2) 0%, transparent 74%),
+			radial-gradient(ellipse 56% 42% at 100% 50%, var(--aurora-hero-1) 0%, transparent 74%),
+			radial-gradient(ellipse 50% 36% at -4% 76%, var(--aurora-hero-2) 0%, transparent 72%),
+			radial-gradient(ellipse 52% 38% at 104% 78%, var(--aurora-hero-1) 0%, transparent 72%);
+	}
 }
 
 :root[data-theme="dark"] {
