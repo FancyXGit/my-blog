@@ -30,20 +30,22 @@ const meta = {
 
 const statusColor = (status: string) => {
 	const colors: Record<string, string> = {
-		OnGoing: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-		Completed: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-		Paused: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-		Abandoned: "bg-gray-400/10 text-gray-500 dark:text-gray-400",
+		OnGoing: "bg-[hsl(var(--status-ongoing)_/_0.11)] text-[hsl(var(--status-ongoing))]",
+		Completed: "bg-[hsl(var(--status-completed)_/_0.11)] text-[hsl(var(--status-completed))]",
+		Paused: "bg-[hsl(var(--status-paused)_/_0.11)] text-[hsl(var(--status-paused))]",
+		Abandoned: "bg-color-100 text-lighter",
 	};
 	return colors[status] ?? "";
 };
 
 const statusBarColor = (status: string) => {
 	const bars: Record<string, string> = {
-		OnGoing: "bg-emerald-500/50 dark:bg-emerald-400/40",
-		Completed: "bg-gradient-to-r from-accent-one/60 to-accent-two/60",
-		Paused: "bg-amber-500/50 dark:bg-amber-400/40",
-		Abandoned: "bg-gray-400/30",
+		OnGoing:
+			"bg-gradient-to-r from-[hsl(var(--status-ongoing)_/_0.75)] to-[hsl(var(--status-ongoing-end)_/_0.65)] dark:from-[hsl(var(--status-ongoing)_/_0.65)] dark:to-[hsl(var(--status-ongoing-end)_/_0.55)]",
+		Completed:
+			"bg-[hsl(var(--status-completed)_/_0.55)] dark:bg-[hsl(var(--status-completed)_/_0.45)]",
+		Paused: "bg-[hsl(var(--status-paused)_/_0.55)] dark:bg-[hsl(var(--status-paused)_/_0.45)]",
+		Abandoned: "bg-color-300",
 	};
 	return bars[status] ?? "bg-color-200";
 };
@@ -95,7 +97,12 @@ const paginationProps = {
 										<h2 class="title text-xl leading-7 text-accent-base group-hover:text-accent-two">
 											{series.data.title}
 										</h2>
-										<span class={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}>
+										<span
+											class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}
+										>
+											{series.data.status === "OnGoing" && (
+												<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+											)}
 											{series.data.status}
 										</span>
 									</div>

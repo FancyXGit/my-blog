@@ -51,6 +51,12 @@
 	--code-title-bg: hsl(146deg 14% 94.5%);
 	--code-border: hsl(var(--theme-fg) / 0.09);
 	--code-inline-color: hsl(158deg 42% 33%);
+
+	/* Series status channels */
+	--status-ongoing: 152deg 48% 34%;
+	--status-ongoing-end: var(--theme-accent-two);
+	--status-completed: 192deg 36% 36%;
+	--status-paused: 32deg 58% 40%;
 }
 
 :root[data-palette="sage"][data-theme="dark"] {
@@ -102,4 +108,10 @@
 	--code-title-bg: hsl(164deg 14% 12%);
 	--code-border: hsl(var(--theme-fg) / 0.09);
 	--code-inline-color: hsl(40deg 46% 70%);
+
+	/* Series status channels */
+	--status-ongoing: 152deg 40% 60%;
+	--status-ongoing-end: var(--theme-accent-two);
+	--status-completed: 192deg 32% 64%;
+	--status-paused: 34deg 48% 64%;
 }
