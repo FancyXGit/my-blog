@@ -314,28 +314,25 @@ pre code,
 	article mark {
 		@apply bg-transparent;
 	}
-}
 
-/* Soften admonition accents and prose image framing in dark mode */
-:root[data-theme="dark"] .prose .aside.aside-note {
-	--admonition-color: hsl(206deg 46% 64%);
-	background-color: hsl(206deg 46% 64% / 0.08);
-}
-:root[data-theme="dark"] .prose .aside.aside-tip {
-	--admonition-color: hsl(142deg 34% 58%);
-	background-color: hsl(142deg 34% 58% / 0.08);
-}
-:root[data-theme="dark"] .prose .aside.aside-important {
-	--admonition-color: hsl(254deg 36% 68%);
-	background-color: hsl(254deg 36% 68% / 0.08);
-}
-:root[data-theme="dark"] .prose .aside.aside-warning {
-	--admonition-color: hsl(34deg 52% 62%);
-	background-color: hsl(34deg 52% 62% / 0.08);
-}
-:root[data-theme="dark"] .prose .aside.aside-caution {
-	--admonition-color: hsl(0deg 48% 64%);
-	background-color: hsl(0deg 48% 64% / 0.08);
+	/* Unified card surface primitives (driven by --surface-card-* in tokens.css) */
+	.surface-card {
+		border: 1px solid var(--surface-card-border);
+		background-color: var(--surface-card-bg);
+	}
+
+	.surface-card-interactive {
+		border: 1px solid var(--surface-card-border);
+		background-color: var(--surface-card-bg);
+		transition-property: color, background-color, border-color, box-shadow, transform;
+		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+		transition-duration: 200ms;
+	}
+
+	.surface-card-interactive:hover {
+		border-color: var(--surface-card-border-hover);
+		background-color: var(--surface-card-bg-hover);
+	}
 }
 
 /* Rounded images and click-to-zoom support for markdown body content */

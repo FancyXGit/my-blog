@@ -64,6 +64,20 @@
 	--status-completed: var(--theme-accent-base);
 	--status-paused: 34deg 66% 42%;
 
+	/* Unified card surface semantics (elevated paper in light, lifted slate in dark) */
+	--surface-card-bg: var(--theme-special-lighter);
+	--surface-card-bg-hover: var(--theme-special-lightest);
+	--surface-card-border: var(--theme-color-150);
+	--surface-card-border-hover: hsl(var(--theme-accent-base) / 0.35);
+
+	/* Admonition semantic channels (bare HSL, paper-friendly light defaults) */
+	--admonition-bg-alpha: 0.07;
+	--admonition-note: 206deg 52% 40%;
+	--admonition-tip: 152deg 64% 40%;
+	--admonition-important: 262deg 44% 48%;
+	--admonition-warning: 32deg 68% 38%;
+	--admonition-caution: 354deg 54% 46%;
+
 	/* Shared aurora gradient recipes (driven by each palette's --aurora-* tokens) */
 	--aurora-page-image:
 		radial-gradient(ellipse 42% 30% at 8% -4%, var(--aurora-3) 0%, transparent 72%),
@@ -77,6 +91,16 @@
 		radial-gradient(ellipse 40% 50% at 6% 62%, var(--aurora-hero-2) 0%, transparent 72%),
 		radial-gradient(ellipse 42% 52% at 96% 66%, var(--aurora-hero-1) 0%, transparent 70%),
 		radial-gradient(ellipse 34% 40% at 4% 46%, var(--aurora-hero-1) 0%, transparent 68%);
+}
+
+:root[data-theme="dark"] {
+	/* Softened admonition semantic channels for dark surfaces */
+	--admonition-bg-alpha: 0.08;
+	--admonition-note: 206deg 46% 64%;
+	--admonition-tip: 152deg 54% 62%;
+	--admonition-important: 254deg 36% 68%;
+	--admonition-warning: 34deg 52% 62%;
+	--admonition-caution: 356deg 48% 64%;
 }
 
 /* Shiki / rehype-pretty-code syntax highlighting follows data-theme polarity */
