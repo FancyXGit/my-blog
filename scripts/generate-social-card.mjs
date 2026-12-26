@@ -21,16 +21,24 @@ const ogOptions = {
 };
 
 const markup = html`
-  <div tw="flex flex-col w-full h-full bg-[#f2f2f2] text-[#6b6b6b]">
-    <div tw="flex flex-col flex-1 w-full p-12 justify-center">
-      <h1 tw="text-7xl font-bold tracking-tight text-[#224d67]">FancyXGit</h1>
-      <p tw="text-3xl mt-8 text-[#545454]">Notes, study logs &amp; everyday ideas</p>
+  <div
+    tw="flex flex-col w-full h-full"
+    style="display: flex; flex-direction: column; background-color: #f4f5f6; background-image: radial-gradient(circle at 12% 8%, rgba(114, 175, 224, 0.34), rgba(114, 175, 224, 0) 48%), radial-gradient(circle at 88% 12%, rgba(164, 134, 218, 0.30), rgba(164, 134, 218, 0) 48%), radial-gradient(circle at 72% 92%, rgba(114, 175, 224, 0.14), rgba(114, 175, 224, 0) 45%); color: #47525e;"
+  >
+    <div
+      tw="flex w-full"
+      style="display: flex; height: 6px; background-image: linear-gradient(90deg, #4086bf 0%, #7a45b8 100%);"
+    ></div>
+    <div tw="flex flex-col flex-1 w-full px-16 py-14 justify-center" style="display: flex; flex-direction: column;">
+      <h1 tw="text-7xl font-bold tracking-tight" style="color: #2f628a;">FancyXGit</h1>
+      <p tw="text-3xl mt-7" style="color: #4b5563;">Notes, study logs & everyday ideas</p>
     </div>
     <div
-      tw="flex items-end justify-between w-full px-12 py-8 border-t border-[#dbdbdb] text-2xl text-[#6b6b6b]"
+      tw="flex items-center justify-between w-full px-16 py-8 text-2xl"
+      style="display: flex; border-top: 1px solid rgba(20, 26, 33, 0.09);"
     >
-      <span tw="text-[#545454]">Personal blog · Astro</span>
-      <span tw="text-[#8e8e8e]">fancyflow.cn</span>
+      <span style="color: #5b6673;">Personal blog · Astro</span>
+      <span tw="font-bold" style="color: #3b709b;">fancyflow.cn</span>
     </div>
   </div>
 `;
