@@ -30,7 +30,10 @@ const markup = html`
       style="display: flex; height: 6px; background-image: linear-gradient(90deg, #4086bf 0%, #7a45b8 100%);"
     ></div>
     <div tw="flex flex-col flex-1 w-full px-16 py-14 justify-center" style="display: flex; flex-direction: column;">
-      <h1 tw="text-7xl font-bold tracking-tight" style="color: #2f628a;">FancyXGit</h1>
+      <h1 tw="flex text-7xl tracking-tight" style="display: flex; margin: 0;">
+        <span tw="font-bold" style="color: #2f628a;">Fancy</span>
+        <span tw="font-normal" style="color: #6454b2;">Flow</span>
+      </h1>
       <p tw="text-3xl mt-7" style="color: #4b5563;">Notes, study logs & everyday ideas</p>
     </div>
     <div

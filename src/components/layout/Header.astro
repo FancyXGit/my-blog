@@ -15,6 +15,12 @@ const pathname = Astro.url.pathname;
 const isNavActive = (path: string) =>
 	path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path);
 const isSeriesActive = isNavActive("/series/");
+const flowChars = [
+	{ char: "F", delay: "0ms", gradStart: "6%", gradEnd: "65%" },
+	{ char: "l", delay: "48ms", gradStart: "16%", gradEnd: "77%" },
+	{ char: "o", delay: "96ms", gradStart: "26%", gradEnd: "89%" },
+	{ char: "w", delay: "144ms", gradStart: "35%", gradEnd: "100%" },
+];
 ---
 
 <header
@@ -27,12 +33,20 @@ const isSeriesActive = isNavActive("/series/");
 			<a
 				aria-label={siteConfig.title}
 				aria-current={pathname === "/" ? "page" : undefined}
-				class="group flex h-8 shrink-0 items-center hover:filter-none sm:relative"
+				class="site-wordmark-link group flex h-8 shrink-0 items-center sm:relative"
 				href="/"
-			>	
-				<strong class="bg-clip-text text-transparent bg-gradient-to-r from-accent-one to-accent-two hidden xs:block z-10 mb-0.5 ms-2 text-2xl group-hover:text-accent-one">
-					{siteConfig.title}
-				</strong>
+			>
+				<span
+					aria-hidden="true"
+					class="site-wordmark hidden xs:inline-flex z-10 ms-2 select-none items-baseline text-[1.25rem] leading-none tracking-[-0.025em] sm:text-[1.375rem]"
+				>
+					<span class="wordmark-fancy font-semibold">Fancy</span><span class="ms-[0.5px] inline-flex font-normal">{flowChars.map(({ char, delay, gradStart, gradEnd }) => (
+						<span
+							class="wordmark-flow-char"
+							style={`--ripple-delay: ${delay}; --grad-start: ${gradStart}; --grad-end: ${gradEnd};`}
+						>{char}</span>
+					))}</span>
+				</span>
 			</a>
 			<nav
 				aria-label="Main menu"

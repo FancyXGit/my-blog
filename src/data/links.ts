@@ -7,7 +7,7 @@ export interface FriendLink {
 
 export const friendLinks: FriendLink[] = [
 	{
-		name: "FancyXGit",
+		name: "FancyFlow",
 		description: "Drifting in the ocean all alone",
 		url: "https://fancyflow.cn",
 		avatar: "/cat.png",
