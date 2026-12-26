@@ -1,0 +1,105 @@
+/*
+ * Palette: "sage" (Forest Sage — Cool Qing Paper + Pine Green + Tea Gold; Deep Pine Slate in dark mode)
+ */
+
+:root[data-palette="sage"][data-theme="light"] {
+	color-scheme: light;
+
+	/* Base hue & background */
+	--hue: 152deg;
+	--saturation: 14%;
+	--bg-hue: 146deg;
+	--bg-saturation: 12%;
+	--bg-brightness: 95.5%;
+
+	/* Foreground base */
+	--fg-hue: 160deg;
+	--fg-saturation: 16%;
+	--fg-brightness: 10%;
+
+	/* Accents (bare HSL channels for Tailwind opacity modifiers) */
+	--theme-accent-base: 158deg 40% 34%;
+	--theme-accent-one: 156deg 42% 40%;
+	--theme-accent-two: 36deg 52% 41%;
+	--theme-accent-chip: 158deg 38% 36%;
+	--theme-link: 162deg 48% 31%;
+
+	/* Text hierarchy (WCAG AA/AAA monotonic scale on #f2f5f3) */
+	--theme-accent: hsl(var(--theme-fg) / 0.94);
+	--theme-text: hsl(var(--theme-fg) / 0.86);
+	--theme-quote: var(--theme-text);
+	--theme-light: hsl(var(--theme-fg) / 0.66);
+	--theme-lighter: hsl(var(--theme-fg) / 0.6);
+	--theme-lightest: hsl(var(--theme-fg) / 0.38);
+
+	/* Elevated surfaces */
+	--theme-special-lightest: hsl(146deg 18% 99.5%);
+	--theme-special-lighter: hsl(146deg 16% 97.8%);
+	--theme-special-light: hsl(var(--theme-bg));
+	--theme-special: var(--theme-color-75);
+
+	/* Ambient aurora glow (pine mist dominant + warm tea-gold bloom) */
+	--aurora-1: hsl(42deg 58% 74% / 0.36);
+	--aurora-2: hsl(154deg 42% 69% / 0.48);
+	--aurora-3: hsl(160deg 38% 62% / 0.46);
+	--aurora-hero-1: hsl(42deg 58% 72% / 0.44);
+	--aurora-hero-2: hsl(154deg 42% 68% / 0.54);
+	--aurora-hero-3: hsl(160deg 38% 60% / 0.58);
+
+	/* Code block & inline code chrome (pairs with rose-pine-dawn) */
+	--code-bg: hsl(146deg 18% 98.2%);
+	--code-title-bg: hsl(146deg 14% 94.5%);
+	--code-border: hsl(var(--theme-fg) / 0.09);
+	--code-inline-color: hsl(158deg 42% 33%);
+}
+
+:root[data-palette="sage"][data-theme="dark"] {
+	color-scheme: dark;
+
+	/* Calm deep pine slate surface */
+	--hue: 164deg;
+	--saturation: 14%;
+	--bg-hue: var(--hue);
+	--bg-saturation: var(--saturation);
+	--bg-brightness: 10.8%;
+
+	/* Foreground base (soft eucalyptus off-white) */
+	--fg-hue: 150deg;
+	--fg-saturation: 14%;
+	--fg-brightness: 90%;
+
+	/* Accents (soft sage green + muted wheat gold) */
+	--theme-accent-base: 154deg 34% 66%;
+	--theme-accent-one: 156deg 36% 60%;
+	--theme-accent-two: 40deg 46% 68%;
+	--theme-accent-chip: 154deg 30% 58%;
+	--theme-link: 156deg 42% 65%;
+
+	/* Text hierarchy */
+	--theme-accent: hsl(var(--theme-fg) / 0.92);
+	--theme-text: hsl(var(--theme-fg) / 0.8);
+	--theme-quote: var(--theme-text);
+	--theme-light: hsl(var(--theme-fg) / 0.62);
+	--theme-lighter: hsl(var(--theme-fg) / 0.5);
+	--theme-lightest: hsl(var(--theme-fg) / 0.34);
+
+	/* Elevated surfaces */
+	--theme-special-lightest: hsl(164deg 14% 19%);
+	--theme-special-lighter: hsl(164deg 14% 15.5%);
+	--theme-special-light: hsl(164deg 14% 13.2%);
+	--theme-special: hsl(166deg 16% 8.8%);
+
+	/* Subtle ambient aurora glow */
+	--aurora-1: hsl(40deg 42% 48% / 0.05);
+	--aurora-2: hsl(156deg 34% 46% / 0.065);
+	--aurora-3: hsl(162deg 32% 42% / 0.05);
+	--aurora-hero-1: hsl(40deg 42% 48% / 0.07);
+	--aurora-hero-2: hsl(156deg 34% 46% / 0.085);
+	--aurora-hero-3: hsl(162deg 32% 42% / 0.065);
+
+	/* Code block & inline code chrome (harmonized with rose-pine) */
+	--code-bg: hsl(166deg 16% 8.8%);
+	--code-title-bg: hsl(164deg 14% 12%);
+	--code-border: hsl(var(--theme-fg) / 0.09);
+	--code-inline-color: hsl(40deg 46% 70%);
+}

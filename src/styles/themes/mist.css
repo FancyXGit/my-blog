@@ -55,7 +55,7 @@
 	--code-border: hsl(var(--theme-fg) / 0.09);
 }
 
-:root[data-theme="dark"],
+:root:not([data-palette])[data-theme="dark"],
 :root[data-palette="mist"][data-theme="dark"] {
 	color-scheme: dark;
 
