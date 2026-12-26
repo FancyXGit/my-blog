@@ -1,101 +1,164 @@
 ---
 import { friendLinks } from "@/data/links";
+import { DEFAULT_PALETTE, THEME_PALETTES } from "@/theme.config";
 import { Icon } from "astro-icon/components";
 
 const pathname = Astro.url.pathname;
 const isLinksActive = pathname === "/links/" || pathname.startsWith("/links/");
+const palettes = Object.values(THEME_PALETTES);
 ---
 
-<links-menu class="relative flex items-center">
+<links-menu class="relative flex items-center" data-default-palette={DEFAULT_PALETTE}>
 	<button
 		type="button"
 		aria-expanded="false"
 		aria-haspopup="menu"
-		aria-label="友链与开往"
-		title="友链与开往"
-		class:list={[
-			"flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-accent-two data-[open=true]:bg-color-100 data-[open=true]:text-accent-two",
-			isLinksActive && "text-accent-base",
-		]}
+		aria-label="更多"
+		title="更多"
+		class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:text-accent-two data-[open=true]:bg-color-100 data-[open=true]:text-accent-two"
 		data-links-trigger
 		data-open="false"
 	>
-		<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="hugeicons:discover-circle" />
+		<Icon
+			aria-hidden="true"
+			class="h-6 w-6"
+			focusable="false"
+			name="hugeicons:more-horizontal-circle-01"
+		/>
 	</button>
 
 	<div
 		role="menu"
-		aria-label="友链与开往"
+		aria-label="更多"
 		data-links-panel
 		data-open="false"
-		class="invisible pointer-events-none absolute -right-20 top-10 z-50 w-52 origin-top-right -translate-y-1 scale-95 rounded-xl border border-color-150 bg-bgColor/95 p-1.5 opacity-0 shadow-lg backdrop-blur-md transition-[opacity,transform,visibility] duration-150 data-[open=true]:visible data-[open=true]:pointer-events-auto data-[open=true]:translate-y-0 data-[open=true]:scale-100 data-[open=true]:opacity-100 md:right-0"
+		class="invisible pointer-events-none absolute -right-20 top-10 z-50 w-56 origin-top-right -translate-y-1 scale-95 rounded-xl border border-color-150 bg-bgColor/95 p-1.5 opacity-0 shadow-lg backdrop-blur-md transition-[opacity,transform,visibility] duration-150 data-[open=true]:visible data-[open=true]:pointer-events-auto data-[open=true]:translate-y-0 data-[open=true]:scale-100 data-[open=true]:opacity-100 md:right-0"
 	>
-		<a
-			href="/links/"
-			role="menuitem"
-			aria-current={isLinksActive ? "page" : undefined}
-			data-astro-prefetch
-			class:list={[
-				"group flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors",
-				isLinksActive
-					? "bg-accent-base/10 text-accent-base"
-					: "text-textColor hover:bg-color-100 hover:text-accent-base",
-			]}
-		>
-			<span
+		<div role="group" aria-label="探索">
+			<div class="px-2.5 pb-1 pt-1 text-[11px] font-medium text-lighter">探索</div>
+
+			<a
+				href="/links/"
+				role="menuitem"
+				aria-current={isLinksActive ? "page" : undefined}
+				data-astro-prefetch
 				class:list={[
-					"flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors",
+					"group flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors",
 					isLinksActive
 						? "bg-accent-base/10 text-accent-base"
-						: "bg-color-100 text-textColor group-hover:bg-accent-base/10 group-hover:text-accent-base",
+						: "text-textColor hover:bg-color-100 hover:text-accent-base",
 				]}
 			>
-				<Icon aria-hidden="true" class="h-4 w-4" focusable="false" name="hugeicons:link-04" />
-			</span>
-			<span class="min-w-0 flex-1">
-				<span class="block text-xs font-semibold leading-tight">友情链接</span>
-				<span class="mt-0.5 block text-xs leading-tight text-lighter">
-					{friendLinks.length} 个伙伴站点
+				<span
+					class:list={[
+						"flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors",
+						isLinksActive
+							? "bg-accent-base/10 text-accent-base"
+							: "bg-color-100 text-textColor group-hover:bg-accent-base/10 group-hover:text-accent-base",
+					]}
+				>
+					<Icon aria-hidden="true" class="h-4 w-4" focusable="false" name="hugeicons:link-04" />
 				</span>
-			</span>
-		</a>
+				<span class="min-w-0 flex-1">
+					<span class="block text-xs font-semibold leading-tight">友情链接</span>
+					<span class="mt-0.5 block text-xs leading-tight text-lighter">
+						{friendLinks.length} 个伙伴站点
+					</span>
+				</span>
+			</a>
 
-		<div class="my-1 border-t border-color-150" role="separator"></div>
-
-		<a
-			href="https://www.travellings.cn/go.html"
-			role="menuitem"
-			rel="noopener"
-			target="_blank"
-			title="开往 - 友链接力"
-			class="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-textColor transition-colors hover:bg-color-100 hover:text-accent-base"
-		>
-			<span
-				class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-color-100 text-textColor transition-colors group-hover:bg-accent-base/10 group-hover:text-accent-base"
+			<a
+				href="https://www.travellings.cn/go.html"
+				role="menuitem"
+				rel="noopener"
+				target="_blank"
+				title="开往 - 友链接力"
+				class="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-textColor transition-colors hover:bg-color-100 hover:text-accent-base"
 			>
-				<Icon aria-hidden="true" class="h-4 w-4" focusable="false" name="hugeicons:train-01" />
-			</span>
-			<span class="min-w-0 flex-1">
-				<span class="flex items-center gap-1 text-xs font-semibold leading-tight">
-					开往
-					<Icon
-						aria-hidden="true"
-						class="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-						focusable="false"
-						name="hugeicons:arrow-up-right-01"
-					/>
+				<span
+					class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-color-100 text-textColor transition-colors group-hover:bg-accent-base/10 group-hover:text-accent-base"
+				>
+					<Icon aria-hidden="true" class="h-4 w-4" focusable="false" name="hugeicons:train-01" />
 				</span>
-				<span class="mt-0.5 block text-xs leading-tight text-lighter">随机漫游友链接力</span>
-			</span>
-		</a>
+				<span class="min-w-0 flex-1">
+					<span class="flex items-center gap-1 text-xs font-semibold leading-tight">
+						开往
+						<Icon
+							aria-hidden="true"
+							class="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+							focusable="false"
+							name="hugeicons:arrow-up-right-01"
+						/>
+					</span>
+					<span class="mt-0.5 block text-xs leading-tight text-lighter">随机漫游友链接力</span>
+				</span>
+			</a>
+		</div>
+
+		<div class="my-1.5 border-t border-color-150" role="separator"></div>
+
+		<div role="group" aria-label="主题色调">
+			<div class="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-lighter">主题色调</div>
+			<div class="space-y-0.5">
+				{
+					palettes.map((palette) => (
+						<button
+							type="button"
+							role="menuitemradio"
+							aria-checked="false"
+							data-palette-option={palette.id}
+							data-active="false"
+							title={palette.description}
+							class="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-textColor transition-colors hover:bg-color-100 hover:text-accent-base data-[active=true]:bg-accent-base/10 data-[active=true]:text-accent-base"
+						>
+							<span class="relative h-4 w-4 shrink-0 overflow-hidden rounded-full ring-1 ring-inset ring-color-250">
+								<span
+									class="block h-full w-full dark:hidden"
+									style={`background: linear-gradient(135deg, ${palette.swatches.light[0]} 50%, ${palette.swatches.light[1]} 50%);`}
+								/>
+								<span
+									class="hidden h-full w-full dark:block"
+									style={`background: linear-gradient(135deg, ${palette.swatches.dark[0]} 50%, ${palette.swatches.dark[1]} 50%);`}
+								/>
+							</span>
+							<span class="min-w-0 flex-1 truncate text-xs font-medium leading-tight">
+								{palette.label}
+							</span>
+							<Icon
+								aria-hidden="true"
+								class="h-4 w-4 shrink-0 opacity-0 transition-opacity group-data-[active=true]:opacity-100"
+								focusable="false"
+								name="hugeicons:tick-02"
+							/>
+						</button>
+					))
+				}
+			</div>
+		</div>
 	</div>
 </links-menu>
 
 <script>
+	import { runThemeRippleTransition } from "@/utils/themeTransition";
+
 	class LinksMenu extends HTMLElement {
 		private trigger: HTMLButtonElement | null = null;
 		private panel: HTMLElement | null = null;
+		private paletteButtons: HTMLButtonElement[] = [];
+		private defaultPalette = "mist";
 		private open = false;
+
+		private getCurrentPalette = () =>
+			document.documentElement.getAttribute("data-palette") || this.defaultPalette;
+
+		private syncPaletteState = () => {
+			const current = this.getCurrentPalette();
+			for (const button of this.paletteButtons) {
+				const isActive = button.dataset.paletteOption === current;
+				button.setAttribute("aria-checked", String(isActive));
+				button.dataset.active = String(isActive);
+			}
+		};
 
 		private setOpen = (next: boolean) => {
 			if (this.open === next) return;
@@ -109,6 +172,7 @@ const isLinksActive = pathname === "/links/" || pathname.startsWith("/links/");
 				this.panel.dataset.open = state;
 			}
 			if (next) {
+				this.syncPaletteState();
 				document.dispatchEvent(new CustomEvent("links-menu-open"));
 			}
 		};
@@ -137,20 +201,48 @@ const isLinksActive = pathname === "/links/" || pathname.startsWith("/links/");
 		};
 
 		private onPanelClick = (event: MouseEvent) => {
-			if ((event.target as Element | null)?.closest("a")) {
+			const target = event.target as Element | null;
+			if (target?.closest("a")) {
 				this.close();
+				return;
 			}
+
+			const paletteBtn = target?.closest<HTMLButtonElement>("[data-palette-option]");
+			const nextPalette = paletteBtn?.dataset.paletteOption;
+			if (!paletteBtn || !nextPalette || nextPalette === this.getCurrentPalette()) {
+				return;
+			}
+
+			runThemeRippleTransition(
+				() => {
+					document.dispatchEvent(
+						new CustomEvent("palette-change", {
+							detail: { palette: nextPalette },
+						}),
+					);
+					this.syncPaletteState();
+				},
+				{ originEl: paletteBtn },
+			);
 		};
 
 		connectedCallback() {
 			this.trigger = this.querySelector<HTMLButtonElement>("[data-links-trigger]");
 			this.panel = this.querySelector<HTMLElement>("[data-links-panel]");
+			this.paletteButtons = Array.from(
+				this.querySelectorAll<HTMLButtonElement>("[data-palette-option]"),
+			);
+			this.defaultPalette = this.dataset.defaultPalette || "mist";
 			if (!this.trigger || !this.panel) return;
+
+			this.syncPaletteState();
 
 			this.trigger.addEventListener("click", this.onTriggerClick);
 			this.panel.addEventListener("click", this.onPanelClick);
 			document.addEventListener("click", this.onDocumentClick);
 			document.addEventListener("keydown", this.onKeyDown);
+			document.addEventListener("palette-change", this.syncPaletteState);
+			document.addEventListener("astro:after-swap", this.syncPaletteState);
 			document.addEventListener("mobile-drawer-open", this.close);
 			document.addEventListener("series-panel-open", this.close);
 			document.addEventListener("toc-panel-open", this.close);
@@ -161,6 +253,8 @@ const isLinksActive = pathname === "/links/" || pathname.startsWith("/links/");
 			this.panel?.removeEventListener("click", this.onPanelClick);
 			document.removeEventListener("click", this.onDocumentClick);
 			document.removeEventListener("keydown", this.onKeyDown);
+			document.removeEventListener("palette-change", this.syncPaletteState);
+			document.removeEventListener("astro:after-swap", this.syncPaletteState);
 			document.removeEventListener("mobile-drawer-open", this.close);
 			document.removeEventListener("series-panel-open", this.close);
 			document.removeEventListener("toc-panel-open", this.close);
