@@ -19,5 +19,16 @@ export function collectionDateSort(
 	a: CollectionEntry<"post" | "note">,
 	b: CollectionEntry<"post" | "note">,
 ) {
-	return b.data.publishDate.getTime() - a.data.publishDate.getTime();
+	const dateDiff = b.data.publishDate.getTime() - a.data.publishDate.getTime();
+	if (dateDiff !== 0) return dateDiff;
+
+	const orderA = "orderInSeries" in a.data ? a.data.orderInSeries : undefined;
+	const orderB = "orderInSeries" in b.data ? b.data.orderInSeries : undefined;
+	if (orderA !== orderB) {
+		if (orderA === undefined) return 1;
+		if (orderB === undefined) return -1;
+		return orderB - orderA;
+	}
+
+	return a.id.localeCompare(b.id);
 }

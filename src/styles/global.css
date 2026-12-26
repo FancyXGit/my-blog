@@ -144,6 +144,46 @@
 	background-repeat: no-repeat;
 }
 
+/* Home hero threshold choreography (driven by --hero-p in [0, 1]) */
+@keyframes hero-cue-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(4px);
+	}
+}
+
+.hero-cue-chevron {
+	animation: hero-cue-float 2.4s ease-in-out infinite;
+}
+
+.home-hero-inner {
+	transform: translate3d(0, calc(var(--hero-p, 0) * -28px), 0);
+	opacity: calc(1 - var(--hero-p, 0) * 0.72);
+	will-change: transform, opacity;
+}
+
+.home-hero-cue {
+	opacity: clamp(0, calc(1 - var(--hero-p, 0) * 3.2), 1);
+	transform: translate3d(-50%, calc(var(--hero-p, 0) * 10px), 0);
+	will-change: transform, opacity;
+}
+
+:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) {
+	--content-reveal: clamp(0, calc((var(--hero-p, 0) - 0.1) / 0.75), 1);
+	transform: translate3d(0, calc((1 - var(--content-reveal)) * 22px), 0);
+	opacity: calc(0.32 + var(--content-reveal) * 0.68);
+	will-change: transform, opacity;
+}
+
+.home-content-stage.is-settled {
+	transform: none;
+	opacity: 1;
+	will-change: auto;
+}
+
 /* Code blocks (rehype-pretty-code): sleek 32px unified header bar + icon-only copy button */
 figure[data-rehype-pretty-code-figure] {
 	position: relative;
@@ -646,6 +686,18 @@ pre code,
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto !important;
+	}
+
+	.home-hero-inner,
+	.home-hero-cue,
+	.home-content-stage {
+		transform: none !important;
+		opacity: 1 !important;
+		will-change: auto !important;
+	}
+
+	.home-hero-cue {
+		transform: translateX(-50%) !important;
 	}
 
 	*,

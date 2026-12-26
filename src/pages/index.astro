@@ -1,123 +1,581 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { getCollection } from "astro:content";
+import FormattedDate from "@/components/FormattedDate.astro";
 import SocialList from "@/components/SocialList.astro";
-import PostPreview from "@/components/blog/PostPreview.astro";
 import Note from "@/components/note/Note.astro";
 import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
+import { getSeriesStatsMap, sortSeries } from "@/utils/stats";
+
+const [allPosts, allNotes, rawSeries] = await Promise.all([
+	getAllPosts(),
+	getCollection("note"),
+	getCollection("series"),
+]);
+
+// Series
+const MAX_FEATURED_SERIES = 4;
+const allSeries = sortSeries(rawSeries);
+const seriesMap = new Map(allSeries.map((s) => [s.id, s]));
+const seriesStats = getSeriesStatsMap(allPosts);
+const featuredSeries = allSeries.slice(0, MAX_FEATURED_SERIES);
 
 // Posts
-const MAX_POSTS = 10;
-const allPosts = await getAllPosts();
-const allPostsByDate = allPosts
-	.sort(collectionDateSort)
-	.slice(0, MAX_POSTS) as CollectionEntry<"post">[];
+const MAX_POSTS = 8;
+const recentPosts = [...allPosts].sort(collectionDateSort).slice(0, MAX_POSTS);
+const [latestPost, ...otherPosts] = recentPosts;
+const latestPostSeries = latestPost?.data.seriesId
+	? seriesMap.get(latestPost.data.seriesId)
+	: undefined;
 
 // Notes
 const MAX_NOTES = 2;
-const allNotes = await getCollection("note");
-const latestNotes = allNotes.sort(collectionDateSort).slice(0, MAX_NOTES);
+const latestNotes = [...allNotes].sort(collectionDateSort).slice(0, MAX_NOTES);
+
+const statusColor = (status: string) => {
+	const colors: Record<string, string> = {
+		OnGoing: "bg-[hsl(var(--status-ongoing)_/_0.11)] text-[hsl(var(--status-ongoing))]",
+		Completed: "bg-[hsl(var(--status-completed)_/_0.11)] text-[hsl(var(--status-completed))]",
+		Paused: "bg-[hsl(var(--status-paused)_/_0.11)] text-[hsl(var(--status-paused))]",
+		Abandoned: "bg-color-100 text-lighter",
+	};
+	return colors[status] ?? "";
+};
+
+const statusBarColor = (status: string) => {
+	const bars: Record<string, string> = {
+		OnGoing:
+			"bg-gradient-to-r from-[hsl(var(--status-ongoing-start)_/_0.72)] to-[hsl(var(--status-ongoing-end)_/_0.65)] dark:from-[hsl(var(--status-ongoing-start)_/_0.68)] dark:to-[hsl(var(--status-ongoing-end)_/_0.6)]",
+		Completed:
+			"bg-[hsl(var(--status-completed)_/_0.55)] dark:bg-[hsl(var(--status-completed)_/_0.45)]",
+		Paused: "bg-[hsl(var(--status-paused)_/_0.55)] dark:bg-[hsl(var(--status-paused)_/_0.45)]",
+		Abandoned: "bg-color-300",
+	};
+	return bars[status] ?? "bg-color-200";
+};
 ---
 
 <PageLayout meta={{ title: "Home" }}>
-	<!-- Hero section -->
+	<!-- Hero section (full-viewport threshold) -->
 	<div class="aurora-hero" aria-hidden="true"></div>
-	<section class="max-w-xl mx-auto relative z-10 flex items-center justify-center min-h-[100svh] -mt-20 md:-mt-24">
-		<div class="w-full text-center">
-			<h1 class="title inline-block text-3xl bg-gradient-to-r from-accent-two/85 via-accent-one/85 to-accent-two/85 dark:from-accent-two dark:via-accent-one dark:to-accent-two bg-clip-text text-transparent">
+	<section
+		id="home-hero"
+		class="relative z-10 mx-auto -mt-20 flex min-h-[100svh] max-w-2xl flex-col items-center justify-center pb-20 pt-16 md:-mt-[3.5rem] md:min-h-[calc(100svh-5rem)] md:pt-8"
+	>
+		<div id="home-hero-inner" class="home-hero-inner w-full text-center">
+			<h1
+				class="title inline-block bg-gradient-to-r from-accent-two/85 via-accent-one/85 to-accent-two/85 bg-clip-text text-3xl font-semibold tracking-tight text-transparent dark:from-accent-two dark:via-accent-one dark:to-accent-two sm:text-4xl"
+			>
 				This is FancyXGit's Blog!
 			</h1>
-			<p class="mt-4 mb-4 text-lg font-medium text-light">
-				Welcome. This is just a small place for thoughts, notes, and things I haven't fully figured out yet.
+
+			<p class="mx-auto mt-4 max-w-xl text-base font-medium leading-relaxed text-light sm:text-lg">
+				Welcome. This is just a small place for thoughts, notes, and things I haven't fully figured
+				out yet.
 			</p>
-			<div class="flex justify-center mb-4">
+
+			<div class="mt-4 flex justify-center">
 				<SocialList />
 			</div>
-			<div class="flex justify-center space-x-4 mt-4">
-				<a href="/posts/" class="relative flex items-center justify-center h-8 px-4 rounded-lg shadow-lg hover:brightness-110 transition-all bg-gradient-to-r from-accent-one to-accent-two">
-					<span class="text-bgColor font-semibold">
-						Read Blog
-					</span>
+
+			<div class="mt-5 flex justify-center space-x-4">
+				<a
+					data-astro-prefetch
+					href="/posts/"
+					class="relative flex h-9 items-center justify-center rounded-lg bg-gradient-to-r from-accent-one to-accent-two px-5 shadow-lg transition-all hover:brightness-110"
+				>
+					<span class="font-semibold text-bgColor">Read Blog</span>
 				</a>
 
-			<a href="/music/" class="relative flex items-center justify-center h-8 px-4 rounded-lg shadow-lg bg-special-lighter hover:brightness-110 hover:bg-special-lightest transition-all">
-				<span class="bg-clip-text text-transparent font-semibold bg-gradient-to-r from-accent-one to-accent-two">
-					Music
-				</span>
-			</a>
+				<a
+					data-astro-prefetch
+					href="/music/"
+					class="relative flex h-9 items-center justify-center rounded-lg bg-special-lighter px-5 shadow-lg transition-all hover:bg-special-lightest hover:brightness-110"
+				>
+					<span
+						class="bg-gradient-to-r from-accent-one to-accent-two bg-clip-text font-semibold text-transparent"
+					>
+						Music
+					</span>
+				</a>
 			</div>
 		</div>
+
+		<button
+			id="hero-scroll-cue"
+			type="button"
+			aria-label="Scroll to content"
+			class="home-hero-cue group absolute bottom-6 left-1/2 flex flex-col items-center gap-1 rounded-full px-3 py-1.5 text-lighter transition-colors hover:text-accent-base md:bottom-7"
+		>
+			<span class="text-[0.6875rem] font-medium uppercase tracking-[0.18em]">Explore</span>
+			<svg
+				aria-hidden="true"
+				class="hero-cue-chevron h-4 w-4 text-accent-two/80 transition-colors group-hover:text-accent-base"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			>
+				<path d="M6 9l6 6 6-6"></path>
+			</svg>
+		</button>
 	</section>
 
-	<!-- Posts Section -->
-	<section aria-label="Blog post list">
-		<h2 class="title mb-6 text-xl">
-			<a href="/posts/">Posts</a>
-		</h2>
-		<ul class="space-y-4 md:space-y-2" role="list">
-			{
-				allPostsByDate.map((p) => (
-					<li class="gap-2 sm:grid-cols-[auto_1fr]">
-						<PostPreview post={p} />
-					</li>
-				))
-			}
-		</ul>
-	</section>
+	<!-- Free-flowing content stage -->
+	<div id="home-content" class="home-content-stage relative z-10 space-y-14 pt-6 md:pt-8">
+		<!-- Featured Series Section -->
+		{
+			featuredSeries.length > 0 && (
+				<section aria-label="Featured series">
+					<div class="mb-5 flex items-baseline justify-between gap-3">
+						<h2 class="title text-xl">
+							<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/series/">
+								Featured Series
+							</a>
+						</h2>
+						<a
+							data-astro-prefetch
+							href="/series/"
+							class="text-sm font-medium text-light transition-colors hover:text-accent-base"
+						>
+							All {allSeries.length} series →
+						</a>
+					</div>
 
-	<!-- Notes Section -->
-	{
-		latestNotes.length > 0 && (
-			<section class="mt-12">
-				<h2 class="title mb-6">
-					<a href="/notes/">Notes</a>
+					<ul class="grid gap-4 sm:grid-cols-2" role="list">
+						{featuredSeries.map((series) => {
+							const stat = seriesStats.get(series.id);
+							return (
+								<li>
+									<a
+										data-astro-prefetch
+										class="surface-card-interactive group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-5 hover:-translate-y-0.5 hover:shadow-lg"
+										href={`/series/${series.id}/`}
+									>
+										<span
+											aria-hidden="true"
+											class:list={[
+												"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
+												statusBarColor(series.data.status),
+											]}
+										/>
+										<div>
+											<div class="flex items-start justify-between gap-3">
+												<h3 class="title text-lg leading-snug text-accent-base transition-colors group-hover:text-accent-two">
+													{series.data.title}
+												</h3>
+												<span
+													class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}
+												>
+													{series.data.status === "OnGoing" && (
+														<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+													)}
+													{series.data.status}
+												</span>
+											</div>
+											<p class="mt-2 line-clamp-2 text-sm leading-relaxed text-light">
+												{series.data.description}
+											</p>
+										</div>
+
+										<div class="mt-4 flex items-center justify-between gap-2 border-t border-color-100 pt-3 text-xs text-lighter [font-variant-numeric:tabular-nums]">
+											<div class="flex items-center gap-1.5 truncate">
+												<span>{stat?.count ?? 0} 篇笔记</span>
+												{stat?.latestDate && (
+													<>
+														<span class="text-lightest" aria-hidden="true">
+															·
+														</span>
+														<span>
+															更新于{" "}
+															<FormattedDate
+																date={stat.latestDate}
+																dateTimeOptions={{ year: "numeric", month: "short" }}
+															/>
+														</span>
+													</>
+												)}
+											</div>
+											<span
+												aria-hidden="true"
+												class="shrink-0 font-semibold text-accent transition-transform duration-200 group-hover:translate-x-0.5"
+											>
+												→
+											</span>
+										</div>
+									</a>
+								</li>
+							);
+						})}
+					</ul>
+				</section>
+			)
+		}
+
+		<!-- Recent Posts Section -->
+		<section aria-label="Blog post list">
+			<div class="mb-5 flex items-baseline justify-between gap-3">
+				<h2 class="title text-xl">
+					<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/posts/">
+						Recent Posts
+					</a>
 				</h2>
-				<div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
-					{
-						latestNotes.map((note) => (
+				<a
+					data-astro-prefetch
+					href="/posts/"
+					class="text-sm font-medium text-light transition-colors hover:text-accent-base"
+				>
+					All {allPosts.length} posts →
+				</a>
+			</div>
+
+			{
+				latestPost && (
+					<a
+						data-astro-prefetch
+						href={`/posts/${latestPost.id}/`}
+						class="surface-card-interactive group relative block overflow-hidden rounded-xl p-5 hover:-translate-y-0.5 hover:shadow-md"
+					>
+						<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="inline-flex items-center rounded-full bg-accent-one/[0.12] px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-accent-one">
+									Latest
+								</span>
+								{latestPostSeries && (
+									<span class="inline-flex items-center rounded-full border border-color-150 bg-bgColor/70 px-2.5 py-0.5 font-medium text-light">
+										{latestPostSeries.data.title}
+									</span>
+								)}
+							</div>
+							<FormattedDate
+								class="shrink-0 text-lighter [font-variant-numeric:tabular-nums]"
+								date={latestPost.data.publishDate}
+								dateTimeOptions={{
+									year: "numeric",
+									month: "long",
+									day: "2-digit",
+								}}
+							/>
+						</div>
+						<h3 class="mt-2.5 text-lg font-semibold leading-snug text-accent-base transition-colors group-hover:text-accent-two">
+							{latestPost.data.draft && <span class="text-red-500">(Draft) </span>}
+							{latestPost.data.title}
+						</h3>
+						{latestPost.data.description && (
+							<p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-light">
+								{latestPost.data.description}
+							</p>
+						)}
+					</a>
+				)
+			}
+
+			{
+				otherPosts.length > 0 && (
+					<ul class="mt-3 divide-y divide-color-100" role="list">
+						{otherPosts.map((post) => {
+							const postSeries = post.data.seriesId ? seriesMap.get(post.data.seriesId) : undefined;
+							return (
+								<li>
+									<a
+										data-astro-prefetch
+										href={`/posts/${post.id}/`}
+										class="group -mx-3 flex flex-col gap-1 rounded-lg px-3 py-3 transition-colors hover:bg-color-75 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+									>
+										<div class="flex min-w-0 items-center gap-2.5">
+											<span class="truncate font-medium text-accent-base transition-colors group-hover:text-accent-two">
+												{post.data.draft && <span class="text-red-500">(Draft) </span>}
+												{post.data.title}
+											</span>
+											{postSeries && (
+												<span class="hidden shrink-0 items-center rounded-md border border-color-150 bg-special-lighter px-2 py-0.5 text-[0.72rem] font-medium text-lighter transition-colors group-hover:border-accent-base/25 group-hover:text-light sm:inline-flex">
+													{postSeries.data.title}
+												</span>
+											)}
+										</div>
+										<div class="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+											{postSeries && (
+												<span class="inline-flex items-center rounded-md border border-color-150 bg-special-lighter px-1.5 py-0.5 text-[0.7rem] font-medium text-lighter sm:hidden">
+													{postSeries.data.title}
+												</span>
+											)}
+											<FormattedDate
+												class="text-xs text-lighter [font-variant-numeric:tabular-nums] sm:text-sm"
+												date={post.data.publishDate}
+												dateTimeOptions={{
+													year: "numeric",
+													month: "long",
+													day: "2-digit",
+												}}
+											/>
+										</div>
+									</a>
+								</li>
+							);
+						})}
+					</ul>
+				)
+			}
+		</section>
+
+		<!-- Notes Section -->
+		{
+			latestNotes.length > 0 && (
+				<section aria-label="Latest notes">
+					<div class="mb-5 flex items-baseline justify-between gap-3">
+						<h2 class="title text-xl">
+							<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/notes/">
+								Notes
+							</a>
+						</h2>
+						<a
+							data-astro-prefetch
+							href="/notes/"
+							class="text-sm font-medium text-light transition-colors hover:text-accent-base"
+						>
+							All notes →
+						</a>
+					</div>
+					<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+						{latestNotes.map((note) => (
 							<div>
 								<Note note={note} as="h3" isPreview />
 							</div>
-						))
-					}
-				</div>
-			</section>
-		)
-	}
-
-	<!-- Debug -->
-	<!--
-	<div class="flex justify-between flex-wrap gap-y-1.5 mt-6 text-sm font-medium">
-		<div class="text-center content-center h-10 w-10 bg-color-50"><span class="text-textColor">50</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-75"><span class="text-textColor">75</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-100"><span class="text-textColor">100</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-150"><span class="text-textColor">150</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-200"><span class="text-textColor">200</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-250"><span class="text-textColor">250</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-300"><span class="text-textColor">300</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-350"><span class="text-textColor">350</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-400">
-			<span class="text-textColor">400</span>
-			<span class="text-bgColor">400</span>
-		</div>
-		<div class="text-center content-center h-10 w-10 bg-color-450">
-			<span class="text-textColor">450</span>
-			<span class="text-bgColor">450</span>
-		</div>
-		<div class="text-center content-center h-10 w-10 bg-color-500">
-			<span class="text-textColor">500</span>
-			<span class="text-bgColor">500</span>
-		</div>
-		<div class="text-center content-center h-10 w-10 bg-color-550"><span class="text-bgColor">550</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-600"><span class="text-bgColor">600</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-650"><span class="text-bgColor">650</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-700"><span class="text-bgColor">700</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-750"><span class="text-bgColor">750</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-800"><span class="text-bgColor">800</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-850"><span class="text-bgColor">850</span></div>
-		<div class="text-center content-center h-10 w-10 bg-color-900"><span class="text-bgColor">900</span></div>
+						))}
+					</div>
+				</section>
+			)
+		}
 	</div>
-	-->
 </PageLayout>
 
+<script>
+	(() => {
+		const hero = document.getElementById("home-hero");
+		const content = document.getElementById("home-content");
+		const cueBtn = document.getElementById("hero-scroll-cue");
+		if (!hero || !content) return;
+
+		const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const finePointerQuery = window.matchMedia("(pointer: fine)");
+
+		const getHeaderOffset = () => (window.innerWidth >= 768 ? 28 : 76);
+
+		// Use layout offsetTop rather than getBoundingClientRect() so CSS transform
+		// on #home-content never shifts the threshold coordinate before/after landing.
+		const getLayoutTop = (el: HTMLElement) => {
+			let top = 0;
+			let node: HTMLElement | null = el;
+			while (node) {
+				top += node.offsetTop;
+				node = node.offsetParent as HTMLElement | null;
+			}
+			return top;
+		};
+
+		const getContentTop = () => Math.max(0, Math.round(getLayoutTop(content) - getHeaderOffset()));
+
+		let isAnimating = false;
+		let animRaf = 0;
+		let cooldownUntil = 0;
+		let ignoreScrollUntil = 0;
+		let lastAnimDirection = 0;
+		let lastWheelTime = 0;
+		let lastAbsDelta = 0;
+		let lastNativeScrollTime = 0;
+		let visualRaf = 0;
+
+		const syncVisuals = () => {
+			visualRaf = 0;
+			if (reducedMotionQuery.matches) {
+				content.classList.add("is-settled");
+				document.documentElement.style.removeProperty("--hero-p");
+				return;
+			}
+			const target = getContentTop();
+			const p = target > 0 ? Math.min(1, Math.max(0, window.scrollY / target)) : 1;
+			document.documentElement.style.setProperty("--hero-p", p.toFixed(4));
+			content.classList.toggle("is-settled", p >= 0.99);
+			if (cueBtn) {
+				cueBtn.tabIndex = p > 0.35 ? -1 : 0;
+				cueBtn.setAttribute("aria-hidden", p > 0.35 ? "true" : "false");
+			}
+		};
+
+		const scheduleVisuals = () => {
+			if (!visualRaf) visualRaf = requestAnimationFrame(syncVisuals);
+		};
+
+		const easeOutQuint = (t: number) => 1 - (1 - t) ** 5;
+
+		const cancelAnimation = () => {
+			if (animRaf) {
+				cancelAnimationFrame(animRaf);
+				animRaf = 0;
+			}
+			isAnimating = false;
+		};
+
+		const animateScrollTo = (targetY: number, duration = 700) => {
+			cancelAnimation();
+			if (reducedMotionQuery.matches) {
+				window.scrollTo({ top: targetY, behavior: "auto" });
+				scheduleVisuals();
+				return;
+			}
+
+			const startY = window.scrollY;
+			const distance = targetY - startY;
+			if (Math.abs(distance) < 2) {
+				scheduleVisuals();
+				return;
+			}
+
+			isAnimating = true;
+			lastAnimDirection = Math.sign(distance);
+			const startTime = performance.now();
+
+			const step = (now: number) => {
+				const elapsed = now - startTime;
+				const t = Math.min(1, elapsed / duration);
+				const nextY = startY + distance * easeOutQuint(t);
+				window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
+				syncVisuals();
+
+				if (t < 1) {
+					animRaf = requestAnimationFrame(step);
+				} else {
+					animRaf = 0;
+					isAnimating = false;
+					const landedAt = performance.now();
+					ignoreScrollUntil = landedAt + 80;
+					cooldownUntil = landedAt + 450;
+				}
+			};
+
+			animRaf = requestAnimationFrame(step);
+		};
+
+		const isOverlayOpen = () => {
+			if (document.body.style.overflow === "hidden") return true;
+			if (document.body.classList.contains("overflow-hidden")) return true;
+			if (document.querySelector("dialog[open]")) return true;
+			return false;
+		};
+
+		const isDesktopSnapEnabled = () =>
+			!reducedMotionQuery.matches && finePointerQuery.matches && window.innerWidth >= 768;
+
+		const onWheel = (event: WheelEvent) => {
+			if (!isDesktopSnapEnabled() || event.ctrlKey || isOverlayOpen()) return;
+
+			const now = performance.now();
+			const deltaY = event.deltaY;
+			const absDelta = Math.abs(deltaY);
+			const direction = Math.sign(deltaY);
+			const gap = now - lastWheelTime;
+
+			if (isAnimating) {
+				event.preventDefault();
+				lastWheelTime = now;
+				lastAbsDelta = absDelta;
+				return;
+			}
+
+			// Absorb decaying inertia tail from trackpads in the SAME direction after landing.
+			// Reversing direction, pausing briefly, or making a fresh swipe unlocks immediately.
+			if (now < cooldownUntil) {
+				const isSameSwipeTail =
+					direction === lastAnimDirection && gap < 110 && absDelta <= lastAbsDelta + 4;
+				lastWheelTime = now;
+				lastAbsDelta = absDelta;
+				if (isSameSwipeTail) {
+					event.preventDefault();
+					return;
+				}
+				cooldownUntil = 0;
+			}
+
+			lastWheelTime = now;
+			lastAbsDelta = absDelta;
+
+			const contentTop = getContentTop();
+			const y = window.scrollY;
+
+			// Downward intent inside Hero -> silky glide to Content threshold
+			if (y < Math.min(120, contentTop * 0.25) && deltaY > 4) {
+				event.preventDefault();
+				animateScrollTo(contentTop, 720);
+				return;
+			}
+
+			// Upward intent at Content threshold (or already entering the hero gap) -> glide back to top
+			const atContentTop = y > 0 && y <= contentTop + 24;
+			const inHeroGap = y > 0 && y < contentTop - 4;
+			const restingAtThreshold = atContentTop && now - lastNativeScrollTime > 150;
+			if ((restingAtThreshold || inHeroGap) && deltaY < -4) {
+				event.preventDefault();
+				animateScrollTo(0, 680);
+			}
+		};
+
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (!isDesktopSnapEnabled() || isOverlayOpen()) return;
+			const target = event.target as HTMLElement | null;
+			if (target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName)) return;
+			if (target?.isContentEditable) return;
+
+			const contentTop = getContentTop();
+			const y = window.scrollY;
+
+			if (
+				y < 40 &&
+				(event.key === "ArrowDown" ||
+					event.key === "PageDown" ||
+					(event.key === " " && !event.shiftKey))
+			) {
+				event.preventDefault();
+				animateScrollTo(contentTop, 720);
+			} else if (
+				y > 0 &&
+				y <= contentTop + 24 &&
+				(event.key === "ArrowUp" || event.key === "PageUp")
+			) {
+				event.preventDefault();
+				animateScrollTo(0, 680);
+			}
+		};
+
+		const onPointerCancel = () => {
+			if (isAnimating) cancelAnimation();
+		};
+
+		cueBtn?.addEventListener("click", () => {
+			animateScrollTo(getContentTop(), 720);
+		});
+
+		window.addEventListener("wheel", onWheel, { passive: false });
+		window.addEventListener("keydown", onKeyDown);
+		window.addEventListener("touchstart", onPointerCancel, { passive: true });
+		window.addEventListener("mousedown", onPointerCancel, { passive: true });
+		window.addEventListener(
+			"scroll",
+			() => {
+				if (!isAnimating && performance.now() > ignoreScrollUntil) {
+					lastNativeScrollTime = performance.now();
+				}
+				scheduleVisuals();
+			},
+			{ passive: true },
+		);
+		window.addEventListener("resize", scheduleVisuals, { passive: true });
+
+		if (!reducedMotionQuery.matches) {
+			document.documentElement.dataset.homeMotion = "ready";
+		}
+		syncVisuals();
+	})();
+</script>
