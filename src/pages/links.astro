@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import PageLayout from "@/layouts/Base.astro";
 import Giscus from "@/components/blog/Giscus.astro";
 import FriendLinkCard from "@/components/links/FriendLinkCard.astro";
@@ -7,7 +8,7 @@ import { canonicalOrigin } from "@/site.config";
 
 const meta = {
 	description: "与好友的站点互相链接",
-	title: "友情链接",
+	title: "Links",
 };
 
 // Advertise the primary site even from the mirror so friend links do not spread
@@ -22,7 +23,10 @@ Avatar: ${new URL("/cat.png", canonicalOrigin).href}`;
 
 <PageLayout meta={meta}>
 	<div data-pagefind-body>
-		<h1 class="title mb-6">友情链接</h1>
+		<h1 class="title mb-6 flex items-center gap-2">
+			Links
+			<Icon aria-hidden="true" class="h-6 w-6 text-accent-two" focusable="false" name="solar:link-round-angle-line-duotone" />
+		</h1>
 		<p>
 			这里收录了与我互相链接的伙伴站点，点击卡片即可跳转访问。目前共收录 {friendLinks.length}{" "}
 			个友链。
@@ -72,7 +76,7 @@ Avatar: ${new URL("/cat.png", canonicalOrigin).href}`;
 			<h3>申请模板</h3>
 			<p>按以下格式留言即可（请将内容替换为你自己的信息）：</p>
 			<pre
-				class="overflow-x-auto rounded-lg border border-color-150 bg-color-75 p-4 font-mono text-sm leading-6"
+				class="overflow-x-auto rounded-lg p-4 font-mono text-sm leading-6"
 			><code>{example}</code></pre>
 
 			<h3>申请要求</h3>

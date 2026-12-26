@@ -46,13 +46,23 @@ const paginationProps = {
 
 <PageLayout meta={meta}>
 	<section>
-		<h1 class="title mb-6 flex items-center gap-2">
-			Notes
-			<a class="text-accent-two" href="/notes/rss.xml" target="_blank">
-				<span class="sr-only">RSS feed</span>
-				<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
+		<header class="mb-6 flex items-center justify-between gap-3">
+			<h1 class="title flex items-center gap-2">
+				Notes
+				<Icon aria-hidden="true" class="h-6 w-6 text-accent-two" focusable="false" name="solar:pen-new-square-line-duotone" />
+			</h1>
+			<a
+				aria-label="Notes RSS feed"
+				class="inline-flex h-[1.625rem] items-center gap-1 rounded-full border border-accent-two/20 bg-accent-two/[0.07] px-2.5 text-xs font-medium text-accent-two transition-colors hover:border-accent-two/40 hover:bg-accent-two/[0.14]"
+				href="/notes/rss.xml"
+				rel="noopener noreferrer"
+				target="_blank"
+				title="订阅随笔 RSS"
+			>
+				<Icon aria-hidden="true" class="h-3.5 w-3.5" focusable="false" name="mdi:rss" />
+				<span>RSS</span>
 			</a>
-		</h1>
+		</header>
 		<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
 			{
 				page.data.map((note) => (

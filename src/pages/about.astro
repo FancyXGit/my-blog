@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
 import SocialList from "@/components/SocialList.astro";
 import ActivityHeatmap from "@/components/about/ActivityHeatmap.astro";
 import { getAllPosts } from "@/data/post";
@@ -59,7 +60,10 @@ const heatmapData = buildActivityHeatmap([
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">关于我</h1>
+	<h1 class="title mb-6 flex items-center gap-2">
+		About
+		<Icon aria-hidden="true" class="h-6 w-6 text-accent-two" focusable="false" name="solar:user-id-line-duotone" />
+	</h1>
 
 	<section aria-label="个人简介">
 		<div class="prose prose-citrus max-w-none">
@@ -87,14 +91,14 @@ const heatmapData = buildActivityHeatmap([
 
 	<section aria-label="站点概览" class="mt-10">
 		<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+			<div class="surface-card rounded-xl px-4 py-3.5">
 				<dt class="text-xs text-lighter">已发布文章</dt>
 				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
 					{allPosts.length}
 					<span class="ms-0.5 text-xs font-normal text-lighter">篇</span>
 				</dd>
 			</div>
-			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+			<div class="surface-card rounded-xl px-4 py-3.5">
 				<dt class="text-xs text-lighter">专题系列</dt>
 				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
 					{allSeries.length}
@@ -103,14 +107,14 @@ const heatmapData = buildActivityHeatmap([
 					</span>
 				</dd>
 			</div>
-			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+			<div class="surface-card rounded-xl px-4 py-3.5">
 				<dt class="text-xs text-lighter">累计字数</dt>
 				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
 					{formatWordCount(totalWords)}
 					<span class="ms-0.5 text-xs font-normal text-lighter">字</span>
 				</dd>
 			</div>
-			<div class="rounded-xl border border-color-150 bg-special-lighter px-4 py-3.5">
+			<div class="surface-card rounded-xl px-4 py-3.5">
 				<dt class="text-xs text-lighter">记录始于</dt>
 				<dd class="mt-1 text-xl font-semibold text-accent-base [font-variant-numeric:tabular-nums]">
 					{sinceLabel}
@@ -154,7 +158,7 @@ const heatmapData = buildActivityHeatmap([
 								return (
 									<li>
 										<a
-											class="group flex items-center justify-between gap-3 rounded-xl border border-color-150 bg-special-lighter px-4 py-3 transition-all duration-200 hover:border-accent-base/35 hover:bg-special-lightest"
+											class="surface-card-interactive group flex items-center justify-between gap-3 rounded-xl px-4 py-3"
 											href={`/series/${series.id}/`}
 										>
 											<span class="truncate font-medium text-accent-base group-hover:text-accent-two">
@@ -183,7 +187,7 @@ const heatmapData = buildActivityHeatmap([
 								return (
 									<li>
 										<a
-											class="group flex items-center justify-between gap-3 rounded-xl border border-color-150 bg-special-lighter px-4 py-3 transition-all duration-200 hover:border-accent-base/35 hover:bg-special-lightest"
+											class="surface-card-interactive group flex items-center justify-between gap-3 rounded-xl px-4 py-3"
 											href={`/series/${series.id}/`}
 										>
 											<span class="truncate font-medium text-accent-base group-hover:text-accent-two">

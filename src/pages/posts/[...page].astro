@@ -55,13 +55,23 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6 flex items-center gap-2">
-		Posts
-		<a class="text-accent-two" href="/rss.xml" target="_blank">
-			<span class="sr-only">RSS feed</span>
-			<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
+	<header class="mb-6 flex items-center justify-between gap-3">
+		<h1 class="title flex items-center gap-2">
+			Posts
+			<Icon aria-hidden="true" class="h-6 w-6 text-accent-two" focusable="false" name="solar:document-text-line-duotone" />
+		</h1>
+		<a
+			aria-label="Posts RSS feed"
+			class="inline-flex h-[1.625rem] items-center gap-1 rounded-full border border-accent-two/20 bg-accent-two/[0.07] px-2.5 text-xs font-medium text-accent-two transition-colors hover:border-accent-two/40 hover:bg-accent-two/[0.14]"
+			href="/rss.xml"
+			rel="noopener noreferrer"
+			target="_blank"
+			title="订阅文章 RSS"
+		>
+			<Icon aria-hidden="true" class="h-3.5 w-3.5" focusable="false" name="mdi:rss" />
+			<span>RSS</span>
 		</a>
-	</h1>
+	</header>
 	<div class="grid gap-y-8 sm:grid-cols-[1fr_auto] sm:gap-x-8">
 		<section aria-label="Blog post list" class="grow">
 			{
@@ -97,15 +107,15 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 							</li>
 						))}
 
-						<span class="text-base ms-auto inline-flex items-center h-6 sm:text-end">
+						<li class="ms-auto inline-flex h-[1.625rem] items-center text-sm sm:text-end">
 							<a
 								aria-label="View all blog categories"
-								class="font-medium text-accent sm:hover:text-accent-two"
+								class="font-medium text-accent transition-colors sm:hover:text-accent-two"
 								href="/tags/"
 							>
 								View all →
 							</a>
-						</span>	
+						</li>
 					</ul>
 					{/*
 					<span class="mt-4 block sm:text-end">

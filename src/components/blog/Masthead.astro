@@ -35,6 +35,7 @@ const postSeries = content.data.seriesId
           })
     : null;
 const hasToc = !!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length;
+const hasTags = Boolean(content.data.tags?.length);
 const coverDims = content.data.coverImage?.src
 	? lookupImageDimensions(content.data.coverImage.src)
 	: undefined;
@@ -139,49 +140,43 @@ const coverDims = content.data.coverImage?.src
 	{content.data.description}
 </p>
 
-<div class="mt-4 flex flex-wrap items-center gap-2">
-	{/* Tags */}
-	{
-		content.data.tags?.length ? (
-			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />
-			<>
-				{content.data.tags.map((tag) => (
+{
+	(hasTags || postSeries) && (
+		<div class="mt-4 flex flex-wrap items-center gap-2">
+			{/* Tags */}
+			{hasTags && (
+				<>
+					<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />
+					{content.data.tags.map((tag) => (
+						<a
+							aria-label={`View all posts with the tag: ${tag}`}
+							href={`/tags/${tag}`}
+							class="group inline-flex h-[1.625rem] items-center gap-0.5 rounded-full border border-accent-two/15 bg-accent-two/[0.07] px-2.5 text-[0.8125rem] font-medium text-color-650 transition-colors hover:border-accent-two/35 hover:bg-accent-two/[0.13] hover:text-accent-two"
+						>
+							<span class="text-accent-two/80 transition-colors group-hover:text-accent-two">#</span>
+							<span>{tag}</span>
+						</a>
+					))}
+				</>
+			)}
+
+			{hasTags && postSeries && (
+				<span aria-hidden="true" class="mx-0.5 hidden h-3.5 w-px bg-color-200 sm:inline-block"></span>
+			)}
+
+			{/* Series */}
+			{postSeries && (
+				<div class="flex items-center gap-2">
+					<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:notes-line-duotone" />
 					<a
-						aria-label={`View all posts with the tag: ${tag}`}
-						href={`/tags/${tag}`}
-						class="group inline-flex h-[1.625rem] items-center gap-0.5 rounded-full border border-accent-two/15 bg-accent-two/[0.07] px-2.5 text-[0.8125rem] font-medium text-color-650 transition-colors hover:border-accent-two/35 hover:bg-accent-two/[0.13] hover:text-accent-two"
+						aria-label={`About ${postSeries.data.title} series`}
+						href={`/series/${postSeries.id}`}
+						class="inline-flex h-[1.625rem] items-center rounded-full border border-accent-base/20 bg-accent-base/10 px-2.5 text-[0.8125rem] font-medium text-accent-base transition-colors hover:border-accent-base/40 hover:bg-accent-base/15"
 					>
-						<span class="text-accent-two/80 transition-colors group-hover:text-accent-two">#</span>
-						<span>{tag}</span>
+						{postSeries.data.title}
 					</a>
-				))}
-			</>
-		) : (
-			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-lightest" focusable="false" name="solar:tag-line-duotone" />
-			<span class="text-sm text-lightest">No tags</span>
-		)
-	}
-
-	<span aria-hidden="true" class="mx-0.5 hidden h-3.5 w-px bg-color-200 sm:inline-block"></span>
-
-	{/* Series */}
-	{
-		postSeries ? (
-			<div class="flex items-center gap-2">
-				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:notes-line-duotone" />
-				<a
-					aria-label={`About ${postSeries.data.title} series`}
-					href={`/series/${postSeries.id}`}
-					class="inline-flex h-[1.625rem] items-center rounded-full border border-accent-base/20 bg-accent-base/10 px-2.5 text-[0.8125rem] font-medium text-accent-base transition-colors hover:border-accent-base/40 hover:bg-accent-base/15"
-				>
-					{postSeries.data.title}
-				</a>
-			</div>
-		) : (
-			<div class="flex items-center gap-2">
-				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-lightest" focusable="false" name="solar:notes-line-duotone" />
-				<span class="text-sm text-lightest">Not in series</span>
-			</div>
-		)
-	}
-</div>
+				</div>
+			)}
+		</div>
+	)
+}
