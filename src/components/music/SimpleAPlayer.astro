@@ -330,14 +330,17 @@ const audioList = musicTracks.map((track) => {
 			void loadTrackLyrics(nextIndex);
 		});
 
-		document.addEventListener("theme-change", () => {
+		const syncPlayerTheme = () => {
 			requestAnimationFrame(() => {
 				const nextTheme = getAccentTheme();
 				if (typeof player.theme === "function") {
 					player.theme(nextTheme, player.list?.index ?? 0);
 				}
 			});
-		});
+		};
+
+		document.addEventListener("theme-change", syncPlayerTheme);
+		document.addEventListener("palette-change", syncPlayerTheme);
 
 		bindPreciseSeek(player, container);
 	};

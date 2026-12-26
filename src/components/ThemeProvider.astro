@@ -54,7 +54,8 @@ const paletteFallbacks = Object.fromEntries(
 		if (persist && typeof localStorage !== "undefined") {
 			localStorage.setItem("palette", newPalette);
 		}
-		updateThemeColor(getUserThemePref(), newPalette);
+		const currentTheme = root.getAttribute("data-theme") || getUserThemePref();
+		updateThemeColor(currentTheme, newPalette);
 	}
 
 	function setTheme(newTheme) {
