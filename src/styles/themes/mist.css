@@ -55,10 +55,11 @@
 	--code-border: hsl(var(--theme-fg) / 0.09);
 
 	/* Series status channels */
-	--status-ongoing: 154deg 46% 36%;
+	--status-ongoing: 154deg 52% 36%;
+	--status-ongoing-start: var(--status-ongoing);
 	--status-ongoing-end: var(--theme-accent-one);
 	--status-completed: var(--theme-accent-base);
-	--status-paused: 34deg 64% 40%;
+	--status-paused: 34deg 66% 42%;
 }
 
 :root:not([data-palette])[data-theme="dark"],
@@ -113,8 +114,9 @@
 	--code-inline-color: hsl(210deg 34% 74%);
 
 	/* Series status channels */
-	--status-ongoing: 154deg 38% 60%;
+	--status-ongoing: 154deg 44% 62%;
+	--status-ongoing-start: var(--status-ongoing);
 	--status-ongoing-end: var(--theme-accent-one);
 	--status-completed: var(--theme-accent-base);
-	--status-paused: 36deg 52% 64%;
+	--status-paused: 36deg 56% 66%;
 }

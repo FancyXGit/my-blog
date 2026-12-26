@@ -1,30 +1,30 @@
 /*
- * Palette: "rose" (Rosé Dusk — Soft Cream Paper + Dusty Rose + Misty Teal; Deep Plum Charcoal in dark mode)
+ * Palette: "rose" (Rosé Dusk — Crisp Sakura Paper + Luminous Rose + Soft Wisteria; Deep Plum Slate in dark mode)
  */
 
 :root[data-palette="rose"][data-theme="light"] {
 	color-scheme: light;
 
-	/* Base hue & background */
-	--hue: 24deg;
-	--saturation: 18%;
-	--bg-hue: 24deg;
-	--bg-saturation: 22%;
-	--bg-brightness: 96%;
+	/* Base hue & background (kept ultra-clean so paper stays crisp and bright) */
+	--hue: 345deg;
+	--saturation: 10%;
+	--bg-hue: 345deg;
+	--bg-saturation: 5%;
+	--bg-brightness: 96.3%;
 
-	/* Foreground base (muted ink plum-charcoal) */
-	--fg-hue: 260deg;
-	--fg-saturation: 18%;
-	--fg-brightness: 14%;
+	/* Foreground base (clean neutral charcoal with subtle rose undertone) */
+	--fg-hue: 340deg;
+	--fg-saturation: 8%;
+	--fg-brightness: 10%;
 
-	/* Accents (bare HSL channels for Tailwind opacity modifiers) */
-	--theme-accent-base: 348deg 44% 45%;
-	--theme-accent-one: 348deg 48% 52%;
-	--theme-accent-two: 196deg 44% 37%;
-	--theme-accent-chip: 348deg 42% 48%;
-	--theme-link: 348deg 48% 42%;
+	/* Accents (analogous sunset rose + soft wisteria mauve) */
+	--theme-accent-base: 344deg 52% 46%;
+	--theme-accent-one: 344deg 58% 54%;
+	--theme-accent-two: 288deg 44% 48%;
+	--theme-accent-chip: 288deg 44% 48%;
+	--theme-link: 344deg 56% 43%;
 
-	/* Text hierarchy (WCAG AA/AAA monotonic scale on #f7f4f3) */
+	/* Text hierarchy (WCAG AA/AAA monotonic scale on #f6f5f5) */
 	--theme-accent: hsl(var(--theme-fg) / 0.94);
 	--theme-text: hsl(var(--theme-fg) / 0.86);
 	--theme-quote: var(--theme-text);
@@ -33,53 +33,54 @@
 	--theme-lightest: hsl(var(--theme-fg) / 0.38);
 
 	/* Elevated surfaces */
-	--theme-special-lightest: hsl(24deg 28% 99.5%);
-	--theme-special-lighter: hsl(24deg 24% 98%);
+	--theme-special-lightest: hsl(0deg 0% 100%);
+	--theme-special-lighter: hsl(345deg 10% 98.5%);
 	--theme-special-light: hsl(var(--theme-bg));
 	--theme-special: var(--theme-color-75);
 
-	/* Ambient aurora glow (dusty rose dominant + misty teal bloom) */
-	--aurora-1: hsl(198deg 46% 74% / 0.36);
-	--aurora-2: hsl(348deg 54% 78% / 0.48);
-	--aurora-3: hsl(352deg 48% 72% / 0.44);
-	--aurora-hero-1: hsl(198deg 46% 72% / 0.44);
-	--aurora-hero-2: hsl(348deg 54% 76% / 0.54);
-	--aurora-hero-3: hsl(352deg 48% 70% / 0.56);
+	/* Ambient aurora glow (luminous rose dusk + soft wisteria bloom) */
+	--aurora-1: hsl(288deg 52% 78% / 0.38);
+	--aurora-2: hsl(344deg 62% 80% / 0.48);
+	--aurora-3: hsl(352deg 56% 75% / 0.42);
+	--aurora-hero-1: hsl(288deg 52% 76% / 0.46);
+	--aurora-hero-2: hsl(344deg 62% 78% / 0.54);
+	--aurora-hero-3: hsl(352deg 56% 73% / 0.54);
 
 	/* Code block & inline code chrome (pairs with rose-pine-dawn) */
-	--code-bg: hsl(26deg 26% 98.5%);
-	--code-title-bg: hsl(24deg 20% 94.8%);
+	--code-bg: hsl(345deg 14% 98.6%);
+	--code-title-bg: hsl(345deg 10% 95.5%);
 	--code-border: hsl(var(--theme-fg) / 0.09);
-	--code-inline-color: hsl(348deg 46% 44%);
+	--code-inline-color: hsl(344deg 50% 45%);
 
 	/* Series status channels */
-	--status-ongoing: 156deg 34% 36%;
+	--status-ongoing: 158deg 50% 36%;
+	--status-ongoing-start: var(--theme-accent-one);
 	--status-ongoing-end: var(--theme-accent-two);
 	--status-completed: var(--theme-accent-two);
-	--status-paused: 30deg 54% 42%;
+	--status-paused: 34deg 62% 43%;
 }
 
 :root[data-palette="rose"][data-theme="dark"] {
 	color-scheme: dark;
 
-	/* Deep plum-charcoal surface (harmonized with rose-pine) */
-	--hue: 252deg;
-	--saturation: 18%;
+	/* Deep plum slate surface (harmonized with rose-pine) */
+	--hue: 265deg;
+	--saturation: 14%;
 	--bg-hue: var(--hue);
 	--bg-saturation: var(--saturation);
-	--bg-brightness: 11.5%;
+	--bg-brightness: 11.2%;
 
-	/* Foreground base (soft lavender-cream off-white) */
-	--fg-hue: 252deg;
-	--fg-saturation: 22%;
-	--fg-brightness: 91%;
+	/* Foreground base (clean soft off-white) */
+	--fg-hue: 340deg;
+	--fg-saturation: 12%;
+	--fg-brightness: 92%;
 
-	/* Accents (dusky rose + calm mist teal) */
-	--theme-accent-base: 350deg 46% 74%;
-	--theme-accent-one: 352deg 50% 72%;
-	--theme-accent-two: 192deg 36% 64%;
-	--theme-accent-chip: 350deg 42% 66%;
-	--theme-link: 350deg 52% 75%;
+	/* Accents (luminous rose + soft wisteria) */
+	--theme-accent-base: 346deg 54% 74%;
+	--theme-accent-one: 346deg 58% 72%;
+	--theme-accent-two: 288deg 44% 74%;
+	--theme-accent-chip: 288deg 40% 68%;
+	--theme-link: 346deg 58% 75%;
 
 	/* Text hierarchy */
 	--theme-accent: hsl(var(--theme-fg) / 0.92);
@@ -90,28 +91,29 @@
 	--theme-lightest: hsl(var(--theme-fg) / 0.34);
 
 	/* Elevated surfaces */
-	--theme-special-lightest: hsl(252deg 18% 20%);
-	--theme-special-lighter: hsl(252deg 18% 16.2%);
-	--theme-special-light: hsl(252deg 18% 13.8%);
-	--theme-special: hsl(252deg 20% 9.5%);
+	--theme-special-lightest: hsl(265deg 14% 19.5%);
+	--theme-special-lighter: hsl(265deg 14% 15.8%);
+	--theme-special-light: hsl(265deg 14% 13.5%);
+	--theme-special: hsl(265deg 16% 9.2%);
 
 	/* Subtle ambient aurora glow */
-	--aurora-1: hsl(194deg 36% 48% / 0.055);
-	--aurora-2: hsl(348deg 44% 56% / 0.065);
-	--aurora-3: hsl(354deg 40% 52% / 0.05);
-	--aurora-hero-1: hsl(194deg 36% 48% / 0.075);
-	--aurora-hero-2: hsl(348deg 44% 56% / 0.085);
-	--aurora-hero-3: hsl(354deg 40% 52% / 0.065);
+	--aurora-1: hsl(288deg 40% 54% / 0.055);
+	--aurora-2: hsl(346deg 50% 58% / 0.065);
+	--aurora-3: hsl(352deg 44% 54% / 0.05);
+	--aurora-hero-1: hsl(288deg 40% 54% / 0.075);
+	--aurora-hero-2: hsl(346deg 50% 58% / 0.085);
+	--aurora-hero-3: hsl(352deg 44% 54% / 0.065);
 
 	/* Code block & inline code chrome (harmonized with rose-pine) */
-	--code-bg: hsl(252deg 20% 9.5%);
-	--code-title-bg: hsl(252deg 18% 12.8%);
+	--code-bg: hsl(265deg 16% 9.2%);
+	--code-title-bg: hsl(265deg 14% 12.5%);
 	--code-border: hsl(var(--theme-fg) / 0.09);
-	--code-inline-color: hsl(350deg 50% 76%);
+	--code-inline-color: hsl(346deg 56% 76%);
 
 	/* Series status channels */
-	--status-ongoing: 156deg 30% 62%;
+	--status-ongoing: 158deg 48% 64%;
+	--status-ongoing-start: var(--theme-accent-one);
 	--status-ongoing-end: var(--theme-accent-two);
 	--status-completed: var(--theme-accent-two);
-	--status-paused: 34deg 52% 68%;
+	--status-paused: 36deg 56% 68%;
 }

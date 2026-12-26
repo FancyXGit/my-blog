@@ -58,10 +58,11 @@
 	--selection-fg: var(--theme-accent);
 
 	/* Series status semantic channels (bare HSL, customizable per palette) */
-	--status-ongoing: 154deg 46% 36%;
+	--status-ongoing: 154deg 52% 36%;
+	--status-ongoing-start: var(--status-ongoing);
 	--status-ongoing-end: var(--theme-accent-one);
 	--status-completed: var(--theme-accent-base);
-	--status-paused: 34deg 64% 40%;
+	--status-paused: 34deg 66% 42%;
 
 	/* Shared aurora gradient recipes (driven by each palette's --aurora-* tokens) */
 	--aurora-page-image:

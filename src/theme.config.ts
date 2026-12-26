@@ -44,16 +44,16 @@ export const THEME_PALETTES = {
 		label: "林间苔藓",
 		description: "Forest Sage",
 		swatches: {
-			light: ["hsl(156deg 42% 40%)", "hsl(36deg 52% 41%)"],
-			dark: ["hsl(156deg 36% 60%)", "hsl(40deg 46% 68%)"],
+			light: ["hsl(156deg 50% 42%)", "hsl(188deg 50% 40%)"],
+			dark: ["hsl(156deg 46% 60%)", "hsl(188deg 44% 64%)"],
 		},
 		themeColor: {
-			light: "#f2f5f3",
-			dark: "#181f1d",
+			light: "#f4f6f5",
+			dark: "#18201e",
 		},
 		manifest: {
-			backgroundColor: "#f2f5f3",
-			themeColor: "#34795f",
+			backgroundColor: "#f4f6f5",
+			themeColor: "#32866b",
 		},
 	},
 	rose: {
@@ -61,16 +61,16 @@ export const THEME_PALETTES = {
 		label: "暮霞玫瑰",
 		description: "Rosé Dusk",
 		swatches: {
-			light: ["hsl(348deg 48% 52%)", "hsl(196deg 44% 37%)"],
-			dark: ["hsl(352deg 50% 72%)", "hsl(192deg 36% 64%)"],
+			light: ["hsl(344deg 58% 54%)", "hsl(288deg 44% 48%)"],
+			dark: ["hsl(346deg 58% 72%)", "hsl(288deg 44% 74%)"],
 		},
 		themeColor: {
-			light: "#f7f4f3",
-			dark: "#1a1823",
+			light: "#f6f5f5",
+			dark: "#1b1921",
 		},
 		manifest: {
-			backgroundColor: "#f7f4f3",
-			themeColor: "#a64054",
+			backgroundColor: "#f6f5f5",
+			themeColor: "#b23859",
 		},
 	},
 } as const satisfies Record<string, ThemePaletteMeta>;
