@@ -57,11 +57,11 @@ const statusBarColor = (status: string) => {
 ---
 
 <PageLayout meta={{ title: "Home" }}>
-	<!-- Hero section (full-viewport threshold) -->
+	<!-- Hero section (viewport-minus-peek threshold so Featured Series heading peeks at bottom) -->
 	<div class="aurora-hero" aria-hidden="true"></div>
 	<section
 		id="home-hero"
-		class="relative z-10 mx-auto -mt-20 flex min-h-[100svh] max-w-2xl flex-col items-center justify-center pb-20 pt-16 md:-mt-[3.5rem] md:min-h-[calc(100svh-5rem)] md:pt-8"
+		class="relative z-10 mx-auto -mt-20 flex min-h-[max(22rem,calc(100svh-4.5rem))] max-w-2xl flex-col items-center justify-center pb-4 pt-16 md:-mt-[3.5rem] md:min-h-[max(20rem,calc(100svh-9.75rem))] md:py-8"
 	>
 		<div id="home-hero-inner" class="home-hero-inner w-full text-center">
 			<h1
@@ -101,36 +101,15 @@ const statusBarColor = (status: string) => {
 				</a>
 			</div>
 		</div>
-
-		<button
-			id="hero-scroll-cue"
-			type="button"
-			aria-label="Scroll to content"
-			class="home-hero-cue group absolute bottom-6 left-1/2 flex flex-col items-center gap-1 rounded-full px-3 py-1.5 text-lighter transition-colors hover:text-accent-base md:bottom-7"
-		>
-			<span class="text-[0.6875rem] font-medium uppercase tracking-[0.18em]">Explore</span>
-			<svg
-				aria-hidden="true"
-				class="hero-cue-chevron h-4 w-4 text-accent-two/80 transition-colors group-hover:text-accent-base"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.75"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<path d="M6 9l6 6 6-6"></path>
-			</svg>
-		</button>
 	</section>
 
 	<!-- Free-flowing content stage -->
-	<div id="home-content" class="home-content-stage relative z-10 space-y-14 pt-6 md:pt-8">
+	<div id="home-content" class="home-content-stage relative z-10 space-y-14 pt-5 md:pt-6">
 		<!-- Featured Series Section -->
 		{
 			featuredSeries.length > 0 && (
 				<section aria-label="Featured series">
-					<div class="mb-5 flex items-baseline justify-between gap-3">
+					<div class="home-peek-heading mb-6 flex items-baseline justify-between gap-3">
 						<h2 class="title text-xl">
 							<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/series/">
 								Featured Series
@@ -145,7 +124,7 @@ const statusBarColor = (status: string) => {
 						</a>
 					</div>
 
-					<ul class="grid gap-4 sm:grid-cols-2" role="list">
+					<ul class="home-content-reveal grid gap-4 sm:grid-cols-2" role="list">
 						{featuredSeries.map((series) => {
 							const stat = seriesStats.get(series.id);
 							return (
@@ -216,8 +195,16 @@ const statusBarColor = (status: string) => {
 		}
 
 		<!-- Recent Posts Section -->
-		<section aria-label="Blog post list">
-			<div class="mb-5 flex items-baseline justify-between gap-3">
+		<section
+			aria-label="Blog post list"
+			class:list={[featuredSeries.length > 0 && "home-content-reveal"]}
+		>
+			<div
+				class:list={[
+					"mb-5 flex items-baseline justify-between gap-3",
+					featuredSeries.length === 0 && "home-peek-heading",
+				]}
+			>
 				<h2 class="title text-xl">
 					<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/posts/">
 						Recent Posts
@@ -232,6 +219,7 @@ const statusBarColor = (status: string) => {
 				</a>
 			</div>
 
+			<div class:list={[featuredSeries.length === 0 && "home-content-reveal"]}>
 			{
 				latestPost && (
 					<a
@@ -319,12 +307,13 @@ const statusBarColor = (status: string) => {
 					</ul>
 				)
 			}
+			</div>
 		</section>
 
 		<!-- Notes Section -->
 		{
 			latestNotes.length > 0 && (
-				<section aria-label="Latest notes">
+				<section aria-label="Latest notes" class="home-content-reveal">
 					<div class="mb-5 flex items-baseline justify-between gap-3">
 						<h2 class="title text-xl">
 							<a class="hover:text-accent-two transition-colors" data-astro-prefetch href="/notes/">
@@ -356,7 +345,6 @@ const statusBarColor = (status: string) => {
 	(() => {
 		const hero = document.getElementById("home-hero");
 		const content = document.getElementById("home-content");
-		const cueBtn = document.getElementById("hero-scroll-cue");
 		if (!hero || !content) return;
 
 		const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -399,10 +387,6 @@ const statusBarColor = (status: string) => {
 			const p = target > 0 ? Math.min(1, Math.max(0, window.scrollY / target)) : 1;
 			document.documentElement.style.setProperty("--hero-p", p.toFixed(4));
 			content.classList.toggle("is-settled", p >= 0.99);
-			if (cueBtn) {
-				cueBtn.tabIndex = p > 0.35 ? -1 : 0;
-				cueBtn.setAttribute("aria-hidden", p > 0.35 ? "true" : "false");
-			}
 		};
 
 		const scheduleVisuals = () => {
@@ -552,10 +536,6 @@ const statusBarColor = (status: string) => {
 		const onPointerCancel = () => {
 			if (isAnimating) cancelAnimation();
 		};
-
-		cueBtn?.addEventListener("click", () => {
-			animateScrollTo(getContentTop(), 720);
-		});
 
 		window.addEventListener("wheel", onWheel, { passive: false });
 		window.addEventListener("keydown", onKeyDown);

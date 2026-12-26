@@ -145,40 +145,36 @@
 }
 
 /* Home hero threshold choreography (driven by --hero-p in [0, 1]) */
-@keyframes hero-cue-float {
-	0%,
-	100% {
-		transform: translateY(0);
-	}
-	50% {
-		transform: translateY(4px);
-	}
-}
-
-.hero-cue-chevron {
-	animation: hero-cue-float 2.4s ease-in-out infinite;
-}
-
 .home-hero-inner {
 	transform: translate3d(0, calc(var(--hero-p, 0) * -28px), 0);
 	opacity: calc(1 - var(--hero-p, 0) * 0.72);
 	will-change: transform, opacity;
 }
 
-.home-hero-cue {
-	opacity: clamp(0, calc(1 - var(--hero-p, 0) * 3.2), 1);
-	transform: translate3d(-50%, calc(var(--hero-p, 0) * 10px), 0);
+:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) .home-peek-heading {
+	opacity: clamp(0.54, calc(0.54 + var(--hero-p, 0) * 0.92), 1);
+	transition: opacity 180ms ease;
+	will-change: opacity;
+}
+
+:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) .home-peek-heading:hover,
+:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) .home-peek-heading:focus-within {
+	opacity: 1;
+}
+
+.home-content-stage.is-settled .home-peek-heading {
+	opacity: 1;
+	will-change: auto;
+}
+
+:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) .home-content-reveal {
+	--content-reveal: clamp(0, calc((var(--hero-p, 0) - 0.04) / 0.65), 1);
+	transform: translate3d(0, calc((1 - var(--content-reveal)) * 18px), 0);
+	opacity: var(--content-reveal);
 	will-change: transform, opacity;
 }
 
-:root[data-home-motion="ready"] .home-content-stage:not(.is-settled) {
-	--content-reveal: clamp(0, calc((var(--hero-p, 0) - 0.1) / 0.75), 1);
-	transform: translate3d(0, calc((1 - var(--content-reveal)) * 22px), 0);
-	opacity: calc(0.32 + var(--content-reveal) * 0.68);
-	will-change: transform, opacity;
-}
-
-.home-content-stage.is-settled {
+.home-content-stage.is-settled .home-content-reveal {
 	transform: none;
 	opacity: 1;
 	will-change: auto;
@@ -689,15 +685,11 @@ pre code,
 	}
 
 	.home-hero-inner,
-	.home-hero-cue,
-	.home-content-stage {
+	.home-peek-heading,
+	.home-content-reveal {
 		transform: none !important;
 		opacity: 1 !important;
 		will-change: auto !important;
-	}
-
-	.home-hero-cue {
-		transform: translateX(-50%) !important;
 	}
 
 	*,
