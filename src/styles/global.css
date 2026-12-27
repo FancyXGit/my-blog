@@ -434,6 +434,7 @@ pre code,
 :root[data-theme="dark"] .prose.prose-citrus img {
 	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 	border: 1px solid hsl(var(--theme-fg) / 0.08);
+	filter: brightness(0.9) contrast(1.04);
 }
 
 /* Body images are wrapped in a figure whose caption repeats the alt text */
@@ -456,6 +457,11 @@ pre code,
 
 .prose.prose-citrus img:hover {
 	filter: brightness(1.02);
+}
+
+:root[data-theme="dark"] .prose.prose-citrus img:hover,
+:root[data-theme="dark"] .prose.prose-citrus img:focus-visible {
+	filter: brightness(1) contrast(1);
 }
 
 /* Wide markdown tables scroll horizontally instead of being clipped */

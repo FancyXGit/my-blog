@@ -89,9 +89,9 @@
 	--theme-accent: hsl(var(--theme-fg) / 0.92);
 	--theme-text: hsl(var(--theme-fg) / 0.8);
 	--theme-quote: var(--theme-text);
-	--theme-light: hsl(var(--theme-fg) / 0.62);
-	--theme-lighter: hsl(var(--theme-fg) / 0.5);
-	--theme-lightest: hsl(var(--theme-fg) / 0.34);
+	--theme-light: hsl(var(--theme-fg) / 0.66);
+	--theme-lighter: hsl(var(--theme-fg) / 0.58);
+	--theme-lightest: hsl(var(--theme-fg) / 0.42);
 
 	/* Elevated surfaces */
 	--theme-special-lightest: hsl(220deg 16% 20%);
