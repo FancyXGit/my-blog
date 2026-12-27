@@ -510,6 +510,77 @@ pre code,
 	overscroll-behavior-x: contain;
 }
 
+/* Subtle edge fade + slim scrollbar for horizontally overflowing tables & math */
+.prose.prose-citrus :is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow) {
+	--scroll-fade: 28px;
+	scrollbar-width: thin;
+	scrollbar-color: var(--theme-color-200) transparent;
+}
+
+.prose.prose-citrus .math-inline-scroll.is-overflow {
+	--scroll-fade: 18px;
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)::-webkit-scrollbar {
+	height: 4px;
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)::-webkit-scrollbar-thumb {
+	background-color: var(--theme-color-200);
+	border-radius: 9999px;
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)[data-fade-right="true"]:not(
+		[data-fade-left="true"]
+	) {
+	-webkit-mask-image: linear-gradient(
+		to right,
+		#000 0,
+		#000 calc(100% - var(--scroll-fade)),
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to right,
+		#000 0,
+		#000 calc(100% - var(--scroll-fade)),
+		transparent 100%
+	);
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)[data-fade-left="true"]:not(
+		[data-fade-right="true"]
+	) {
+	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--scroll-fade), #000 100%);
+	mask-image: linear-gradient(to right, transparent 0, #000 var(--scroll-fade), #000 100%);
+}
+
+.prose.prose-citrus
+	:is(.table-scroll, .katex-display.is-overflow, .math-inline-scroll.is-overflow)[data-fade-left="true"][data-fade-right="true"] {
+	-webkit-mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		#000 var(--scroll-fade),
+		#000 calc(100% - var(--scroll-fade)),
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		#000 var(--scroll-fade),
+		#000 calc(100% - var(--scroll-fade)),
+		transparent 100%
+	);
+}
+
 /* Image zoom lightbox (theme-aware surface + caption) */
 .image-zoom-overlay {
 	position: fixed;

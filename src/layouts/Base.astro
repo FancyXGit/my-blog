@@ -378,16 +378,73 @@ const {
 					}
 				};
 
+				const SCROLL_FADE_ATTR = "data-scroll-fade-bound";
+
+				const updateScrollFade = (el) => {
+					const maxScroll = el.scrollWidth - el.clientWidth;
+					const canScroll = maxScroll > 1.5;
+					const fadeLeft = canScroll && el.scrollLeft > 1.5;
+					const fadeRight = canScroll && el.scrollLeft < maxScroll - 1.5;
+					if (fadeLeft) {
+						if (el.dataset.fadeLeft !== "true") el.dataset.fadeLeft = "true";
+					} else if ("fadeLeft" in el.dataset) {
+						delete el.dataset.fadeLeft;
+					}
+					if (fadeRight) {
+						if (el.dataset.fadeRight !== "true") el.dataset.fadeRight = "true";
+					} else if ("fadeRight" in el.dataset) {
+						delete el.dataset.fadeRight;
+					}
+				};
+
+				const syncScrollFades = () => {
+					const targets = document.querySelectorAll(
+						".prose .table-scroll, .prose .katex-display.is-overflow, .prose .math-inline-scroll.is-overflow",
+					);
+					targets.forEach((el) => {
+						if (!el.hasAttribute(SCROLL_FADE_ATTR)) {
+							el.setAttribute(SCROLL_FADE_ATTR, "true");
+							let raf = 0;
+							el.addEventListener(
+								"scroll",
+								() => {
+									if (raf) return;
+									raf = requestAnimationFrame(() => {
+										raf = 0;
+										updateScrollFade(el);
+									});
+								},
+								{ passive: true },
+							);
+						}
+						updateScrollFade(el);
+					});
+
+					document
+						.querySelectorAll(
+							".prose .katex-display:not(.is-overflow)[data-fade-left], .prose .katex-display:not(.is-overflow)[data-fade-right], .prose .math-inline-scroll:not(.is-overflow)[data-fade-left], .prose .math-inline-scroll:not(.is-overflow)[data-fade-right]",
+						)
+						.forEach((el) => {
+							delete el.dataset.fadeLeft;
+							delete el.dataset.fadeRight;
+						});
+				};
+
+				const syncOverflowUI = () => {
+					fitMathOverflow();
+					syncScrollFades();
+				};
+
 				let mathRaf = 0;
 				const scheduleFitMath = () => {
 					if (mathRaf) return;
 					mathRaf = requestAnimationFrame(() => {
 						mathRaf = 0;
-						fitMathOverflow();
+						syncOverflowUI();
 					});
 				};
 				const initMathOverflow = () => {
-					fitMathOverflow();
+					syncOverflowUI();
 					if (document.fonts?.ready) {
 						document.fonts.ready.then(scheduleFitMath);
 					}
