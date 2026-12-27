@@ -17,38 +17,58 @@ import { Icon } from "astro-icon/components";
 	</button>
 
 	<dialog
-		aria-label="search"
-		class="h-full max-h-full w-full max-w-full overflow-y-hidden bg-bgColor backdrop:backdrop-blur-xl md:my-8 md:h-fit md:min-h-[6.5rem] md:w-5/6 md:max-w-[44rem] md:rounded-xl md:border md:border-color-150 md:shadow-2xl"
-	>	
-		<div class="dialog-frame flex flex-col h-[100%] px-4 pt-4 pb-4 md:px-8 md:py-8 gap-4">
-			<!-- Заголовок и кнопка закрытия -->
-			<div class="md:hidden sticky top-0 z-20 flex items-center justify-between bg-bgColor">
-				<h4 class="title flex items-end font-semibold">Search</h4>
-			 	<button
+		aria-label="Search"
+		class="search-dialog h-full max-h-full w-full max-w-full overflow-hidden bg-bgColor/95 text-textColor backdrop-blur-xl md:my-6 md:h-fit md:max-h-[min(88dvh,52rem)] md:w-5/6 md:max-w-[44rem] md:rounded-2xl md:border md:border-color-150 md:shadow-2xl"
+	>
+		<div class="dialog-frame flex h-full max-h-[100dvh] flex-col gap-3 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] md:max-h-[min(88dvh,52rem)] md:px-6 md:pb-4 md:pt-5">
+			<!-- Mobile header -->
+			<div class="sticky top-0 z-20 flex shrink-0 items-center justify-between md:hidden">
+				<h4 class="title text-base font-semibold">Search</h4>
+				<button
 					type="button"
 					aria-label="Close search"
-					class="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-color-100 text-textColor hover:text-accent-base hover:bg-accent-base/5"
+					class="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-color-100 text-textColor transition-colors hover:bg-accent-base/10 hover:text-accent-base"
 					data-close-modal
-				>	
-					<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="hugeicons:cancel-01" />
+				>
+					<Icon aria-hidden="true" class="h-5 w-5" focusable="false" name="hugeicons:cancel-01" />
 				</button>
 			</div>
-			
-			<!-- Содержимое -->
+
+			<!-- Search body -->
 			{
 				import.meta.env.DEV ? (
-					<div class="mx-auto text-center text-textColor">
-						<p>
-							Search is only available in production builds. <br />
-							Try building and previewing the site to test it out locally.
-						</p>
+					<div class="flex flex-1 flex-col items-center justify-center gap-1.5 py-10 text-center text-sm text-light">
+						<p class="font-medium text-textColor">Search is only available in production builds.</p>
+						<p class="text-xs text-lighter">Run pnpm build &amp;&amp; pnpm preview to test Pagefind locally.</p>
 					</div>
 				) : (
-					<div class="search-container h-full">
+					<div class="search-container flex min-h-0 flex-1 flex-col">
 						<div id="citrus__search" />
 					</div>
 				)
-			}	
+			}
+
+			<!-- Quiet desktop shortcut hints -->
+			<div
+				class="hidden shrink-0 items-center justify-between border-t border-color-100 pt-2.5 text-[11px] text-lighter md:flex"
+				aria-hidden="true"
+			>
+				<div class="flex items-center gap-3">
+					<span class="inline-flex items-center gap-1">
+						<kbd class="search-kbd">↑</kbd>
+						<kbd class="search-kbd">↓</kbd>
+						<span>选择</span>
+					</span>
+					<span class="inline-flex items-center gap-1">
+						<kbd class="search-kbd">↵</kbd>
+						<span>打开</span>
+					</span>
+				</div>
+				<span class="inline-flex items-center gap-1">
+					<kbd class="search-kbd">Esc</kbd>
+					<span>关闭</span>
+				</span>
+			</div>
 		</div>
 	</dialog>
 </site-search>
@@ -60,9 +80,44 @@ import { Icon } from "astro-icon/components";
 		private dialogFrame: HTMLDivElement;
 		private openBtn: HTMLButtonElement;
 		private pagefindStarted = false;
+		private selectedIndex = -1;
+
+		private getResultLinks = (): HTMLAnchorElement[] =>
+			Array.from(
+				this.dialog.querySelectorAll<HTMLAnchorElement>("#citrus__search .pagefind-ui__result-link"),
+			);
+
+		private clearSelection = () => {
+			for (const link of this.getResultLinks()) {
+				delete link.dataset.selected;
+			}
+			this.selectedIndex = -1;
+		};
+
+		private moveSelection = (delta: number) => {
+			const links = this.getResultLinks();
+			if (links.length === 0) return;
+
+			for (const link of links) {
+				delete link.dataset.selected;
+			}
+
+			if (this.selectedIndex === -1) {
+				this.selectedIndex = delta > 0 ? 0 : links.length - 1;
+			} else {
+				this.selectedIndex = (this.selectedIndex + delta + links.length) % links.length;
+			}
+
+			const active = links[this.selectedIndex];
+			if (active) {
+				active.dataset.selected = "true";
+				active.scrollIntoView({ block: "nearest" });
+			}
+		};
 
 		cleanupModal = () => {
 			document.body.classList.remove("overflow-hidden");
+			this.clearSelection();
 			window.removeEventListener("click", this.onWindowClick);
 		};
 
@@ -74,15 +129,62 @@ import { Icon } from "astro-icon/components";
 		};
 
 		onWindowClick = (event: MouseEvent) => {
-			// Check if it's a link
-			const isLink = "href" in (event.target || {});
-			// Make sure the click is either a link or outside of the dialog
+			const target = event.target as Element | null;
+			const isLink = Boolean(target?.closest("a[href]"));
 			if (
 				isLink ||
-				(document.body.contains(event.target as Node) &&
-					!this.dialogFrame.contains(event.target as Node))
-			)
+				(target && document.body.contains(target) && !this.dialogFrame.contains(target))
+			) {
 				this.closeModal();
+			}
+		};
+
+		onDialogKeydown = (e: KeyboardEvent) => {
+			if (!this.dialog.open) return;
+
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				this.moveSelection(1);
+			} else if (e.key === "ArrowUp") {
+				e.preventDefault();
+				this.moveSelection(-1);
+			} else if (e.key === "Enter" && this.selectedIndex >= 0) {
+				const active = this.getResultLinks()[this.selectedIndex];
+				if (active) {
+					e.preventDefault();
+					active.click();
+				}
+			}
+		};
+
+		onDialogInput = () => {
+			this.clearSelection();
+		};
+
+		onDialogClick = (event: MouseEvent) => {
+			const target = event.target as Element | null;
+			if (!target?.closest(".pagefind-ui__button")) return;
+
+			const resultsList = this.dialog.querySelector<HTMLElement>(
+				"#citrus__search .pagefind-ui__results",
+			);
+			if (!resultsList) return;
+
+			const prevCount = resultsList.children.length;
+			const observer = new MutationObserver(() => {
+				if (resultsList.children.length <= prevCount) return;
+				observer.disconnect();
+				const firstNew = resultsList.children[prevCount] as HTMLElement | undefined;
+				if (!firstNew) return;
+				const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+					? "auto"
+					: "smooth";
+				requestAnimationFrame(() => {
+					firstNew.scrollIntoView({ behavior, block: "start" });
+				});
+			});
+			observer.observe(resultsList, { childList: true });
+			window.setTimeout(() => observer.disconnect(), 2000);
 		};
 
 		onWindowKeydown = (e: KeyboardEvent) => {
@@ -154,6 +256,9 @@ import { Icon } from "astro-icon/components";
 			this.openBtn.disabled = false;
 			this.closeBtn.addEventListener("click", this.closeModal);
 			this.dialog.addEventListener("close", this.cleanupModal);
+			this.dialog.addEventListener("keydown", this.onDialogKeydown);
+			this.dialog.addEventListener("input", this.onDialogInput);
+			this.dialog.addEventListener("click", this.onDialogClick);
 		}
 
 		connectedCallback() {
@@ -166,24 +271,82 @@ import { Icon } from "astro-icon/components";
 		}
 	}
 
-	customElements.define("site-search", SiteSearch);
+	if (!customElements.get("site-search")) {
+		customElements.define("site-search", SiteSearch);
+	}
 </script>
 
 <style is:global>
 	:root {
-		--pagefind-ui-border-radius: 0.5rem; /* 8px */
+		--pagefind-ui-border-radius: 0.625rem;
+	}
+
+	/* Dialog entrance motion + subtle tinted backdrop */
+	@keyframes search-dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.985);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@keyframes search-backdrop-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	.search-dialog::backdrop {
+		background: rgba(15, 23, 42, 0.34);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+
+	:root[data-theme="dark"] .search-dialog::backdrop {
+		background: rgba(2, 6, 23, 0.56);
+	}
+
+	.search-dialog[open] {
+		animation: search-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.search-dialog[open]::backdrop {
+		animation: search-backdrop-in 180ms ease both;
+	}
+
+	.search-kbd {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.25rem;
+		height: 1.15rem;
+		padding: 0 0.3rem;
+		border-radius: 0.25rem;
+		border: 1px solid var(--theme-color-200);
+		background-color: var(--theme-special-lighter);
+		color: var(--theme-light);
+		font-family: inherit;
+		font-size: 0.65rem;
+		font-weight: 500;
+		line-height: 1;
 	}
 
 	#citrus__search {
 		--pagefind-ui-primary: theme("colors.accent-two");
 		--pagefind-ui-text: theme("colors.textColor");
 		--pagefind-ui-background: theme("colors.bgColor");
-		--pagefind-ui-border: theme("colors.color.400");
-		@apply h-full;
+		--pagefind-ui-border: theme("colors.color.200");
+		@apply flex min-h-0 flex-1 flex-col;
 	}
 
 	#citrus__search .pagefind-ui {
-		@apply w-full h-full text-textColor font-sans;
+		@apply flex min-h-0 w-full flex-1 flex-col font-sans text-textColor;
 	}
 
 	#citrus__search .pagefind-ui__hidden {
@@ -191,108 +354,148 @@ import { Icon } from "astro-icon/components";
 	}
 
 	#citrus__search .pagefind-ui__suppressed {
-		@apply opacity-0 pointer-events-none;
+		@apply pointer-events-none opacity-0;
 	}
 
 	#citrus__search .pagefind-ui__form {
-		@apply relative h-full;
+		@apply relative flex min-h-0 flex-1 flex-col;
 	}
 
 	#citrus__search .pagefind-ui__form::before {
-		@apply absolute pointer-events-none block opacity-70 z-10 size-4 top-3 left-3;
+		@apply pointer-events-none absolute left-3.5 top-[0.875rem] z-10 block size-4 opacity-65 transition-opacity;
 		content: "";
-		-webkit-mask-image: 
-			url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255005 6.75488 0.255005C3.16488 0.255005 0.254883 3.165 0.254883 6.755C0.254883 10.345 3.16488 13.255 6.75488 13.255C8.36488 13.255 9.84488 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.75488 11.255C4.26488 11.255 2.25488 9.245 2.25488 6.755C2.25488 4.26501 4.26488 2.255 6.75488 2.255C9.24488 2.255 11.2549 4.26501 11.2549 6.755C11.2549 9.245 9.24488 11.255 6.75488 11.255Z' fill='%23000000'/%3E%3C/svg%3E%0A");
-  		mask-image: 
-			url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255005 6.75488 0.255005C3.16488 0.255005 0.254883 3.165 0.254883 6.755C0.254883 10.345 3.16488 13.255 6.75488 13.255C8.36488 13.255 9.84488 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.75488 11.255C4.26488 11.255 2.25488 9.245 2.25488 6.755C2.25488 4.26501 4.26488 2.255 6.75488 2.255C9.24488 2.255 11.2549 4.26501 11.2549 6.755C11.2549 9.245 9.24488 11.255 6.75488 11.255Z' fill='%23000000'/%3E%3C/svg%3E%0A");
+		background-color: var(--theme-light);
+		-webkit-mask-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255005 6.75488 0.255005C3.16488 0.255005 0.254883 3.165 0.254883 6.755C0.254883 10.345 3.16488 13.255 6.75488 13.255C8.36488 13.255 9.84488 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.75488 11.255C4.26488 11.255 2.25488 9.245 2.25488 6.755C2.25488 4.26501 4.26488 2.255 6.75488 2.255C9.24488 2.255 11.2549 4.26501 11.2549 6.755C11.2549 9.245 9.24488 11.255 6.75488 11.255Z' fill='%23000000'/%3E%3C/svg%3E%0A");
+		mask-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255005 6.75488 0.255005C3.16488 0.255005 0.254883 3.165 0.254883 6.755C0.254883 10.345 3.16488 13.255 6.75488 13.255C8.36488 13.255 9.84488 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.75488 11.255C4.26488 11.255 2.25488 9.245 2.25488 6.755C2.25488 4.26501 4.26488 2.255 6.75488 2.255C9.24488 2.255 11.2549 4.26501 11.2549 6.755C11.2549 9.245 9.24488 11.255 6.75488 11.255Z' fill='%23000000'/%3E%3C/svg%3E%0A");
 		-webkit-mask-size: 100%;
 		mask-size: 100%;
 	}
 
+	#citrus__search .pagefind-ui__form:focus-within::before {
+		background-color: hsl(var(--theme-accent-base));
+		opacity: 1;
+	}
+
 	#citrus__search .pagefind-ui__search-input {
-		@apply bg-color-100 rounded-lg border-none text-base text-textColor font-normal w-full flex h-10 py-0 px-10 outline-none;
+		@apply flex h-11 w-full shrink-0 rounded-xl border border-color-150 bg-special-lighter px-10 py-0 text-sm font-normal text-textColor outline-none transition-[border-color,box-shadow,background-color] duration-150 sm:text-base;
+	}
+
+	#citrus__search .pagefind-ui__search-input:focus {
+		border-color: hsl(var(--theme-accent-one) / 0.55);
+		background-color: var(--theme-special-lightest);
+		box-shadow: 0 0 0 3px hsl(var(--theme-accent-one) / 0.14);
 	}
 
 	#citrus__search .pagefind-ui__search-input::placeholder {
-		@apply opacity-55;
+		color: var(--theme-lighter);
+		opacity: 1;
+	}
+
+	#citrus__search .pagefind-ui__search-clear {
+		@apply absolute right-1.5 top-1.5 size-8 cursor-pointer overflow-hidden rounded-lg bg-transparent p-0 text-[0px] leading-none text-transparent transition-colors hover:bg-color-100;
 	}
 
 	#citrus__search .pagefind-ui__search-clear::before {
-		@apply bg-accent-two block w-full h-full;
+		@apply block h-full w-full;
 		content: "";
-		-webkit-mask: 
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='currentColor' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'%3E%3C/path%3E%3C/svg%3E")
-			center / 60% no-repeat;
-		mask: 
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='currentColor' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'%3E%3C/path%3E%3C/svg%3E")
-			center / 60% no-repeat;
-	}
-	
-	#citrus__search .pagefind-ui__search-clear {
-		@apply overflow-hidden absolute top-0 right-0 size-10 py-0 px-0 text-textColor font-medium cursor-pointer bg-transparent rounded-lg;
+		background-color: var(--theme-lighter);
+		transition: background-color 150ms ease;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.8' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'/%3E%3C/svg%3E")
+			center / 56% no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.8' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 18L18 6M6 6l12 12'/%3E%3C/svg%3E")
+			center / 56% no-repeat;
 	}
 
-	#citrus__search .pagefind-ui__search-clear:focus {
-		/* Доработать */		
+	#citrus__search .pagefind-ui__search-clear:hover::before,
+	#citrus__search .pagefind-ui__search-clear:focus-visible::before {
+		background-color: hsl(var(--theme-accent-base));
+	}
+
+	#citrus__search .pagefind-ui__search-clear:focus-visible {
+		outline: 2px solid hsl(var(--theme-accent-one));
+		outline-offset: 1px;
 	}
 
 	#citrus__search .pagefind-ui__drawer {
-		@apply flex flex-wrap md:h-[calc(100vh-10.5rem)] h-full pb-0 m-auto;
+		@apply m-0 flex min-h-0 flex-1 flex-col flex-nowrap gap-0 pt-1;
 	}
 
 	#citrus__search .pagefind-ui__message {
-		@apply text-base font-normal text-lighter h-10 py-0 flex items-center border-none;
+		@apply flex h-8 shrink-0 items-center border-none py-0 text-xs font-medium text-lighter [font-variant-numeric:tabular-nums];
 	}
 
-	#citrus__search .pagefind-ui__button {
-		@apply absolute bottom-0 m-0 shadow-md border-none text-bgColor flex items-center justify-center rounded-lg h-10 py-0 px-2 text-base text-center font-medium cursor-pointer bg-accent-base;
+	#citrus__search .pagefind-ui__results-area {
+		@apply mt-0 mb-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1;
+		scrollbar-width: thin;
+		scrollbar-color: var(--theme-color-200) transparent;
 	}
 
-	#citrus__search .pagefind-ui__button:hover {
-		@apply brightness-110;
+	#citrus__search .pagefind-ui__results-area::-webkit-scrollbar {
+		width: 4px;
+	}
+
+	#citrus__search .pagefind-ui__results-area::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	#citrus__search .pagefind-ui__results-area::-webkit-scrollbar-thumb {
+		background-color: var(--theme-color-200);
+		border-radius: 9999px;
+	}
+
+	#citrus__search .pagefind-ui__results {
+		@apply space-y-1.5 p-0 text-sm text-textColor;
 	}
 
 	#citrus__search .pagefind-ui__result {
-		@apply border-none p-0 mb-8;
+		@apply m-0 scroll-mt-2 rounded-xl border border-transparent px-3 py-2.5 transition-colors hover:border-color-150 hover:bg-color-75;
 	}
-	
-	#citrus__search .pagefind-ui__result:last-of-type {
-		@apply mb-0;
+
+	#citrus__search .pagefind-ui__result:has(.pagefind-ui__result-link[data-selected="true"]) {
+		@apply border-color-150 bg-color-75;
 	}
-	
+
+	#citrus__search .pagefind-ui__result-inner {
+		@apply mt-0 flex flex-1 flex-col items-start gap-1;
+	}
+
+	#citrus__search .pagefind-ui__result-title {
+		@apply m-0 leading-snug;
+	}
+
 	#citrus__search .pagefind-ui__result-link {
-		@apply title text-base bg-transparent text-accent-base font-medium;
+		@apply title bg-transparent text-[0.9375rem] font-semibold text-accent-base transition-colors hover:text-accent-two;
 	}
-	
-	#citrus__search .pagefind-ui__result-link:hover {
-		@apply underline underline-offset-2;
+
+	#citrus__search .pagefind-ui__result-link[data-selected="true"] {
+		@apply text-accent-two underline underline-offset-2;
 	}
 
 	#citrus__search .pagefind-ui__result-nested {
-		@apply ps-4;
+		@apply mt-1 border-l-2 border-color-150 ps-3;
 	}
+
 	#citrus__search .pagefind-ui__result-nested:first-of-type {
 		@apply pt-0;
 	}
 
+	#citrus__search .pagefind-ui__result-nested .pagefind-ui__result-link {
+		@apply text-sm font-medium;
+	}
+
+	#citrus__search .pagefind-ui__result-nested .pagefind-ui__result-link::before {
+		content: none;
+	}
+
 	#citrus__search .pagefind-ui__result-excerpt {
-		@apply inline-block font-normal text-base text-textColor mt-0 mb-0 md:line-clamp-1 mr-2;
-	}
-
-	#citrus__search .pagefind-ui__result-inner {
-		@apply flex-1 flex flex-col items-start mt-0;
-	}
-
-	#citrus__search .pagefind-ui__results {
-		@apply p-0 text-textColor text-base max-h-[calc(100dvh-13.5rem)] md:max-h-[calc(100dvh-13rem)] overflow-y-auto;
-	}
-
-	#citrus__search .pagefind-ui__results-area {
-		@apply flex-1 mt-0 mb-0;
-		/* min-width: min(25rem, 100%); */ /* 400px */
+		@apply m-0 inline-block min-w-0 text-[0.8125rem] font-normal leading-relaxed text-light md:line-clamp-2;
 	}
 
 	#citrus__search mark {
-		@apply text-accent-two bg-transparent;
+		@apply rounded-sm bg-accent-two/[0.12] px-0.5 font-medium text-accent-two;
+	}
+
+	#citrus__search .pagefind-ui__button {
+		@apply mb-1 mt-3 flex h-9 w-full shrink-0 cursor-pointer items-center justify-center rounded-lg border border-color-150 bg-special-lighter px-3 text-xs font-semibold text-accent-base transition-colors hover:border-accent-base/30 hover:bg-color-100;
 	}
 </style>
