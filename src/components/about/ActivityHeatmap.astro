@@ -260,12 +260,6 @@ const formatTitlesAttr = (titles: string[]) => {
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-
-	.heatmap-tooltip :global(.hm-tip-hint) {
-		margin-top: 0.2rem;
-		font-size: 0.6875rem;
-		color: var(--theme-lighter);
-	}
 </style>
 
 <script>
@@ -292,7 +286,6 @@ const formatTitlesAttr = (titles: string[]) => {
 				if (!date) return;
 				const count = Number(cell.getAttribute("data-count") ?? "0");
 				const rawTitles = cell.getAttribute("data-titles");
-				const href = cell.getAttribute("data-href");
 
 				tooltip.replaceChildren();
 
@@ -310,13 +303,6 @@ const formatTitlesAttr = (titles: string[]) => {
 						list.appendChild(li);
 					}
 					tooltip.appendChild(list);
-				}
-
-				if (href) {
-					const hint = document.createElement("div");
-					hint.className = "hm-tip-hint";
-					hint.textContent = "点击跳转文章 →";
-					tooltip.appendChild(hint);
 				}
 
 				tooltip.hidden = false;
