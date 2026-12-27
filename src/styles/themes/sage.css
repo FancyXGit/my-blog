@@ -35,8 +35,6 @@
 	/* Elevated surfaces */
 	--theme-special-lightest: hsl(0deg 0% 100%);
 	--theme-special-lighter: hsl(156deg 8% 98.5%);
-	--theme-special-light: hsl(var(--theme-bg));
-	--theme-special: var(--theme-color-75);
 
 	/* Ambient aurora glow (fresh pine mist + clear lake teal bloom) */
 	--aurora-1: hsl(188deg 56% 74% / 0.38);
@@ -93,8 +91,6 @@
 	/* Elevated surfaces */
 	--theme-special-lightest: hsl(168deg 13% 19.5%);
 	--theme-special-lighter: hsl(168deg 13% 16%);
-	--theme-special-light: hsl(168deg 13% 13.5%);
-	--theme-special: hsl(168deg 15% 9%);
 
 	/* Subtle ambient aurora glow */
 	--aurora-1: hsl(188deg 40% 48% / 0.055);

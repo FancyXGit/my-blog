@@ -8,7 +8,7 @@
 ## 技术栈
 
 - **Astro v5** 静态站点 + **pnpm**,TypeScript
-- **TailwindCSS v3** + typography 插件;亮/暗主题通过 `<html data-theme>` 切换,全部颜色来自 `src/styles/global.css` 的 HSL 变量
+- **TailwindCSS v3** + typography 插件;亮/暗主题通过 `<html data-theme>` 切换,配色方案(`mist` / `sage` / `rose`)通过 `<html data-palette>` 切换,语义变量与主题色定义在 `src/styles/tokens.css` 与 `src/styles/themes/*.css`
 - 内容集合(`post` / `note` / `series`)存于 `src/content/<collection>/`,schema 见 `src/content.config.ts`(Astro v5 glob loader);别名 `@/*` → `src/*`
 - Markdown / MDX 渲染管线(`astro.config.ts` remark/rehype 插件):
   - **数学公式**:`remark-math` + `rehype-katex`(`$$...$$`、`\(...\)`)
@@ -24,7 +24,7 @@
 | 任务 | 命令 |
 |---|---|
 | 开发服务器 | `pnpm dev`(端口 **45873**) |
-| 生产构建 CN(含 Pagefind 搜索索引) | `pnpm build` —— 生命周期自动跑 `postbuild` |
+| 生产构建 CN(含 Pagefind 搜索索引与 `.gz` 预压缩) | `pnpm build` —— 生命周期自动跑 `postbuild` |
 | 生产构建海外镜像 | `pnpm build:top` —— 输出到 `dist-top/` |
 | 快速本地构建(约 5s,跳过 Pagefind) | `pnpm build:fast` |
 | 只重建搜索索引 | `pnpm postbuild` |
@@ -47,8 +47,9 @@ src/
 │   ├── post/           # 文章(.md/.mdx,路径即 slug)
 │   ├── note/           # 短笔记
 │   └── series/         # 系列描述(如 cs61c、csapp)
-├── styles/global.css   # 主题变量、@font-face、代码样式旋钮
+├── styles/             # tokens.css、themes/{mist,sage,rose}.css、global.css
 ├── plugins/            # remark/rehype 自定义插件
+├── theme.config.ts     # 多配色方案元数据
 ├── site.config.ts      # 站点元数据 / 日期格式
 └── content.config.ts   # 内容集合 schema
 astro.config.ts         # 站点配置、渲染插件、集成
@@ -129,9 +130,9 @@ $$
 
 ## 样式与主题
 
-- 主题色与明暗全部走 CSS 变量(`--hue` / `--saturation` / `--bg-brightness` …)定义在 `src/styles/global.css`,亮暗各一组
+- 配色与明暗全部走 CSS 变量:设计令牌在 `src/styles/tokens.css`,三套具体配色(`mist` / `sage` / `rose`)在 `src/styles/themes/*.css`,切换器元数据在 `src/theme.config.ts`
 - 代码高亮主题独立于页面主题:在 `astro.config.ts` 的 `rehype-pretty-code` 里配置(改主题需重启 dev server)
-- 代码样式旋钮(统一字重、行内/块级代码配色等)都在 `global.css` 顶部注释里
+- 代码样式旋钮(统一字重、行内/块级代码配色等)位于 `src/styles/tokens.css` 与 `src/styles/themes/*.css`
 
 ## 字体
 
@@ -168,7 +169,7 @@ $$
 - 需要但仓库里没有的 secrets:`CN_SERVER_HOST/USER/PORT/SSH_KEY/WEB_ROOT`、`SERVER_HOST/USER/PORT/SSH_KEY`、`WEBMENTION_API_KEY/URL/PINGBACK`(仅 top 构建使用)
 - top 的发布目录优先取 `SERVER_WEB_ROOT`;未设置时回退到旧的 `SERVER_PATH/dist`(旧 workflow 在服务器上原地构建,nginx root 通常就是它)
 - 资源目录迁移与 nginx 缓存配置见 `docs/nginx/README.md`
-- `pnpm postbuild`(Pagefind)仅在 `pnpm build` 后由 pnpm 生命周期自动执行;`build:top` 内显式调用 `scripts/pagefind.mjs`
+- `pnpm postbuild`(Pagefind 索引 + `.gz` 预压缩)仅在 `pnpm build` 后由 pnpm 生命周期自动执行;`build:top` 内显式调用 `scripts/pagefind.mjs` 与 `scripts/precompress.mjs`
 
 ## R2 上传
 
@@ -184,6 +185,6 @@ CN 走 SFTP,连接信息可写 `CN_ASSET_SSH_ALIAS=new` 复用 `~/.ssh/config`,�
 
 ## License
 
-- **正文内容**(`src/content/` 下文章、笔记的文字部分)由 FancyXGit 创作,按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)(署名 — 非商业性使用 — 相同方式共享)授权。详见 [/license](https://fancyflow.top/license)。
+- **正文内容**(`src/content/` 下文章、笔记的文字部分)由 FancyXGit 创作,按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)(署名 — 非商业性使用 — 相同方式共享)授权。详见 [/license](https://fancyflow.cn/license)。
 - **站点代码**基于 [Astro Citrus](https://github.com/ArtemKutsan/astro-citrus)(灵感来自 [Astro Theme Cactus](https://github.com/chrismwilliams/astro-theme-cactus))改造,按 [MIT](LICENSE) 授权(保留上游版权声明)。
 - **配图**(封面网图、教科书插图等)版权归原作者/出版社,仅作学习引用,不在上述协议范围内。

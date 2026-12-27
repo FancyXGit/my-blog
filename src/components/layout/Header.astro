@@ -52,8 +52,7 @@ const flowChars = [
 				aria-label="Main menu"
 				class="mx-auto hidden items-center justify-center gap-x-1.5 text-sm font-medium text-accent-two md:flex"
 				id="main-navigation-menu"
-			>	
-				<!-- Ссылки меню -->
+			>
 				{
 					menuLinks.map((link) => {
 						const active = isNavActive(link.path);
@@ -89,42 +88,6 @@ const flowChars = [
 					Series
 				</a>
 			</nav>
-			
-			<!-- Dropdown menu for large screens. Needs improvement. -->
-			<!--
-			<div id="menu" class="absolute left-0 right-0 w-fit ml-auto top-16 z-10 hidden" aria-hidden="true">
-				<div
-					id="menu-body"
-					class="fixed bg-bgColor rounded-lg -ml-56 w-56"
-				>
-					<nav
-						aria-label="Main menu"
-						class="px-4 py-4 rounded-lg border border-special-lighter bg-special-light shadow-[0px_10px_25px_rgba(0,0,0,0.15)] text-sm flex flex-col gap-y-2 font-medium"
-						id="main-navigation-menu"
-					>
-						{
-							menuLinks.map((link) => (
-								<a
-									aria-current={Astro.url.pathname === link.path ? "page" : false}
-									class="text-accent-two underline-offset-2 hover:underline rounded-lg h-8 gap-x-1 px-2 flex justify-center items-center"
-									data-astro-prefetch
-									href={link.path}
-								>
-									{link.title}
-								</a>
-							))
-						}
-						<a
-							class="flex h-8 items-center justify-center rounded-lg bg-accent-base/5 hover:bg-accent-base/10 px-4 text-accent-base"
-							data-astro-prefetch
-							href="/posts/citrus-docs/intro/"
-						>
-							Docs
-						</a>
-					</nav>
-				</div>
-			</div>
-			-->
 
 			<div class="ml-auto flex shrink-0 items-center justify-end md:ml-0 md:w-[7rem] md:justify-start">
 				<div
@@ -177,7 +140,6 @@ const flowChars = [
 			class="absolute inset-0 flex flex-col items-center justify-center gap-y-4 overflow-y-auto pt-16 text-center text-lg font-medium text-accent-two"
 			id="nav-menu-mobile"
 		>
-			<!-- Ссылки меню -->
 			{
 				menuLinks.map((link) => {
 					const active = isNavActive(link.path);

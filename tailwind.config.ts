@@ -30,13 +30,6 @@ export default {
         ".title": {
           "@apply font-semibold text-accent-base": {},
         },
-        ".data-footnote-backref": {
-          "&:hover": {
-            "@apply no-underline brightness-110": {},
-          },
-          "@apply inline-flex bg-accent-chip text-bgColor text-xs h-4 w-4 rounded-sm items-center justify-center":
-            {},
-        },
       });
     }),
   ],
@@ -45,7 +38,6 @@ export default {
     extend: {
       screens: {
         xs: "320px", // Add xs size
-        // xl: '1200px',
       },
       maxWidth: {
         lg: "32rem", // default 32rem (512px)
@@ -93,7 +85,6 @@ export default {
         light: "var(--theme-light)",
         "special-lightest": "var(--theme-special-lightest)",
         "special-lighter": "var(--theme-special-lighter)",
-        "special-light": "var(--theme-special-light)",
       },
       fontFamily: {
         // Add any custom fonts here
@@ -108,9 +99,6 @@ export default {
         ],
         mono: ["Fira Code", ...fontFamily.mono],
       },
-      transitionProperty: {
-        height: "height",
-      },
       // @ts-expect-error
       // Remove above once tailwindcss exposes theme type
       typography: (theme) => ({
@@ -120,7 +108,6 @@ export default {
               "@apply citrus-link": "",
             },
             blockquote: {
-              // "@apply !px-4 md:!px-6 !py-2 !border-s-[0.625rem] rounded-lg border-color-100 bg-color-75": "",
               "@apply font-normal text-quote border-l-0 px-4 [&>p:first-of-type]:mt-0 [&>p:last-of-type]:mb-0":
                 "",
               "p::before": {
@@ -133,7 +120,7 @@ export default {
               },
             },
 
-            // Стиль для блоков кода
+            // Code blocks
             pre: {
               "@apply relative py-1.5": "",
             },
@@ -166,23 +153,6 @@ export default {
                 "@apply text-bgColor": "",
               },
             },
-            /*
-            sup: {
-              "@apply ms-0.5": "",
-              a: {
-                "&:after": {
-                  content: "']'",
-                },
-                "&:before": {
-                  content: "'['",
-                },
-                "&:hover": {
-                  "@apply text-link no-underline bg-none": "",
-                },
-                "@apply bg-none": "",
-              },
-            },
-            */
 
             /* Table */
             table: {
@@ -191,20 +161,15 @@ export default {
             "tbody tr": {
               borderBottomWidth: "none",
             },
-            tfoot: {
-              // borderTop: "1px dashed #666",
-            },
             thead: {
               borderBottomWidth: "none",
               "@apply bg-color-50": "",
             },
             "thead th": {
-              // borderBottom: "1px #666",
-              // fontWeight: "600",
               "@apply items-center min-h-8": "",
             },
             "td, th": {
-              "@apply px-4 py-1": "", // Паддинг для всех ячеек таблицы
+              "@apply px-4 py-1": "",
             },
             'th[align="center"], td[align="center"]': {
               "text-align": "center",
@@ -215,12 +180,12 @@ export default {
             'th[align="left"], td[align="left"]': {
               "text-align": "left",
             },
-            // Чередующиеся фоны для строк таблицы
+            // Alternating row backgrounds
             "tbody tr:nth-child(odd)": {
-              "@apply bg-color-100": "", // Белый фон для четных строк
+              "@apply bg-color-100": "",
             },
             "tbody tr:nth-child(even)": {
-              "@apply bg-color-50": "", // Белый фон для четных строк
+              "@apply bg-color-50": "",
             },
 
             /* Admonitions/Aside (driven by semantic HSL channels in src/styles/tokens.css) */
@@ -253,7 +218,7 @@ export default {
                 "hsl(var(--admonition-note) / var(--admonition-bg-alpha))",
               ".aside-title": {
                 "&:before": {
-                  maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' version='1.1' width='16' height='16' aria-hidden='true'%3E%3Cpath fill='var(--admonitions-color-tip)' d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'%3E%3C/path%3E%3C/svg%3E")`,
+                  maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' version='1.1' width='16' height='16' aria-hidden='true'%3E%3Cpath d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'%3E%3C/path%3E%3C/svg%3E")`,
                 },
               },
             },
@@ -306,10 +271,8 @@ export default {
             "--tw-prose-bullets": theme("colors.textColor / 1"),
             "--tw-prose-code": theme("colors.accent / 1"),
             "--tw-prose-headings": theme("colors.accent-base / 1"),
-            // "--tw-prose-hr": "0.5px dashed #666",
             "--tw-prose-links": theme("colors.link / 1"),
             "--tw-prose-quotes": theme("colors.quote / 1"),
-            // "--tw-prose-th-borders": "#666",
             h1: {
               fontSize: "1.5rem",
               lineHeight: "1.35",
@@ -336,14 +299,6 @@ export default {
             },
             "code::before": { content: "none" },
             "code::after": { content: "none" },
-          },
-        },
-        sm: {
-          css: {
-            code: {
-              fontSize: theme("fontSize.sm")[0],
-              fontWeight: "400",
-            },
           },
         },
       }),

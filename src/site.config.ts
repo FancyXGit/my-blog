@@ -14,11 +14,11 @@ export const siteConfig: SiteConfig = {
 	},
 	// Used as the default description meta property and webmanifest description
 	description: "This is FancyXGit's personal blog, built with Astro.",
-	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
+	// HTML lang property, used in src/layouts/Base.astro & astro.config.ts
 	lang: "zh-CN",
-	// Meta property, found in src/components/BaseHead.astro L:42
+	// Meta property, used in src/components/BaseHead.astro
 	ogLocale: "zh_CN",
-	// Used to construct the meta title property found in src/components/BaseHead.astro L:11, and webmanifest name found in astro.config.ts L:42
+	// Used to construct the meta title property in src/components/BaseHead.astro and webmanifest name in astro.config.ts
 	title: "FancyFlow",
 };
 

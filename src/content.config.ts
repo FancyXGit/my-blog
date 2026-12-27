@@ -31,10 +31,8 @@ const post = defineCollection({
 			.string()
 			.optional()
 			.transform((str) => (str ? new Date(str) : undefined)),
-		// Series
-		seriesId: z.string().optional(), // Поле для связи с серией
-		orderInSeries: z.number().optional(), // Опционально: для сортировки в серии
-		// End
+		seriesId: z.string().optional(),
+		orderInSeries: z.number().optional(),
 	}),
 });
 
@@ -49,18 +47,15 @@ const note = defineCollection({
 	}),
 });
 
-// Series
 const series = defineCollection({
 	loader: glob({ base: "./src/content/series", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		id: z.string(),
 		title: z.string(),
 		description: z.string(),
-		featured: z.boolean().default(false), // Пометка для популярных серий
+		featured: z.boolean().default(false),
 		status: z.enum(["OnGoing", "Completed", "Paused", "Abandoned"]).default("OnGoing"),
 	}),
 });
-// End
 
-// Series
 export const collections = { post, note, series };

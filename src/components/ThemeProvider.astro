@@ -32,13 +32,6 @@ const paletteFallbacks = Object.fromEntries(
 			paletteFallbacks[defaultPalette][theme];
 		if (paletteColor) {
 			colorThemeMetaTag.setAttribute("content", paletteColor);
-			return;
-		}
-		const bgColor = getComputedStyle(document.documentElement)
-			.getPropertyValue("--theme-bg")
-			.trim();
-		if (bgColor) {
-			colorThemeMetaTag.setAttribute("content", `hsl(${bgColor})`);
 		}
 	}
 
@@ -83,11 +76,6 @@ const paletteFallbacks = Object.fromEntries(
 	// Initial setup (before first paint)
 	setPalette(getUserPalettePref(), false);
 	setTheme(getUserThemePref());
-
-	// Re-read the CSS variable once the stylesheet is available.
-	document.addEventListener("DOMContentLoaded", () =>
-		updateThemeColor(getUserThemePref(), getUserPalettePref()),
-	);
 
 	// View Transitions hook to restore theme & palette
 	document.addEventListener("astro:after-swap", () => {

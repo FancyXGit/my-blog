@@ -42,7 +42,6 @@
 	--theme-lightest: hsl(var(--theme-fg) / 0.38);
 
 	/* Shared code block & inline code defaults */
-	--code-inline-bg: var(--theme-color-150);
 	--code-line-highlight: var(--theme-color-150);
 	--code-line-diff-add: rgba(72, 191, 145, 0.15);
 	--code-line-diff-remove: rgba(248, 85, 82, 0.15);

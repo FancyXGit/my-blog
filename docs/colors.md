@@ -1,14 +1,14 @@
 # 博客色彩体系技术文档
 
-> 站点：fancyflow.cn（主站）/ fancyflow.top（镜像） · Astro v5 + Tailwind v3 · 主题通过 `<html data-theme="light|dark">` 切换
-> 当前配色方案（`mist`）：浅色 = **冷纸白 + 雾霾蓝 + 薰衣草**；深色 = **Mist Dark（深空灰蓝）**
+> 站点：fancyflow.cn（主站）/ fancyflow.top（镜像） · Astro v5 + Tailwind v3 · 明暗通过 `<html data-theme="light|dark">`、配色通过 `<html data-palette="mist|sage|rose">` 切换
+> 内置三套配色方案（元数据见 `src/theme.config.ts`）：默认 `mist`（雾蓝薰衣草）、`sage`（林间苔藓）、`rose`（暮霞玫瑰），每套均含浅/深两套。
 
 ---
 
 ## 1. 整体架构（四层）
 
 ```
-① 调色板原语（src/styles/themes/mist.css，浅/深两套）
+① 调色板原语（src/styles/themes/{mist,sage,rose}.css，各自含浅/深两套）
         │  定义 --hue/--saturation/--bg-*/--fg-* / --theme-accent-* / --theme-link / --aurora-* / --code-*
         ▼
 ② 语义派生变量（src/styles/tokens.css）
@@ -34,8 +34,9 @@
 
 | 层 | 文件 | 区块 |
 |---|---|---|
-| HSL 原语（浅色） | `src/styles/themes/mist.css` | `:root, :root[data-palette="mist"][data-theme="light"]` |
-| HSL 原语（深色） | `src/styles/themes/mist.css` | `:root[data-theme="dark"], :root[data-palette="mist"][data-theme="dark"]` |
+| HSL 原语（浅色，以 `mist` 为例） | `src/styles/themes/mist.css` | `:root, :root[data-palette="mist"][data-theme="light"]` |
+| HSL 原语（深色，以 `mist` 为例） | `src/styles/themes/mist.css` | `:root:not([data-palette])[data-theme="dark"], :root[data-palette="mist"][data-theme="dark"]` |
+| 其他配色（`sage` / `rose`） | `src/styles/themes/{sage,rose}.css` + `src/theme.config.ts` | `:root[data-palette="<id>"][data-theme="light|dark"]` |
 | 派生灰阶 / 文本层级 / 光斑配方 | `src/styles/tokens.css` | `:root` + Shiki 双主题规则 |
 | 组件与排版样式 | `src/styles/global.css` | 字体、代码顶栏、锚点、灯箱、滚动条等 |
 | Tailwind 色名映射 | `tailwind.config.ts` | `theme.extend.colors` |
@@ -72,10 +73,10 @@
 | `color-50 … 900` | `--theme-color-*` 灰阶 | 卡片底、边框、斑马纹、hover 底 |
 | `accent-base` `accent-one` `accent-two` `accent-chip` | 三个 accent 变量 + chip 填充变量 | 标题/按钮/hover/装饰 + 胶囊底 |
 | `link` | `--theme-link` | 外链 |
-| `accent` | `--theme-color-600` | 中性强调 |
+| `accent` | `--theme-accent` (`hsl(var(--theme-fg) / 0.94|0.92)`) | 中性强调 |
 | `quote` | `--theme-text` | 引用 |
-| `lightest` `lighter` `light` | 灰阶 350/400/450 | 次级文字、TOC 条目 |
-| `special-lightest/lighter/light` | `--theme-special-*` | 常作"白卡"、反白块 |
+| `lightest` `lighter` `light` | `--theme-lightest/lighter/light`（直接派生自 `--theme-fg` 透明度） | 次级文字、TOC 条目 |
+| `special-lightest/lighter` | `--theme-special-lightest/lighter` | 常作"白卡"、卡片 hover 抬升面 |
 
 ---
 
@@ -86,27 +87,27 @@
 | 可见元素 | 控制点 | 位置示例 |
 |---|---|---|
 | 正文 h1–h6 标题 | `prose-headings:text-accent-base` → `--theme-accent-base` | `BlogPost.astro`、`Series.astro`；`tailwind.config.ts` typography |
-| 文章/页面大标题 `.title` | 工具类 `.title` → accent-base | `tailwind.config.ts:31`；`Masthead.astro` |
-| 标题前 `#` 装饰、脚注 chip、行内 code | accent-two（`--code-inline-color`） | `global.css:202`；`tailwind.config.ts` typography |
-| 导航 Home/About…、移动菜单 | 容器 `text-accent-two` 继承 | `Header.astro`（hover 只下划线） |
+| 文章/页面大标题 `.title` | 工具类 `.title` → accent-base | `tailwind.config.ts`、`Masthead.astro` |
+| 标题前 `#` 装饰、脚注 chip、行内 code | accent-two（`--code-inline-color`） | `global.css`、`tokens.css`、`tailwind.config.ts` |
+| 导航 Home/About…、移动菜单 | 容器 `text-accent-two` 继承 | `Header.astro`（hover 下划线 + 当前页胶囊高亮） |
 | Series 胶囊按钮、标签 Badge、RSS 图标 | accent-base / accent-one / accent-two | `Header.astro`、`Badge.astro`、posts/notes 列表页 |
-| FancyXGit 品牌渐变 / hero 标题 / Read Blog | `from-accent-one to-accent-two`（标题是 two→one→two） | `Header.astro:35`、`index.astro:34/44/51` |
+| FancyFlow 品牌渐变 / hero 标题 / Read Blog | `from-accent-one to-accent-two` | `Header.astro`、`index.astro` |
 | 正文外链 | `link` = `--theme-link` | `tailwind.config.ts` typography |
 | 悬停高亮 | 多数 `hover:text-accent-two`（导航下划线、胶囊 `hover:bg-accent-base/10`、社交 `hover:text-link`） | SeriesPanel / TOC / Paginator / Search / ThemeToggle / 返回顶部 |
 | TOC 默认→hover→active | light → accent-two → accent-base(+10% 底) | `TOCHeading.astro` |
 | 表格斑马纹/表头、卡片底、边框、分隔线 | `color-50~250` 灰阶 | 各组件 + typography |
-| 代码块底色 chrome | `--code-bg/--code-title-bg/--code-inline-color` | `global.css` 公共 `:root` |
-| 深浅模式 meta 回填 | `--theme-bg` | `BaseHead.astro`、`ThemeProvider.astro` |
+| 代码块底色 chrome | `--code-bg/--code-title-bg/--code-border/--code-inline-color` | `src/styles/themes/*.css` + `src/styles/tokens.css` |
+| 深浅模式 `theme-color` 回填 | `THEME_PALETTES[id].themeColor` | `src/theme.config.ts`、`BaseHead.astro`、`ThemeProvider.astro` |
 
 ### 4.2 不随核心三色走的可见色（需单独改）
 
 | 元素 | 机制 | 位置 |
 |---|---|---|
 | 代码语法高亮 | rehype-pretty-code `rose-pine-dawn` / `rose-pine` | `astro.config.ts` |
-| admonition 提示框 | 浅色走 Tailwind `blue/lime/purple/orange/red`；深色由 `global.css` 柔化覆写 | `tailwind.config.ts` + `src/styles/global.css` |
-| 系列状态徽章 | `emerald/blue/amber/gray` | `src/pages/series/[...page].astro` |
+| admonition 提示框 | 语义 HSL 变量 `--admonition-*` + `--admonition-bg-alpha` | `src/styles/tokens.css` + `tailwind.config.ts` |
+| 系列状态徽章 | 语义 HSL 变量 `--status-ongoing/completed/paused` | `src/styles/tokens.css` + `src/styles/themes/*.css` |
 | Draft 标识、正文 `<mark>` | `text-red-500`、`bg-transparent` | `Masthead.astro`、`PostPreview.astro`、`global.css` |
-| 图片放大遮罩 | `rgba(2, 6, 23, 0.82)` | `src/styles/global.css` |
+| 图片放大遮罩 | `rgba(2, 6, 23, 0.86)` | `src/styles/global.css` |
 | webmanifest / theme-color | 由 `src/theme.config.ts` 集中定义 | `src/theme.config.ts`、`astro.config.ts`、`ThemeProvider.astro` |
 
 ---
