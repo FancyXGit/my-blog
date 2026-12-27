@@ -4,24 +4,31 @@ import type { GetStaticPaths, Page } from "astro";
 import { Icon } from "astro-icon/components";
 
 import Pagination from "@/components/Paginator.astro";
+import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
-import { sortSeries } from "@/utils/stats";
+import { getSeriesStatsMap, sortSeries } from "@/utils/stats";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const MAX_SERIES_PER_PAGE = 6;
-	const allSeries = await getCollection("series");
+	const [allSeries, allPosts] = await Promise.all([getCollection("series"), getAllPosts()]);
 	const sortedSeries = sortSeries(allSeries);
+	const seriesStats = getSeriesStatsMap(allPosts);
+	const seriesCounts: Record<string, number> = Object.fromEntries(
+		sortedSeries.map((series) => [series.id, seriesStats.get(series.id)?.count ?? 0]),
+	);
 
 	return paginate(sortedSeries, {
 		pageSize: MAX_SERIES_PER_PAGE,
+		props: { seriesCounts },
 	});
 }) satisfies GetStaticPaths;
 
 interface Props {
 	page: Page<CollectionEntry<"series">>;
+	seriesCounts: Record<string, number>;
 }
 
-const { page } = Astro.props;
+const { page, seriesCounts } = Astro.props;
 
 const meta = {
 	description: "Browse all study and topic series",
@@ -79,43 +86,55 @@ const paginationProps = {
 		{
 			page.data.length > 0 ? (
 				<ul class="grid gap-4 sm:grid-cols-2" role="list">
-					{page.data.map((series) => (
-						<li>
-							<a
-								class="surface-card-interactive group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-5 hover:-translate-y-0.5 hover:shadow-lg"
-								href={`/series/${series.id}/`}
-							>
-								<span
-									aria-hidden="true"
-									class:list={[
-										"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
-										statusBarColor(series.data.status),
-									]}
-								/>
-								<div>
-									<div class="flex items-start justify-between gap-3">
-										<h2 class="title text-xl leading-7 text-accent-base group-hover:text-accent-two">
-											{series.data.title}
-										</h2>
-										<span
-											class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}
-										>
-											{series.data.status === "OnGoing" && (
-												<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
-											)}
-											{series.data.status}
-										</span>
+					{page.data.map((series) => {
+						const count = seriesCounts[series.id] ?? 0;
+						return (
+							<li>
+								<a
+									data-astro-prefetch
+									class="surface-card-interactive group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-5 hover:-translate-y-0.5 hover:shadow-lg"
+									href={`/series/${series.id}/`}
+								>
+									<span
+										aria-hidden="true"
+										class:list={[
+											"pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
+											statusBarColor(series.data.status),
+										]}
+									/>
+									<div>
+										<div class="flex items-start justify-between gap-3">
+											<h2 class="title text-xl leading-7 text-accent-base transition-colors group-hover:text-accent-two">
+												{series.data.title}
+											</h2>
+											<span
+												class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor(series.data.status)}`}
+											>
+												{series.data.status === "OnGoing" && (
+													<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+												)}
+												{series.data.status}
+											</span>
+										</div>
+										<p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-light">
+											{series.data.description}
+										</p>
 									</div>
-									<p class="mt-2 text-sm text-light line-clamp-3">
-										{series.data.description}
+									<p class="mt-4 flex items-center gap-1 text-sm font-semibold text-accent [font-variant-numeric:tabular-nums]">
+										<span>
+											{count} {count === 1 ? "post" : "posts"}
+										</span>
+										<span
+											aria-hidden="true"
+											class="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+										>
+											→
+										</span>
 									</p>
-								</div>
-								<div class="mt-4 text-sm font-semibold text-accent">
-									Open series →
-								</div>
-							</a>
-						</li>
-					))}
+								</a>
+							</li>
+						);
+					})}
 				</ul>
 			) : (
 				<p class="text-light">No series published yet.</p>

@@ -1,7 +1,7 @@
 ---
 id: cs61c
 title: "UCB CS61C"
-description: 加州大学伯克利分校开设的计算机组成原理课程，讲述若干计算机体系结构的核心思想"
+description: 加州大学伯克利分校开设的计算机组成原理课程，讲述若干计算机体系结构的核心思想
 featured: true
 status: Completed
 ---
