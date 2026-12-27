@@ -64,6 +64,12 @@ orderInSeries: 99
   - BLOG: LEC12
 - 2026-12-19
   - LEC: 17: Applications 2: HTTP
+- 2026-12-22
+  - LEC: 18: End-to-End 1: Ethernet, STP
+- 2026-12-26
+  - BLOG: LEC13
+- 2026-12-27
+  - BLOG: LEC14
 
 ## LAB
 
