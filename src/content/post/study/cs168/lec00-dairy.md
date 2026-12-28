@@ -70,6 +70,10 @@ orderInSeries: 99
   - BLOG: LEC13
 - 2026-12-27
   - BLOG: LEC14
+- 2026-12-28
+  - LEC: 19: End-to-End 2: ARP, DHCP, NAT, TLS
+  - LEC: 20: End-to-End 3: ARP, DHCP, NAT, TLS(continued)
+  - BLOG: LEC15
 
 ## LAB
 
