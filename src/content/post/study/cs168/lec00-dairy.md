@@ -74,6 +74,8 @@ orderInSeries: 99
   - LEC: 19: End-to-End 2: ARP, DHCP, NAT, TLS
   - LEC: 20: End-to-End 3: ARP, DHCP, NAT, TLS(continued)
   - BLOG: LEC15
+- 2026-12-29
+  - LAB: Proj3: Transport
 
 ## LAB
 
@@ -113,3 +115,17 @@ Total score: 100.00 / 100.00
 ```
 
 这个实验我在本地WINDOWS环境下面做的。可能最大的困难就是环境的问题，在新版本的python中框架中的某些调用类已经不存在了，因此会报错`ModuleNotFoundError: No module named 'pkg_resources'`。我的解决办法是用了miniconda创建了python3.8.20的环境然后写的，每次写项目先打开`Anaconda Prompt`之后`conda activate <env>`执行指令。还有一个问题就是那个4444接口的路由图渲染不成功，是因为国内屏蔽掉了来自`jslibs`的资源，所以我让AI下好资源然后改了代码直接引用本地的，这样就没有网络问题了，之后才能开始正常写代码。这个项目其实比较简单，按照distance-vector的规则一步一步写，测试也不刁难，写对了都能通过的，参考文档非常详细，基本上等于把答案告诉你了。使用的python语法也很简单，主要是字典的使用。其实我吐槽一下，框架函数参数都没有类型注释，导致我写的时候很难自动补全。
+
+### Project 3: Transport
+
+- 用时：6小时
+- 难度：中等
+- 通过：30/30
+
+```txt
+Ran 30 tests in 28.873s
+
+OK
+```
+
+这个实验说实话我写的糊里糊涂的，有时候都不知道我在干什么。主要是文档写的非常详细，基本上是伪代码的形式，只要照着翻译就可以了。但是苦于我的时间不够多（期末了要复习了），所以我也没有时间细细地去阅读框架了，就这样吧。
