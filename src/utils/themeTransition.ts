@@ -11,9 +11,11 @@ export function runThemeRippleTransition(
 	{ originEl, transitionName }: RippleTransitionOptions,
 ) {
 	const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const isMobileOrCoarse =
+		window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
 	const startViewTransition = document.startViewTransition?.bind(document);
 
-	if (!startViewTransition || prefersReducedMotion) {
+	if (!startViewTransition || prefersReducedMotion || isMobileOrCoarse) {
 		update();
 		return;
 	}
