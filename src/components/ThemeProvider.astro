@@ -25,13 +25,24 @@ const paletteFallbacks = Object.fromEntries(
 	}
 
 	function updateThemeColor(theme, palette) {
-		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
-		if (!colorThemeMetaTag) return;
 		const paletteColor =
 			(paletteFallbacks[palette] && paletteFallbacks[palette][theme]) ||
 			paletteFallbacks[defaultPalette][theme];
-		if (paletteColor) {
-			colorThemeMetaTag.setAttribute("content", paletteColor);
+		if (!paletteColor) return;
+
+		const root = document.documentElement;
+		root.style.colorScheme = theme;
+		root.style.backgroundColor = paletteColor;
+		if (document.body) {
+			document.body.style.backgroundColor = paletteColor;
+		}
+
+		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
+		if (!colorThemeMetaTag) return;
+		if (colorThemeMetaTag.getAttribute("content") !== paletteColor) {
+			const nextMetaTag = colorThemeMetaTag.cloneNode(true);
+			nextMetaTag.setAttribute("content", paletteColor);
+			colorThemeMetaTag.replaceWith(nextMetaTag);
 		}
 	}
 

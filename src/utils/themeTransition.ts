@@ -76,6 +76,14 @@ export function runThemeRippleTransition(
 					activeNamedEl = null;
 				}
 				delete root.dataset.themeTransition;
+
+				// Nudge iOS Safari to re-sample the top status bar after the view transition ends.
+				requestAnimationFrame(() => {
+					const meta = document.querySelector("meta[name='theme-color']");
+					if (!meta) return;
+					const freshMeta = meta.cloneNode(true);
+					meta.replaceWith(freshMeta);
+				});
 			}
 		});
 }
