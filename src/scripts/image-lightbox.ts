@@ -36,7 +36,9 @@ function getGalleryImages(sourceImg: HTMLImageElement): HTMLImageElement[] {
 
 function openLightbox(triggerImg: HTMLImageElement) {
 	const previouslyFocused =
-		document.activeElement instanceof HTMLElement ? document.activeElement : triggerImg;
+		document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+			? document.activeElement
+			: null;
 
 	activeSession?.close(false);
 
@@ -464,11 +466,8 @@ function openLightbox(triggerImg: HTMLImageElement) {
 
 		window.setTimeout(() => overlay.remove(), 180);
 
-		if (restoreFocus) {
-			const targetFocus = gallery[currentIndex] ?? previouslyFocused;
-			if (targetFocus?.isConnected) {
-				targetFocus.focus();
-			}
+		if (restoreFocus && previouslyFocused?.isConnected) {
+			previouslyFocused.focus({ preventScroll: true });
 		}
 	};
 
@@ -493,7 +492,7 @@ function openLightbox(triggerImg: HTMLImageElement) {
 
 	showImage(currentIndex, false);
 	requestAnimationFrame(() => overlay.classList.add("is-open"));
-	closeBtn.focus();
+	closeBtn.focus({ preventScroll: true });
 
 	activeSession = { close };
 }
