@@ -2,7 +2,7 @@ export interface FriendLink {
 	name: string;
 	description: string;
 	url: string;
-	avatar: string;
+	avatar?: string;
 }
 
 export const friendLinks: FriendLink[] = [
@@ -25,10 +25,11 @@ export const friendLinks: FriendLink[] = [
 		avatar: "https://alannian.top/assets/avatar.jpg",
 	},
 	{
-		name: "Bertsin's Blog",
-		description: "神秘小天地",
-		url: "https://bertsin.pages.dev",
-		avatar: "https://i.imglt.com/20260214/c37821a7cc3ad4bf4717c03dfb6ecfce.jpg",
+		name: "SmallKunKun",
+		description: "Dream it. Chase it. Code it.",
+		url: "https://kunkun.eu.org/",
+		avatar:
+			"https://kunkun.eu.org/images/asset/themes/fuwari/avatar.png?quality=80&width=400&v=1791180447",
 	},
 	{
 		name: "Last Blog",

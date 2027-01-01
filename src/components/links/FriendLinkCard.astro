@@ -6,6 +6,17 @@ interface Props {
 }
 
 const { link } = Astro.props;
+
+function getAvatarInitial(name: string): string {
+	const trimmed = name.trim();
+	if (!trimmed) return "?";
+	const alphaNum = trimmed.match(/[\p{L}\p{N}]/u)?.[0];
+	if (alphaNum) return alphaNum.toUpperCase();
+	return Array.from(trimmed)[0] ?? "?";
+}
+
+const avatarSrc = link.avatar?.trim();
+const initial = getAvatarInitial(link.name);
 ---
 
 <a
@@ -15,14 +26,32 @@ const { link } = Astro.props;
 	target="_blank"
 	title={link.description}
 >
-	<img
-		class="h-14 w-14 shrink-0 rounded-full object-cover bg-color-100"
-		alt={`${link.name} 的头像`}
-		loading="lazy"
-		src={link.avatar}
-		width={56}
-		height={56}
-	/>
+	<span
+		class="friend-avatar relative flex h-14 w-14 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-color-100"
+		data-fallback={avatarSrc ? undefined : "true"}
+	>
+		{
+			avatarSrc && (
+				<img
+					alt=""
+					class="h-full w-full object-cover"
+					decoding="async"
+					height={56}
+					loading="lazy"
+					onerror="this.parentElement?.setAttribute('data-fallback','true')"
+					onload="if(!this.naturalWidth)this.parentElement?.setAttribute('data-fallback','true')"
+					src={avatarSrc}
+					width={56}
+				/>
+			)
+		}
+		<span
+			aria-hidden="true"
+			class="friend-avatar-fallback h-full w-full items-center justify-center rounded-full border border-accent-base/20 bg-gradient-to-br from-accent-one/15 to-accent-two/15 text-lg font-semibold leading-none text-accent-base transition-colors group-hover:border-accent-base/30 group-hover:from-accent-one/25 group-hover:to-accent-two/25"
+		>
+			{initial}
+		</span>
+	</span>
 	<span class="min-w-0">
 		<span class="block truncate font-semibold text-accent-base group-hover:text-accent">
 			{link.name}
@@ -32,3 +61,17 @@ const { link } = Astro.props;
 		</span>
 	</span>
 </a>
+
+<style>
+	.friend-avatar-fallback {
+		display: none;
+	}
+
+	.friend-avatar[data-fallback="true"] img {
+		display: none;
+	}
+
+	.friend-avatar[data-fallback="true"] .friend-avatar-fallback {
+		display: flex;
+	}
+</style>
